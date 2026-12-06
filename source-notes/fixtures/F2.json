@@ -1,0 +1,21 @@
+{
+  "id": "F2",
+  "group": "flow",
+  "op": "sequentialStop",
+  "cases": {
+    "straddling": {
+      "k": 1,
+      "n": 6,
+      "band": [0.05, 0.25],
+      "minRuns": 6,
+      "maxRuns": 10
+    },
+    "outside": {
+      "k": 6,
+      "n": 6,
+      "band": [0.05, 0.25],
+      "minRuns": 6,
+      "maxRuns": 10
+    }
+  }
+}

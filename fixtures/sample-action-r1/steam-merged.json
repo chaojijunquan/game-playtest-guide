@@ -1,0 +1,128 @@
+{
+  "calibrated": true,
+  "calibration": {
+    "records": [
+      {
+        "A1": 5.0,
+        "A2": 5.0,
+        "A3": 5.0,
+        "A4": 5.0,
+        "A5": 5.0,
+        "A6": 5.0,
+        "dimensions": {
+          "D10": 5.0,
+          "D11A": 5.0,
+          "D11B": 5.0,
+          "D3": 5.0
+        },
+        "evidence": "shots/s2-calibration.png",
+        "reason": "同轮完整逐维真人校准记录",
+        "reviewer": "owner-lin",
+        "reviewer_type": "owner",
+        "round": "s2"
+      }
+    ]
+  },
+  "dimensions": {
+    "D1": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D10": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D11A": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0,
+      "subanchors": {
+        "A1": {
+          "score": 5.0
+        },
+        "A2": {
+          "score": 5.0
+        },
+        "A3": {
+          "score": 5.0
+        },
+        "A4": {
+          "score": 5.0
+        },
+        "A5": {
+          "score": 5.0
+        },
+        "A6": {
+          "score": 5.0
+        }
+      }
+    },
+    "D11B": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D12": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D2": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D3": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D4": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D5": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D6": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D7": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D8": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    },
+    "D9": {
+      "effective_score": 5.0,
+      "evidence_level": "E3",
+      "raw_score": 5.0,
+      "score": 5.0
+    }
+  },
+  "genre": "action",
+  "scoring_version": "v2.1-art-first"
+}

@@ -1,0 +1,7 @@
+{
+  "reached": true,
+  "gateStatus": "pass",
+  "combo": ["I001", "I002"],
+  "expectedWeightedMin": 4.0,
+  "expectedWeighted": 4.03
+}

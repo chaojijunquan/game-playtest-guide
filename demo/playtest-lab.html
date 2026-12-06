@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>游戏试玩评测实验室 · Game Playtest Lab</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c0e1a'/%3E%3Crect x='3' y='9' width='2' height='4' fill='%235ce1e6'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23f5cc6a'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%237ef29d'/%3E%3C/svg%3E" />
+<style>
+/* 试玩评测实验室外壳：「精密仪表 × 像素游戏」。零网络资源，file:// 双击即用。 */
+:root, :root[data-theme="dark"] {
+  --bg: #0c0e1a; --panel: #151a2e; --panel2: #1d2340; --line: #303a60;
+  --text: #f3f6ff; --muted: #9eb2d4;
+  --art: #b794ff; --play: #5ce1e6; --tech: #f5cc6a;
+  --art-ink: #b794ff; --play-ink: #5ce1e6; --tech-ink: #f5cc6a;
+  --pass: #7ef29d; --pass-ink: #0c0e1a;
+  --fail: #ff6b7a; --fail-ink: #0c0e1a;
+  --warn: #ffb454; --warn-ink: #0c0e1a;
+  --untested: #3a4360; --untested-ink: #f3f6ff; --hatch: rgba(243, 246, 255, 0.14);
+  --na-ink: #9eb2d4;
+  --focus: #5ce1e6; --head-a: #13172b; --head-b: #0e1120;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --track: #262d50;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f7fb; --panel: #ffffff; --panel2: #eef1f8; --line: #cbd5e8;
+    --text: #151a2e; --muted: #50607e;
+    --art: #6441b8; --play: #0b7a94; --tech: #b47400;
+    --art-ink: #6441b8; --play-ink: #086a80; --tech-ink: #8a5900;
+    --pass: #1c7c41; --pass-ink: #ffffff;
+    --fail: #b3203a; --fail-ink: #ffffff;
+    --warn: #f2b13a; --warn-ink: #151a2e;
+    --untested: #d5dae6; --untested-ink: #151a2e; --hatch: rgba(21, 26, 46, 0.12);
+    --na-ink: #50607e;
+    --focus: #0b7a94; --head-a: #ffffff; --head-b: #f1f3f9;
+    --shadow: 0 12px 32px rgba(21, 26, 46, 0.16);
+    --track: #dfe4f0;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f6f7fb; --panel: #ffffff; --panel2: #eef1f8; --line: #cbd5e8;
+  --text: #151a2e; --muted: #50607e;
+  --art: #6441b8; --play: #0b7a94; --tech: #b47400;
+  --art-ink: #6441b8; --play-ink: #086a80; --tech-ink: #8a5900;
+  --pass: #1c7c41; --pass-ink: #ffffff;
+  --fail: #b3203a; --fail-ink: #ffffff;
+  --warn: #f2b13a; --warn-ink: #151a2e;
+  --untested: #d5dae6; --untested-ink: #151a2e; --hatch: rgba(21, 26, 46, 0.12);
+  --na-ink: #50607e;
+  --focus: #0b7a94; --head-a: #ffffff; --head-b: #f1f3f9;
+  --shadow: 0 12px 32px rgba(21, 26, 46, 0.16);
+  --track: #dfe4f0;
+  color-scheme: light;
+}
+:root {
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --r-card: 10px; --r-ctl: 6px; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+  font: 400 14px/1.55 var(--font-sans); overflow-x: hidden;
+}
+html.rec *, html.rec *::before, html.rec *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+a { color: var(--play-ink); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.num, output, kbd, code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ic { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; }
+.ic-sm { width: 12px; height: 12px; vertical-align: -1px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+  padding: 12px 24px; border-bottom: 2px solid var(--line);
+  background: linear-gradient(180deg, var(--head-a) 0%, var(--head-b) 100%);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
+.brand-mark { width: 32px; height: 32px; flex: none; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: 0.5px; }
+.brand-sub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.rule-badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700;
+  padding: 2px 8px; border-radius: var(--r-ctl); border: 2px solid var(--line);
+  background: var(--panel); color: var(--tech-ink);
+}
+.offline-badge { font-size: 12px; color: var(--muted); }
+.repo-nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.repo-nav a {
+  font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: none;
+  padding: 4px 10px; border-radius: var(--r-ctl); border: 2px solid transparent;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.repo-nav a:hover { color: var(--text); border-color: var(--line); }
+.repo-nav a[aria-current="page"] { color: var(--text); background: var(--panel); border-color: var(--line); }
+.repo-nav a[aria-current="page"]::after { content: "（当前）"; color: var(--muted); font-weight: 500; }
+.repo-link {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
+  padding: 4px 10px; border-radius: var(--r-ctl); border: 2px solid var(--line); background: var(--panel);
+}
+.repo-link:hover { border-color: var(--play); }
+.repo-link span { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 2px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); overflow: hidden; }
+.seg button {
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: transparent; white-space: nowrap;
+  border: 0; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.seg button + button { border-left: 2px solid var(--line); }
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+/* ---------- 页签栏 ---------- */
+.tabbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+  padding: 8px 24px; background: var(--bg); border-bottom: 2px solid var(--line);
+}
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.tab {
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+  background: var(--panel); border: 2px solid var(--line); border-radius: var(--r-ctl); padding: 6px 10px;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.tab kbd {
+  font-size: 12px; min-width: 20px; padding: 0 4px; border-radius: 4px; text-align: center;
+  background: var(--panel2); color: var(--muted); border: 1px solid var(--line);
+}
+.tab:hover { color: var(--text); border-color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--text); background: var(--panel2); border-color: var(--text); }
+.tab[aria-selected="true"] kbd { background: var(--text); color: var(--bg); border-color: var(--text); }
+.tabbar-meta { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rec-dot { display: none; align-items: center; gap: 4px; color: var(--fail-ink); background: var(--fail); padding: 2px 8px; border-radius: var(--r-ctl); font-weight: 700; }
+html.rec .rec-dot { display: none; }
+
+/* ---------- 三栏布局 ---------- */
+.layout {
+  display: grid; grid-template-columns: 272px minmax(0, 1fr) 300px; gap: 16px;
+  padding: 16px 24px 32px; max-width: 1720px; margin: 0 auto; align-items: start;
+}
+.col-controls, .col-stage, .col-verdict { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.col-verdict { position: sticky; top: 64px; }
+@media (max-width: 1279px) {
+  .layout { grid-template-columns: 260px minmax(0, 1fr); }
+  .col-verdict { grid-column: 1 / -1; position: static; }
+  .verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+}
+@media (max-width: 1019px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 96px; }
+  .col-controls { order: 1; }
+  .col-stage { order: 2; }
+  .col-verdict { order: 3; }
+  .ctl-drawer-cb:not(:checked) ~ .ctl-host { display: none; }
+  .topbar, .tabbar { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 640px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .tabbar-meta { display: none; }
+  .brand h1 { font-size: 16px; }
+  .verdict-mini { display: flex !important; }
+  .repo-link span, .offline-badge { display: none; }
+  .topbar { gap: 8px 12px; }
+}
+
+/* ---------- 窄屏控制抽屉（纯 CSS，≤1019px 默认折叠，≥1020px 隐藏按钮） ---------- */
+.ctl-drawer-cb { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.btn.ctl-drawer-btn { display: none; }
+@media (max-width: 1019px) { .btn.ctl-drawer-btn { display: inline-flex; align-self: flex-start; } }
+.ctl-drawer-cb:checked ~ .ctl-drawer-btn .when-closed, .ctl-drawer-cb:not(:checked) ~ .ctl-drawer-btn .when-open { display: none; }
+.ctl-drawer-cb:focus-visible ~ .ctl-drawer-btn { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ctl-host { display: flex; flex-direction: column; gap: 16px; }
+.ctl-host > div { display: flex; flex-direction: column; gap: 16px; }
+.ctl-host > div[hidden] { display: none !important; }
+
+/* ---------- 卡片与控件 ---------- */
+.card {
+  background: var(--panel); border: 2px solid var(--line); border-radius: var(--r-card);
+  padding: 16px; min-width: 0;
+}
+.card h2 { margin: 0 0 8px; font-size: 16px; line-height: 1.3; font-weight: 800; }
+.card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--muted); letter-spacing: 0.3px; }
+.card-sub { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card-head h2 { margin: 0; }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; font-size: 13px; }
+.ctl:last-child { margin-bottom: 0; }
+.ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ctl label, .ctl .ctl-label { font-weight: 700; color: var(--text); }
+.ctl output { color: var(--text); font-weight: 700; }
+.ctl input[type="range"] { width: 100%; accent-color: var(--play); height: 20px; margin: 0; }
+.ctl input[type="number"], .ctl select, .ctl input[type="text"] {
+  font: inherit; font-size: 13px; color: var(--text); background: var(--panel2);
+  border: 2px solid var(--line); border-radius: var(--r-ctl); padding: 4px 8px; width: 100%; min-height: 32px;
+}
+.ctl input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.switch {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 700;
+  color: var(--text); background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left;
+}
+.switch-track {
+  width: 36px; height: 20px; border-radius: 10px; background: var(--track); border: 2px solid var(--line);
+  position: relative; flex: none; transition: background 0.15s var(--ease);
+}
+.switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 6px;
+  background: var(--muted); transition: transform 0.15s var(--ease), background 0.15s var(--ease);
+}
+.switch[aria-checked="true"] .switch-track { background: var(--play); border-color: var(--play); }
+.switch[aria-checked="true"] .switch-track::after { transform: translateX(16px); background: var(--bg); }
+.btn {
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: var(--panel2);
+  border: 2px solid var(--line); border-radius: var(--r-ctl); padding: 4px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  transition: border-color 0.15s var(--ease);
+}
+.btn:hover { border-color: var(--text); }
+.btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.preset-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-empty { font-size: 13px; color: var(--muted); }
+
+/* ---------- 五态徽章（填充 + 图标 + 中文标签） ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; font: 700 12px/1.2 var(--font-sans);
+  padding: 4px 8px; border-radius: var(--r-ctl); border: 2px solid transparent; white-space: nowrap;
+}
+.badge[data-status="pass"] { background: var(--pass); color: var(--pass-ink); }
+.badge[data-status="fail"] { background: var(--fail); color: var(--fail-ink); }
+.badge[data-status="warning"] { background: var(--warn); color: var(--warn-ink); }
+.badge[data-status="untested"] {
+  background-color: var(--untested); color: var(--untested-ink);
+  background-image: repeating-linear-gradient(45deg, var(--hatch) 0 2px, transparent 2px 6px);
+}
+.badge[data-status="not_applicable"] { background: transparent; color: var(--na-ink); border: 2px dashed var(--na-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- 判定栏 ---------- */
+.verdict { display: flex; flex-direction: column; gap: 16px; }
+.v-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v-title { font-size: 13px; font-weight: 800; color: var(--muted); }
+.cal-badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700;
+  padding: 2px 8px; border-radius: var(--r-ctl); border: 2px solid var(--line); color: var(--text); background: var(--panel2);
+}
+.cal-badge[data-state="calibrated"] { border-color: var(--pass); }
+.v-big { font: 800 32px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+.v-big[data-empty="true"] { color: var(--muted); font-family: var(--font-sans); }
+.v-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.v-meta b { color: var(--text); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.gbar { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; font-size: 12px; margin-bottom: 8px; }
+.gbar:last-child { margin-bottom: 0; }
+.gbar-name { font-weight: 700; }
+.gbar-name i { font-style: normal; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.gbar-val { font-weight: 800; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.gbar-track { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.gbar-fill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 0.25s var(--ease); }
+.gbar[data-group="art"] .gbar-fill { background: var(--art); }
+.gbar[data-group="gameplay"] .gbar-fill { background: var(--play); }
+.gbar[data-group="uxtech"] .gbar-fill { background: var(--tech); }
+.gbar[data-group="art"] .gbar-name { color: var(--art-ink); }
+.gbar[data-group="gameplay"] .gbar-name { color: var(--play-ink); }
+.gbar[data-group="uxtech"] .gbar-name { color: var(--tech-ink); }
+.gates { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+@media (max-width: 1279px) { .gates { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } }
+.pill { font: inherit; cursor: pointer; justify-content: space-between; width: 100%; min-width: 0; padding: 6px 8px; }
+.pill .pill-name { font-weight: 800; }
+.pill .pill-state { font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.pill[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
+.blockers ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.blockers li { margin-bottom: 4px; word-break: break-word; }
+.blockers .none { font-size: 13px; color: var(--muted); }
+.v-untested { display: inline-block; white-space: nowrap; padding: 0 5px; border-radius: 4px; font-weight: 800; background: var(--untested); color: var(--untested-ink); }
+.copybox { display: flex; flex-direction: column; gap: 6px; }
+.copybox-row { display: flex; gap: 6px; align-items: stretch; }
+.copybox code {
+  flex: 1; min-width: 0; display: block; font-size: 12px; line-height: 1.5; padding: 6px 8px;
+  background: var(--panel2); border: 2px solid var(--line); border-radius: var(--r-ctl);
+  overflow-x: auto; white-space: pre; color: var(--text);
+}
+.copybox .btn[data-copied="true"] { border-color: var(--pass); }
+.verdict-mini {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  align-items: center; gap: 12px; padding: 8px 16px; background: var(--panel);
+  border-top: 2px solid var(--line); box-shadow: var(--shadow);
+}
+.verdict-mini .v-big { font-size: 24px; }
+.verdict-mini a { margin-left: auto; font-size: 13px; font-weight: 700; }
+
+/* ---------- 舞台与占位 ---------- */
+.tabpanel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tabpanel-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tabpanel-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.tabpanel-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ph-item { background: var(--panel2); border: 2px solid var(--line); border-radius: var(--r-card); padding: 12px; font-size: 13px; }
+.ph-item b { display: block; margin-bottom: 4px; }
+.ph-item span { color: var(--muted); }
+.ph-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.banner {
+  display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700;
+  padding: 8px 12px; border-radius: var(--r-card); border: 2px dashed var(--line); color: var(--text);
+}
+.tbl-wrap { overflow-x: auto; max-width: 100%; border: 2px solid var(--line); border-radius: var(--r-card); }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tbl th, .tbl td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.tbl th { background: var(--panel2); font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: 0; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.num, .tbl th.num { text-align: right; }
+.tbl caption { caption-side: top; text-align: left; padding: 8px 10px; font-weight: 800; }
+.chart { width: 100%; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.footer {
+  max-width: 1720px; margin: 0 auto; padding: 16px 24px 32px; font-size: 12px; color: var(--muted);
+  display: flex; gap: 8px 16px; flex-wrap: wrap; border-top: 2px solid var(--line);
+}
+@media (max-width: 1019px) { .footer { padding-bottom: 96px; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></symbol>
+    <symbol id="i-unlock" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/></g></symbol>
+    <symbol id="i-human" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></g></symbol>
+    <symbol id="i-bot" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="11" height="8.5" rx="2"/><path d="M8 5V2.5M6 9h.01M10 9h.01"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></g></symbol>
+    <symbol id="i-cross" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></g></symbol>
+    <symbol id="i-dashed-circle" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.6 2.2"><circle cx="8" cy="8" r="5.5"/></g></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 14.5 13.5h-13z"/><path d="M8 6.5v3M8 11.6h.01"/></g></symbol>
+    <symbol id="i-dash" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 8h9"/></g></symbol>
+    <symbol id="i-flag" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14V2.5M3.5 3h8l-2 3 2 3h-8"/></g></symbol>
+    <symbol id="i-replay" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.5v3h3"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3H4a1.5 1.5 0 0 0-1.5 1.5V11"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/></g></symbol>
+    <symbol id="i-monitor" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="3" fill="#0c0e1a"/><rect x="3" y="9" width="2" height="4" fill="#5ce1e6"/><rect x="7" y="6" width="2" height="7" fill="#f5cc6a"/><rect x="11" y="3" width="2" height="10" fill="#7ef29d"/></svg>
+    <div>
+      <h1>游戏试玩评测实验室</h1>
+      <div class="brand-sub">
+        <span class="rule-badge" data-test="rules-badge">规则 v1.2 · 方案 A</span>
+        <span class="offline-badge">离线零依赖 · 双击即用</span>
+      </div>
+    </div>
+  </div>
+  <nav class="repo-nav" aria-label="四仓导航">
+    <a href="https://chaojijunquan.github.io/game-hit-feel-guide/" target="_blank" rel="noopener">打击感</a>
+    <a href="https://chaojijunquan.github.io/game-ui-guide/" target="_blank" rel="noopener">UI</a>
+    <a href="https://chaojijunquan.github.io/game-dev-guide/" target="_blank" rel="noopener">开发</a>
+    <a href="playtest-lab.html" aria-current="page">试玩评测</a>
+  </nav>
+  <a class="repo-link" href="https://github.com/chaojijunquan/game-playtest-guide" target="_blank" rel="noopener" data-test="repo-link">
+    <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>源码<span>chaojijunquan/game-playtest-guide</span>
+  </a>
+  <div class="seg theme-switch" role="group" aria-label="主题" data-test="theme-switch">
+    <button type="button" aria-pressed="false" data-theme-choice="light"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>浅</button>
+    <button type="button" aria-pressed="false" data-theme-choice="dark"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>深</button>
+    <button type="button" aria-pressed="true" data-theme-choice="system"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>跟随系统</button>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="实验室页签">
+  <div class="tabs" role="tablist" aria-label="八个页签（快捷键 1–8）">
+    <button type="button" class="tab" role="tab" id="tab-arena" data-tab-btn="arena" aria-controls="panel-arena" aria-selected="true" tabindex="0"><kbd>1</kbd>全景沙盘</button>
+    <button type="button" class="tab" role="tab" id="tab-ladder" data-tab-btn="ladder" aria-controls="panel-ladder" aria-selected="false" tabindex="-1"><kbd>2</kbd>三层与七红线</button>
+    <button type="button" class="tab" role="tab" id="tab-art" data-tab-btn="art" aria-controls="panel-art" aria-selected="false" tabindex="-1"><kbd>3</kbd>美术闸门</button>
+    <button type="button" class="tab" role="tab" id="tab-score" data-tab-btn="score" aria-controls="panel-score" aria-selected="false" tabindex="-1"><kbd>4</kbd>方案 A 与七档判闸</button>
+    <button type="button" class="tab" role="tab" id="tab-findings" data-tab-btn="findings" aria-controls="panel-findings" aria-selected="false" tabindex="-1"><kbd>5</kbd>发现与 What-If</button>
+    <button type="button" class="tab" role="tab" id="tab-delta" data-tab-btn="delta" aria-controls="panel-delta" aria-selected="false" tabindex="-1"><kbd>6</kbd>复评与 Delta</button>
+    <button type="button" class="tab" role="tab" id="tab-steam" data-tab-btn="steam" aria-controls="panel-steam" aria-selected="false" tabindex="-1"><kbd>7</kbd>Steam ST1–12</button>
+    <button type="button" class="tab" role="tab" id="tab-human" data-tab-btn="human" aria-controls="panel-human" aria-selected="false" tabindex="-1"><kbd>8</kbd>真人校准</button>
+  </div>
+  <div class="tabbar-meta">
+    <span class="rec-dot" data-test="rec-indicator"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-flag"/></svg>录制模式</span>
+    <span>种子 <b class="num" data-bind="seed">—</b></span>
+    <span>帧 <b class="num" data-bind="frame">0</b></span>
+  </div>
+</nav>
+
+<main class="layout">
+  <aside class="col-controls" aria-label="控制台">
+    <section class="card" data-test="global-controls">
+      <h2>全局控制</h2>
+      <p class="card-sub">种子与目标平台对全部页签生效；页签预设可一键复现场景。</p>
+      <div class="ctl">
+        <label for="ctl-seed">随机种子</label>
+        <input id="ctl-seed" type="number" min="0" max="4294967295" step="1" value="1205" inputmode="numeric">
+      </div>
+      <div class="ctl">
+        <label for="ctl-platform">判定目标平台</label>
+        <select id="ctl-platform">
+          <option value="internal">内部交付</option>
+          <option value="poki" selected>Poki</option>
+          <option value="ios">iOS</option>
+          <option value="wechat">微信·上架</option>
+          <option value="wechat_ua">微信·买量前</option>
+          <option value="steam_demo">Steam·Demo</option>
+          <option value="steam_release">Steam·正式</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label">本页签预设</span>
+        <div class="preset-list" data-test="preset-list"><span class="preset-empty">本页签暂无预设</span></div>
+      </div>
+    </section>
+    <input type="checkbox" id="ctl-drawer" class="ctl-drawer-cb">
+    <label for="ctl-drawer" class="btn ctl-drawer-btn" data-test="ctl-drawer"><span class="when-open">收起本页签控件</span><span class="when-closed">展开本页签控件</span></label>
+    <div class="ctl-host">
+      <div data-controls="arena">
+        <section class="card"><h2>全景沙盘 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="ladder" hidden>
+        <section class="card"><h2>三层与七红线 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="art" hidden>
+        <section class="card"><h2>美术闸门 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="score" hidden>
+        <section class="card"><h2>方案 A 与七档判闸 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="findings" hidden>
+        <section class="card"><h2>发现与 What-If · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="delta" hidden>
+        <section class="card"><h2>复评与 Delta · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="steam" hidden>
+        <section class="card"><h2>Steam ST1–12 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="human" hidden>
+        <section class="card"><h2>真人校准 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col-stage">
+    <section class="tabpanel" role="tabpanel" id="panel-arena" aria-labelledby="tab-arena" data-tab="arena" tabindex="0" data-placeholder="1">
+      <div class="tabpanel-head"><h2>① 全景试玩沙盘</h2><p>原创像素游戏「萤火回廊」由 6 个画像用真实按键与触屏事件试玩，实测指标一键导入算分台。</p></div>
+      <section class="card" data-test="placeholder-arena">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>真实输入铁律</b><span>画像只读状态探针，只经输入队列派发键盘 / 触屏事件；作弊驱动整批作废</span></div>
+          <div class="ph-item"><b>L0 / L1 / L2 采样</b><span>2–3 局 / 6–10 局序贯停 / ≥10 局，局号 &lt;画像&gt;-&lt;字母&gt;-&lt;两位局号&gt;</span></div>
+          <div class="ph-item"><b>缺陷注入</b><span>吞键、预警过短、正常负载报错、结算页被跳过、帧时间尖峰</span></div>
+          <div class="ph-item"><b>Wilson 95% 带</b><span>胜率区间整体落在目标带内或带外即可停</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-arena">python -B tools/playtest_eval_cli.py metrics runs.jsonl out/ --config configs/genre-action.yaml --svg</code><button type="button" class="btn" data-copy-target="tab-cli-arena" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_arena.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-ladder" aria-labelledby="tab-ladder" data-tab="ladder" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>② 三层可玩性梯次 × 体验缺陷七红线</h2><p>技术硬线 → 体验缺陷七红线与弱机器信号 → 真人留存校准，层层上锁。</p></div>
+      <div class="banner"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg>全绿 ≠ 好玩；未测 ≠ 通过</div>
+      <section class="card" data-test="placeholder-ladder">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>第一层 技术硬线</b><span>能启动、跑通核心循环、手感不崩、状态探针合法、主动输入能赢</span></div>
+          <div class="ph-item"><b>第二层 七红线</b><span>对比度、灰度可分、每帧位移、碰撞余量、DPR、越界与报错、状态链</span></div>
+          <div class="ph-item"><b>弱机器信号</b><span>核心循环时长、死亡热点、机制使用频次；侧写，不锚定乐趣</span></div>
+          <div class="ph-item"><b>第三层 真人校准</b><span>跳转页签 ⑧ 完成留存与主观维校准</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-ladder">python -B tools/playtest_eval_cli.py probe build/ --runs runs.jsonl --platform poki --out probe.json</code><button type="button" class="btn" data-copy-target="tab-cli-ladder" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_ladder.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-art" aria-labelledby="tab-art" data-tab="art" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>③ 美术先行闸门</h2><p>概念板四项过闸并经负责人批准后才进实机；实机 D11A 六子锚点逐项取证，掉色即出 P1。</p></div>
+      <section class="card" data-test="placeholder-art">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>概念闸门</b><span>A1 / A2 / A3 / A6 均 ≥4 且负责人批准</span></div>
+          <div class="ph-item"><b>D11A 六子锚点</b><span>每项须有证据引用与理由，否则记未测；缺项封顶 3.5</span></div>
+          <div class="ph-item"><b>实现掉色</b><span>任一子项掉 ≥0.5 即生成 P1 草稿</span></div>
+          <div class="ph-item"><b>硬封顶</b><span>一眼像、网页表单感、大块静止、128×128 缩略不可辨</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-art">python -B tools/playtest_eval_cli.py art-gate concept.json art-gate.json --live live.json</code><button type="button" class="btn" data-copy-target="tab-cli-art" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_art.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-score" aria-labelledby="tab-score" data-tab="score" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>④ 方案 A 加权算分 × 七档平台判闸</h2><p>13 维按证据档与真人校准封顶后加权，七档平台逐项判闸，五态编码。</p></div>
+      <section class="card" data-test="placeholder-score">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>证据档封顶</b><span>E3→5、E2→4.5、E1→3.5、E0→未测</span></div>
+          <div class="ph-item"><b>主观维封顶</b><span>D3 / D10 / D11A / D11B 未经真人校准最高 4.0</span></div>
+          <div class="ph-item"><b>不适用重归一</b><span>声明不适用的维度先排除，再按剩余权重归一</span></div>
+          <div class="ph-item"><b>七档判闸</b><span>内部 / Poki / iOS / 微信上架 / 微信买量前 / Steam Demo / Steam 正式</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-score">python -B tools/playtest_eval_cli.py score metrics.json primary.json --platform poki --evidence evidence.json</code><button type="button" class="btn" data-copy-target="tab-cli-score" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_score.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-findings" aria-labelledby="tab-findings" data-tab="findings" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>⑤ 发现台账 × What-If 提分沙盘</h2><p>发现卡按重放置信分级；改进项实时重算加权变化，求到门槛的最少改进组合。</p></div>
+      <section class="card" data-test="placeholder-findings">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>发现卡</b><span>P0 / P1 / P2 / B / L，重放 2/2 才算 confirmed</span></div>
+          <div class="ph-item"><b>What-If</b><span>改进项逐条重算维度分与加权分，被封顶时显示「封顶 +0」</span></div>
+          <div class="ph-item"><b>到门槛路径</b><span>≤12 条穷举子集，否则按优先分贪心</span></div>
+          <div class="ph-item"><b>关闭规则</b><span>构建通过与单测通过只是复验输入，关闭须新构建复验</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-findings">python -B tools/playtest_eval_cli.py whatif metrics.json primary.json whatif.json --findings findings.json --platform poki</code><button type="button" class="btn" data-copy-target="tab-cli-findings" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_findings.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-delta" aria-labelledby="tab-delta" data-tab="delta" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>⑥ 复评合并 × 轮次 Delta</h2><p>主评与独立复评逐维取低；轮次之间只在 Wilson 区间不重叠时才算改善或退步。</p></div>
+      <section class="card" data-test="placeholder-delta">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>逐维取低</b><span>复评理由无引证按 null 处理</span></div>
+          <div class="ph-item"><b>争议标记</b><span>平均差 &gt;0.3 或单项差 &gt;1：不取平均，先补测</span></div>
+          <div class="ph-item"><b>轮次 Delta</b><span>下降 ≥0.5 告警并关联改坏项</span></div>
+          <div class="ph-item"><b>版本闸</b><span>scoring_version 不同禁止相减</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-delta">python -B tools/playtest_eval_cli.py merge primary.json merged.json --review review.json --require-citations</code><button type="button" class="btn" data-copy-target="tab-cli-delta" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_delta.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-steam" aria-labelledby="tab-steam" data-tab="steam" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>⑦ Steam ST1–ST12 检查单</h2><p>S0 / S1 / S2 三档适用矩阵实时切换，「不适用」与「未测」视觉严格区分。</p></div>
+      <section class="card" data-test="placeholder-steam">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>适用矩阵</b><span>S0 / S1 / S2 每项 check 或不适用</span></div>
+          <div class="ph-item"><b>逐项字段</b><span>安装、帧率、文字可读、输入、时长、留存、资产、语言、内容调查</span></div>
+          <div class="ph-item"><b>否决项</b><span>只把不通过与未测列进阻断原因</span></div>
+          <div class="ph-item"><b>胶囊预览</b><span>程序化像素图缩到 120×45 检查可读性</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-steam">python -B tools/playtest_eval_cli.py gate metrics.json merged.json gate.json --config configs/art-first-steam-release.yaml --steam-evidence steam.json</code><button type="button" class="btn" data-copy-target="tab-cli-steam" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_steam.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+    <section class="tabpanel" role="tabpanel" id="panel-human" aria-labelledby="tab-human" data-tab="human" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>⑧ 真人校准台</h2><p>最小必答四问由真人作答，miniPXI 构念与 D11A 逐项真人分解锁主观维封顶。</p></div>
+      <section class="card" data-test="placeholder-human">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>四问</b><span>不耐烦与手累、操作失误、想不想再来一局、卡住时刻；AI 不得代答</span></div>
+          <div class="ph-item"><b>miniPXI 构念</b><span>11 个构念名与四问的对应关系</span></div>
+          <div class="ph-item"><b>D11A 逐项真人分</b><span>负责人一条或 ≥3 位不同真人；同一人只计一次</span></div>
+          <div class="ph-item"><b>回写判定</b><span>解锁后实时回写页签 ④ 的分数与判闸</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="copybox">
+          <h3>等价 CLI 命令</h3>
+          <div class="copybox-row"><code data-test="tab-cli-human">python -B tools/playtest_eval_cli.py calibration calibration.yaml calibration.csv --bot-scores merged.json</code><button type="button" class="btn" data-copy-target="tab-cli-human" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button></div>
+        </div>
+        <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_human.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
+      </section>
+    </section>
+  </div>
+
+  <aside class="col-verdict" id="verdict" aria-label="判定栏">
+    <section class="card verdict" data-test="verdict">
+      <div>
+        <div class="v-head">
+          <span class="v-title">方案 A 加权总分</span>
+          <span class="cal-badge" data-test="calibration-badge" data-state="bot-capped"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Bot 封顶中</span></span>
+        </div>
+        <div class="v-big" data-test="verdict-weighted" data-empty="true" aria-live="polite">—</div>
+        <div class="v-meta" data-test="verdict-meta">已测权重均分 <b>—</b> · 旧十二维均分 <b>—</b></div>
+      </div>
+      <div data-test="group-bars">
+        <h3>三组小计（38 / 30 / 32）</h3>
+        <div class="gbar" data-group="art" data-test="group-art"><span class="gbar-name">美术组<i>38%</i></span><span class="gbar-val">—</span><span class="gbar-track"><span class="gbar-fill"></span></span></div>
+        <div class="gbar" data-group="gameplay" data-test="group-gameplay"><span class="gbar-name">玩法组<i>30%</i></span><span class="gbar-val">—</span><span class="gbar-track"><span class="gbar-fill"></span></span></div>
+        <div class="gbar" data-group="uxtech" data-test="group-uxtech"><span class="gbar-name">体验技术组<i>32%</i></span><span class="gbar-val">—</span><span class="gbar-track"><span class="gbar-fill"></span></span></div>
+      </div>
+      <div>
+        <h3>七档平台判闸</h3>
+        <div class="gates" role="group" aria-label="七档平台判闸，点击切换阻断原因">
+          <button type="button" class="badge pill" data-test="gate-internal" data-gate="internal" data-status="untested" aria-pressed="false"><span class="pill-name">内部交付</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-poki" data-gate="poki" data-status="untested" aria-pressed="true"><span class="pill-name">Poki</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-ios" data-gate="ios" data-status="untested" aria-pressed="false"><span class="pill-name">iOS</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-wechat" data-gate="wechat" data-status="untested" aria-pressed="false"><span class="pill-name">微信·上架</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-wechat_ua" data-gate="wechat_ua" data-status="untested" aria-pressed="false"><span class="pill-name">微信·买量前</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-steam_demo" data-gate="steam_demo" data-status="untested" aria-pressed="false"><span class="pill-name">Steam·Demo</span><span class="pill-state">未测</span></button>
+          <button type="button" class="badge pill" data-test="gate-steam_release" data-gate="steam_release" data-status="untested" aria-pressed="false"><span class="pill-name">Steam·正式</span><span class="pill-state">未测</span></button>
+        </div>
+      </div>
+      <div class="blockers">
+        <h3>阻断原因 · 前 3 条 · <span data-bind="platform-label">Poki</span></h3>
+        <ol data-test="blocking-reasons"></ol>
+      </div>
+      <div>
+        <h3>五态图例（未测 ≠ 通过 ≠ 0 分）</h3>
+        <div class="legend" data-test="badge-legend"></div>
+      </div>
+      <div class="copybox" data-test="cli-box">
+        <h3>等价 CLI 命令</h3>
+        <div class="copybox-row">
+          <code data-test="cli-command">python -B tools/playtest_eval_cli.py gate metrics.json merged.json gate.json --config configs/art-first.yaml</code>
+          <button type="button" class="btn" data-copy-target="cli-command" aria-label="复制命令"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>复制</span></button>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div class="verdict-mini" data-test="verdict-mini">
+  <span class="v-big num" data-bind="mini-weighted">—</span>
+  <span class="badge" data-bind="mini-gate" data-status="untested">Poki · 未测</span>
+  <a href="#verdict">查看判定</a>
+</div>
+
+<footer class="footer">
+  <span>全绿 ≠ 好玩；未测 ≠ 通过。AI 主观分封顶 4.0，纯 Bot 加权天花板 4.51。</span>
+  <span>规则包 v1.2 · 方案 A（美术 38% / 玩法 30% / 体验技术 32%）</span>
+  <span>快捷键 1–8 切换页签</span>
+</footer>
+
+<script src="engine/rules_data.js"></script>
+<script src="engine/score_art.js"></script>
+<script src="engine/score_steam.js"></script>
+<script src="engine/score_core.js"></script>
+<script src="engine/score_flow.js"></script>
+<script src="engine/lab_ui.js"></script>
+<script src="engine/charts.js"></script>
+<script src="engine/sample_game.js"></script>
+<script src="engine/personas.js"></script>
+<script src="engine/tab_score.js"></script>
+<script src="engine/tab_arena.js"></script>
+<script src="engine/tab_ladder.js"></script>
+<script src="engine/tab_art.js"></script>
+<script src="engine/tab_findings.js"></script>
+<script src="engine/tab_delta.js"></script>
+<script src="engine/tab_steam.js"></script>
+<script src="engine/tab_human.js"></script>
+</body>
+</html>

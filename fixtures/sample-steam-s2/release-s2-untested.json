@@ -1,0 +1,161 @@
+{
+  "stage": "S2",
+  "steam": {
+    "ai_disclosure": {
+      "ledger_matches_survey": true,
+      "ledger_path": "notes/ai-ledger.md",
+      "rights_cleared": true,
+      "uses_live_generated_ai": false,
+      "uses_pregenerated_ai": false,
+      "watermark_or_prompt_residue": false
+    },
+    "build": {
+      "build_id": "build-release-s2",
+      "clean_install_runs": 10,
+      "clean_install_win64_ok": true,
+      "crash_count": 0,
+      "error_count": 0,
+      "languages_in_build": [
+        "english",
+        "schinese"
+      ],
+      "languages_listed": [
+        "english",
+        "schinese"
+      ],
+      "launched_via_steam_5min": true,
+      "local_save_ok": true,
+      "menu_exit_ok": true,
+      "min_spec": "Windows 10 x64, 8 GB RAM",
+      "min_spec_fps_avg_1080p": 60,
+      "min_spec_p95_frame_ms": 16,
+      "platforms": [
+        "windows_x64"
+      ],
+      "redistributables_ok": true,
+      "steam_cloud_declared": false,
+      "steam_overlay_ok": true,
+      "third_party_installer": false
+    },
+    "content_survey": {
+      "general_done": true,
+      "has_mature_content": true,
+      "mature_done": true,
+      "reviewer_access_path": "builds/reviewer-access.txt"
+    },
+    "input": {
+      "controller_default_config_all_content": true,
+      "controller_full": true,
+      "deck": {
+        "declared": false,
+        "min_text_px_1280x800": 14
+      },
+      "gamepad_text_input_ok": true,
+      "glyphs_match_device": true,
+      "kbm_full": true,
+      "kbm_rebinding": true
+    },
+    "playtest_5h": {
+      "testers": []
+    },
+    "retention_2h": {
+      "testers": []
+    },
+    "store_assets": {
+      "description_matches_build": true,
+      "english_text_filled": true,
+      "header_capsule": {
+        "height": 430,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 920
+      },
+      "library_capsule": {
+        "height": 900,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 600
+      },
+      "library_header": {
+        "height": 430,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 920
+      },
+      "library_hero": {
+        "height": 1240,
+        "pg13_ok": true,
+        "present": true,
+        "safe_area_ok": true,
+        "text_violation": false,
+        "width": 3840
+      },
+      "library_logo": {
+        "has_alpha": true,
+        "height": 720,
+        "present": true,
+        "width": 1280
+      },
+      "main_capsule": {
+        "height": 706,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 1232
+      },
+      "screenshots": {
+        "all_ages_count": 4,
+        "all_gameplay": true,
+        "count": 5,
+        "min_height": 1080,
+        "min_width": 1920
+      },
+      "small_capsule": {
+        "capsule_small_120x45_legible": true,
+        "height": 174,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 462
+      },
+      "tags_count": 5,
+      "trailer": {
+        "audio_khz": 48,
+        "bitrate_kbps": 8000,
+        "container": "mp4",
+        "fps": 30,
+        "gameplay_first": true,
+        "height": 1080,
+        "present": true,
+        "width": 1920
+      },
+      "vertical_capsule": {
+        "height": 896,
+        "pg13_ok": true,
+        "present": true,
+        "text_violation": false,
+        "width": 748
+      }
+    }
+  },
+  "veto": {
+    "active_p0_or_blocking_bug": false,
+    "ai_disclosure_missing_or_false": false,
+    "ai_watermark_or_garbled_text": false,
+    "blockchain_or_unlicensed_assets": false,
+    "capsule_disallowed_content": false,
+    "chinese_only_ui": false,
+    "d11a_below_floor_or_core_untested": false,
+    "error_or_crash": false,
+    "first_2h_softlock_or_retention_fail": false,
+    "input_incomplete": false,
+    "install_launch_exit_fail": false,
+    "lookalike_majority": false,
+    "review_prompt_ads_paid_demo": false,
+    "screenshots_or_trailer_invalid": false,
+    "store_build_mismatch": false
+  }
+}

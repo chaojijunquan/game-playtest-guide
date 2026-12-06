@@ -1,0 +1,45 @@
+{
+  "id": "F4",
+  "group": "flow",
+  "op": "pathToGate",
+  "platformKey": "internal",
+  "payload": {
+    "calibrated": false,
+    "platform": "internal",
+    "dims": {
+      "D11A": { "score": 3.8, "evidence": "E3" },
+      "D3": { "score": 4.0, "evidence": "E3" },
+      "D1": { "score": 3.5, "evidence": "E3" },
+      "D5": { "score": 3.5, "evidence": "E3" },
+      "D6": { "score": 3.5, "evidence": "E3" },
+      "D7": { "score": 3.5, "evidence": "E3" },
+      "D8": { "score": 3.5, "evidence": "E3" },
+      "D9": { "score": 3.5, "evidence": "E3" },
+      "D12": { "score": 4.5, "evidence": "E3" },
+      "D2": { "score": 4.5, "evidence": "E3" },
+      "D10": { "score": 3.5, "evidence": "E3" },
+      "D4": { "score": 3.5, "evidence": "E3" },
+      "D11B": { "score": 3.5, "evidence": "E3" }
+    }
+  },
+  "items": [
+    {
+      "id": "I001",
+      "effort": "S",
+      "confidence": "高",
+      "setPatch": { "D11A": 4.0 }
+    },
+    {
+      "id": "I002",
+      "effort": "M",
+      "confidence": "高",
+      "setPatch": { "D1": 4.5, "D5": 4.5, "D6": 4.5 }
+    },
+    {
+      "id": "I003",
+      "effort": "L",
+      "confidence": "低",
+      "setPatch": { "D9": 4.0 }
+    }
+  ]
+}

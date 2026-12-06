@@ -1,0 +1,971 @@
+{
+  "rules_version": "1.2",
+  "scoring_version": "v2.1-scheme-a",
+  "snapshot_date": "2026-11-30",
+  "scheme_a_weights": {
+    "D11A": 30,
+    "D3": 8,
+    "D1": 6,
+    "D5": 6,
+    "D6": 6,
+    "D7": 5,
+    "D8": 4,
+    "D9": 3,
+    "D12": 10,
+    "D2": 6,
+    "D10": 6,
+    "D4": 5,
+    "D11B": 5
+  },
+  "groups": {
+    "art": {
+      "weight": 38,
+      "dims": [
+        "D11A",
+        "D3"
+      ]
+    },
+    "gameplay": {
+      "weight": 30,
+      "dims": [
+        "D1",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9"
+      ]
+    },
+    "uxtech": {
+      "weight": 32,
+      "dims": [
+        "D12",
+        "D2",
+        "D10",
+        "D4",
+        "D11B"
+      ]
+    }
+  },
+  "d11a_sub_weights": {
+    "A1": 20,
+    "A2": 20,
+    "A3": 20,
+    "A4": 15,
+    "A5": 10,
+    "A6": 15
+  },
+  "subjective_dims": [
+    "D3",
+    "D10",
+    "D11A",
+    "D11B"
+  ],
+  "bot_subjective_cap": 4.0,
+  "bot_only_ceiling": 4.51,
+  "evidence_caps": {
+    "E3": 5.0,
+    "E2": 4.5,
+    "E1": 3.5,
+    "E0": null
+  },
+  "missing_submetric_caps": {
+    "D1": 4.5,
+    "D7": 4.5,
+    "D9": 4.5,
+    "D12": 4.0,
+    "D11A": 3.5
+  },
+  "review_delta": {
+    "mean_max": 0.3,
+    "item_max": 1.0
+  },
+  "art_gate": {
+    "concept_items": [
+      "A1",
+      "A2",
+      "A3",
+      "A6"
+    ],
+    "concept_min": 4.0,
+    "concept_weights": {
+      "A1": 20,
+      "A2": 20,
+      "A3": 20,
+      "A6": 15
+    },
+    "live_drop_max": 0.5,
+    "lookalike_a2_cap": 2.5,
+    "form_ui_a5_cap": 3.0,
+    "static_area_ratio_max": 0.4,
+    "static_area_a4_cap": 3.0,
+    "thumb_128_a6_cap": 3.0,
+    "delta_e_palette_min": 0.8,
+    "delta_e_a1_cap": 3.0,
+    "palette_color_delta_e_max": 10,
+    "palette_in_ratio_target": 0.9
+  },
+  "platforms": {
+    "internal": {
+      "weighted_min": 4.0,
+      "d11a_min": 3.5,
+      "a_sub_min": 3,
+      "a_sub_overrides": {},
+      "d3_min": 3.5,
+      "gameplay_group_min": 3.8,
+      "all_dims_min": 3.0,
+      "d12_min": 4.0,
+      "d2_min": 4.0,
+      "dimension_targets": {
+        "D11A": 3.5,
+        "D3": 3.5,
+        "D1": 3.0,
+        "D5": 3.0,
+        "D6": 3.0,
+        "D7": 3.0,
+        "D8": 3.0,
+        "D9": 3.0,
+        "D12": 4.0,
+        "D2": 4.0,
+        "D10": 3.0,
+        "D4": 3.0,
+        "D11B": 3.0
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "chinese_only_ui",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug"
+      ],
+      "platform_extras": {
+        "veto_missing": "warning",
+        "per_dimension_targets": false
+      }
+    },
+    "poki": {
+      "weighted_min": 4.2,
+      "d11a_min": 4,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {
+        "A6": 4
+      },
+      "d3_min": 4.0,
+      "gameplay_group_min": 4.0,
+      "all_dims_min": 3.5,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 4,
+        "D3": 4,
+        "D1": 4.5,
+        "D5": 4,
+        "D6": 3.5,
+        "D7": 4,
+        "D8": 3.5,
+        "D9": 4,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 4,
+        "D4": 4,
+        "D11B": 3.5
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "chinese_only_ui",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "external_requests",
+        "sdk_event_violation",
+        "desktop_16_9_not_filled",
+        "adblock_or_incognito_unplayable",
+        "iap_or_third_party_ads",
+        "reward_ad_ui",
+        "splash_brand",
+        "no_static_thumbnail"
+      ],
+      "platform_extras": {
+        "package_initial_mb_max": 5,
+        "package_total_mb_max": 8,
+        "internal_initial_mb_max": 3
+      }
+    },
+    "ios": {
+      "weighted_min": 4.3,
+      "d11a_min": 4,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {},
+      "d3_min": 4.0,
+      "gameplay_group_min": 4.0,
+      "all_dims_min": 3.5,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 4,
+        "D3": 4,
+        "D1": 4,
+        "D5": 4,
+        "D6": 4,
+        "D7": 4,
+        "D8": 4,
+        "D9": 4,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 4,
+        "D4": 4,
+        "D11B": 3.5
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "chinese_only_ui",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "placeholder_content",
+        "remote_resources",
+        "privacy_policy_missing",
+        "att_tracking",
+        "non_iap_unlock",
+        "metadata_other_platform",
+        "china_storefront_without_license",
+        "duplicate_bundle_id"
+      ],
+      "platform_extras": {
+        "touch_target_pt_min": 44,
+        "min_text_px": 12,
+        "text_contrast_min": 4.5
+      }
+    },
+    "wechat": {
+      "weighted_min": 4.0,
+      "d11a_min": 3.5,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {},
+      "d3_min": 3.5,
+      "gameplay_group_min": null,
+      "all_dims_min": 3.0,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 3.5,
+        "D3": 3.5,
+        "D1": 4.5,
+        "D5": 4,
+        "D6": 3.5,
+        "D7": 3.5,
+        "D8": 3,
+        "D9": 4,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 3.5,
+        "D4": 3.5,
+        "D11B": 3.5
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "similar_code",
+        "no_designed_ui_or_sfx",
+        "main_package_over_4mb_or_remote_cdn",
+        "iap_entry",
+        "induced_share",
+        "ad_violation",
+        "name_violation",
+        "category_violation",
+        "no_age_tip_or_privacy",
+        "gambling_elements"
+      ],
+      "platform_extras": {
+        "perf_score_min": 80,
+        "main_package_mb_max": 4,
+        "checks_chinese_only_ui": false
+      }
+    },
+    "wechat_ua": {
+      "weighted_min": 4.2,
+      "d11a_min": 4,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {},
+      "d3_min": 4.0,
+      "gameplay_group_min": null,
+      "all_dims_min": 3.5,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 4,
+        "D3": 4,
+        "D1": 4.5,
+        "D5": 4,
+        "D6": 3.5,
+        "D7": 4,
+        "D8": 3.5,
+        "D9": 4,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 4,
+        "D4": 4,
+        "D11B": 3.5
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "similar_code",
+        "no_designed_ui_or_sfx",
+        "main_package_over_4mb_or_remote_cdn",
+        "iap_entry",
+        "induced_share",
+        "ad_violation",
+        "name_violation",
+        "category_violation",
+        "no_age_tip_or_privacy",
+        "gambling_elements"
+      ],
+      "platform_extras": {
+        "perf_score_min": 80,
+        "main_package_mb_max": 4,
+        "checks_chinese_only_ui": false
+      }
+    },
+    "steam_demo": {
+      "weighted_min": 4.2,
+      "d11a_min": 4,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {
+        "A6": 4
+      },
+      "d3_min": 4,
+      "gameplay_group_min": 4,
+      "all_dims_min": 3.5,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 4,
+        "D3": 4,
+        "D1": 4,
+        "D5": 4,
+        "D6": 3.5,
+        "D7": 4,
+        "D8": 3.5,
+        "D9": 4,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 3.5,
+        "D4": 4,
+        "D11B": 3.5
+      },
+      "require_human_calibration": false,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "chinese_only_ui",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "ai_disclosure_missing_or_false",
+        "capsule_disallowed_content",
+        "screenshots_or_trailer_invalid",
+        "store_build_mismatch",
+        "install_launch_exit_fail",
+        "review_prompt_ads_paid_demo",
+        "blockchain_or_unlicensed_assets",
+        "input_incomplete",
+        "first_2h_softlock_or_retention_fail"
+      ],
+      "platform_extras": {
+        "stage": "S1",
+        "require_human_5h": false,
+        "thresholds": {
+          "st1_min_clean_install_runs": 10,
+          "st1_min_session_minutes": 5,
+          "st2_min_fps_avg_1080p": 60,
+          "st2_max_p95_frame_ms": 20,
+          "st2_min_deck_fps_800p": 30,
+          "st3_min_text_px_1280x800": 12,
+          "st3_official_floor_px": 9,
+          "st5_min_testers": 3,
+          "st5_min_hours": 5,
+          "st5_min_median_h": 4.5,
+          "st6_min_testers": 4,
+          "st6_min_rate": 0.7,
+          "st7_min_testers": 3,
+          "st7_range_min": [
+            30,
+            60
+          ],
+          "st8_small_capsule_px": [
+            120,
+            45
+          ],
+          "st8_library_hero_px": [
+            3840,
+            1240
+          ],
+          "st8_safe_area_px": [
+            860,
+            380
+          ],
+          "st8_min_all_ages_screenshots": 4,
+          "required_platforms": [
+            "windows_x64"
+          ],
+          "required_languages": [
+            "english",
+            "schinese"
+          ],
+          "human_calibration_min_reviewers": 3
+        }
+      }
+    },
+    "steam_release": {
+      "weighted_min": 4.5,
+      "d11a_min": 4.2,
+      "a_sub_min": 3.5,
+      "a_sub_overrides": {
+        "A3": 4,
+        "A6": 4
+      },
+      "d3_min": 4,
+      "gameplay_group_min": 4.4,
+      "all_dims_min": 4,
+      "d12_min": 4.5,
+      "d2_min": 4.5,
+      "dimension_targets": {
+        "D11A": 4.2,
+        "D3": 4,
+        "D1": 4.5,
+        "D5": 4.5,
+        "D6": 4,
+        "D7": 4.5,
+        "D8": 4,
+        "D9": 4.5,
+        "D12": 4.5,
+        "D2": 4.5,
+        "D10": 4,
+        "D4": 4,
+        "D11B": 4
+      },
+      "require_human_calibration": true,
+      "normal_load_errors_max": 0,
+      "veto_keys": [
+        "error_or_crash",
+        "lookalike_majority",
+        "ai_watermark_or_garbled_text",
+        "chinese_only_ui",
+        "d11a_below_floor_or_core_untested",
+        "active_p0_or_blocking_bug",
+        "ai_disclosure_missing_or_false",
+        "capsule_disallowed_content",
+        "screenshots_or_trailer_invalid",
+        "store_build_mismatch",
+        "install_launch_exit_fail",
+        "review_prompt_ads_paid_demo",
+        "blockchain_or_unlicensed_assets",
+        "input_incomplete",
+        "first_2h_softlock_or_retention_fail"
+      ],
+      "platform_extras": {
+        "stage": "S2",
+        "require_human_5h": true,
+        "thresholds": {
+          "st1_min_clean_install_runs": 10,
+          "st1_min_session_minutes": 5,
+          "st2_min_fps_avg_1080p": 60,
+          "st2_max_p95_frame_ms": 20,
+          "st2_min_deck_fps_800p": 30,
+          "st3_min_text_px_1280x800": 12,
+          "st3_official_floor_px": 9,
+          "st5_min_testers": 3,
+          "st5_min_hours": 5,
+          "st5_min_median_h": 4.5,
+          "st6_min_testers": 4,
+          "st6_min_rate": 0.7,
+          "st7_min_testers": 3,
+          "st7_range_min": [
+            30,
+            60
+          ],
+          "st8_small_capsule_px": [
+            120,
+            45
+          ],
+          "st8_library_hero_px": [
+            3840,
+            1240
+          ],
+          "st8_safe_area_px": [
+            860,
+            380
+          ],
+          "st8_min_all_ages_screenshots": 4,
+          "required_platforms": [
+            "windows_x64"
+          ],
+          "required_languages": [
+            "english",
+            "schinese"
+          ],
+          "human_calibration_min_reviewers": 3
+        }
+      }
+    }
+  },
+  "steam": {
+    "stages": [
+      "S0",
+      "S1",
+      "S2"
+    ],
+    "applicability": {
+      "S0": {
+        "ST1": "not_applicable",
+        "ST2": "not_applicable",
+        "ST3": "not_applicable",
+        "ST4": "not_applicable",
+        "ST5": "not_applicable",
+        "ST6": "not_applicable",
+        "ST7": "not_applicable",
+        "ST8": "check",
+        "ST9": "check",
+        "ST10": "check",
+        "ST11": "not_applicable",
+        "ST12": "not_applicable"
+      },
+      "S1": {
+        "ST1": "check",
+        "ST2": "check",
+        "ST3": "check",
+        "ST4": "check",
+        "ST5": "not_applicable",
+        "ST6": "not_applicable",
+        "ST7": "check",
+        "ST8": "check",
+        "ST9": "check",
+        "ST10": "check",
+        "ST11": "check",
+        "ST12": "not_applicable"
+      },
+      "S2": {
+        "ST1": "check",
+        "ST2": "check",
+        "ST3": "check",
+        "ST4": "check",
+        "ST5": "check",
+        "ST6": "check",
+        "ST7": "not_applicable",
+        "ST8": "check",
+        "ST9": "check",
+        "ST10": "check",
+        "ST11": "check",
+        "ST12": "check"
+      }
+    },
+    "thresholds": {
+      "st1_min_clean_install_runs": 10,
+      "st1_min_session_minutes": 5,
+      "st2_min_fps_avg_1080p": 60,
+      "st2_max_p95_frame_ms": 20,
+      "st2_min_deck_fps_800p": 30,
+      "st3_min_text_px_1280x800": 12,
+      "st3_official_floor_px": 9,
+      "st5_min_testers": 3,
+      "st5_min_hours": 5,
+      "st5_min_median_h": 4.5,
+      "st6_min_testers": 4,
+      "st6_min_rate": 0.7,
+      "st7_min_testers": 3,
+      "st7_range_min": [
+        30,
+        60
+      ],
+      "st8_small_capsule_px": [
+        120,
+        45
+      ],
+      "st8_library_hero_px": [
+        3840,
+        1240
+      ],
+      "st8_safe_area_px": [
+        860,
+        380
+      ],
+      "st8_min_all_ages_screenshots": 4,
+      "required_platforms": [
+        "windows_x64"
+      ],
+      "required_languages": [
+        "english",
+        "schinese"
+      ],
+      "human_calibration_min_reviewers": 3
+    },
+    "gate": {
+      "weighted_min": {
+        "S1": 4.2,
+        "S2": 4.5
+      },
+      "weighted_min_source": "owner_final_2026-11-30",
+      "d11a_min": {
+        "S1": 4,
+        "S2": 4.2
+      },
+      "a_sub_min": {
+        "S1": {
+          "all": 3.5,
+          "A6": 4
+        },
+        "S2": {
+          "all": 3.5,
+          "A3": 4,
+          "A6": 4
+        }
+      },
+      "d3_min": {
+        "S1": 4,
+        "S2": 4
+      },
+      "gameplay_group_min": {
+        "S1": 4,
+        "S2": 4.4
+      },
+      "all_dims_min": {
+        "S1": 3.5,
+        "S2": 4
+      },
+      "d12_d2_min": {
+        "S1": 4.5,
+        "S2": 4.5
+      },
+      "dimension_targets": {
+        "D11A": {
+          "S1": 4,
+          "S2": 4.2
+        },
+        "D3": {
+          "S1": 4,
+          "S2": 4
+        },
+        "D1": {
+          "S1": 4,
+          "S2": 4.5
+        },
+        "D5": {
+          "S1": 4,
+          "S2": 4.5
+        },
+        "D6": {
+          "S1": 3.5,
+          "S2": 4
+        },
+        "D7": {
+          "S1": 4,
+          "S2": 4.5
+        },
+        "D8": {
+          "S1": 3.5,
+          "S2": 4
+        },
+        "D9": {
+          "S1": 4,
+          "S2": 4.5
+        },
+        "D12": {
+          "S1": 4.5,
+          "S2": 4.5
+        },
+        "D2": {
+          "S1": 4.5,
+          "S2": 4.5
+        },
+        "D10": {
+          "S1": 3.5,
+          "S2": 4
+        },
+        "D4": {
+          "S1": 4,
+          "S2": 4
+        },
+        "D11B": {
+          "S1": 3.5,
+          "S2": 4
+        }
+      },
+      "require_human_5h_for_S2": true,
+      "st1_min_clean_install_runs": 10,
+      "st2_min_fps_avg_1080p": 60,
+      "st2_max_p95_frame_ms": 20,
+      "st2_min_deck_fps_800p": 30,
+      "st3_min_text_px_1280x800": 12,
+      "st5_min_testers": 3,
+      "st5_min_median_h": 4.5,
+      "st6_min_testers": 4,
+      "st6_min_rate": 0.7,
+      "st7_min_testers": 3,
+      "st7_range_min": [
+        30,
+        60
+      ],
+      "st8_min_all_ages_screenshots": 4,
+      "required_platforms": [
+        "windows_x64"
+      ],
+      "required_languages": [
+        "english",
+        "schinese"
+      ],
+      "human_calibration_min_reviewers": 3,
+      "change_log": []
+    },
+    "assets": {
+      "header_capsule": [
+        920,
+        430
+      ],
+      "small_capsule": [
+        462,
+        174
+      ],
+      "small_capsule_min_logo": [
+        120,
+        45
+      ],
+      "main_capsule": [
+        1232,
+        706
+      ],
+      "vertical_capsule": [
+        748,
+        896
+      ],
+      "library_hero": [
+        3840,
+        1240
+      ],
+      "library_hero_safe_area": [
+        860,
+        380
+      ],
+      "screenshots_min": {
+        "count": 5,
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  "genres": {
+    "action": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D4",
+        "D5"
+      ],
+      "example_labels": [
+        "示例动作游戏",
+        "示例闪避游戏"
+      ],
+      "win_band": {
+        "mid_first_clear_min": 0.05,
+        "mid_first_clear_max": 0.25,
+        "attempt_5_min": 0.3,
+        "unfair_death_max": 0.05
+      },
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "serious",
+        "learning"
+      ]
+    },
+    "card-rpg": {
+      "core_dims": [
+        "D1",
+        "D5",
+        "D6",
+        "D8"
+      ],
+      "example_labels": [
+        "示例回合卡牌"
+      ],
+      "win_band": {
+        "gate_first_clear_min": 0.1,
+        "gate_first_clear_max": 0.4,
+        "attempt_5_min": 0.5
+      },
+      "d4_substitute": {
+        "metric": "enemy_intent_visible_rate",
+        "bands": {
+          "5": 0.95,
+          "4": 0.85,
+          "3": 0.7,
+          "2": 0.5
+        }
+      },
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "learning"
+      ]
+    },
+    "management": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D4",
+        "D5"
+      ],
+      "example_labels": [
+        "示例经营模拟"
+      ],
+      "win_band": {
+        "mid_first_goal_min": 0.8
+      },
+      "not_applicable": [
+        "unfair_death",
+        "mid_first_win_rate"
+      ]
+    },
+    "puzzle": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D5",
+        "D9"
+      ],
+      "example_labels": [
+        "示例记忆解谜"
+      ],
+      "win_band": {
+        "mid_first_level_clear_min": 0.85
+      },
+      "rule_readability": {
+        "5": 0.9,
+        "4": 0.75,
+        "3": 0.6
+      }
+    }
+  },
+  "experience_defects": [
+    {
+      "id": "graphic_contrast",
+      "metric": "non_text_contrast",
+      "min": 3.0,
+      "note": "关键图形两两对比度，取色含 background、border、伪元素与 box-shadow"
+    },
+    {
+      "id": "text_contrast",
+      "metric": "text_contrast",
+      "min": 4.5,
+      "note": "关键文字对比度"
+    },
+    {
+      "id": "gray_luminance_gap",
+      "metric": "relative_luminance_delta",
+      "min": 0.04,
+      "note": "同类元素灰度相对亮度差；序列还应单调"
+    },
+    {
+      "id": "motion_frame",
+      "metric": "displacement_over_diameter",
+      "smooth_below": 0.5,
+      "warn_at": 0.8
+    },
+    {
+      "id": "collision_margin",
+      "metric": "collider_thickness_over_frame_displacement",
+      "min": 1.5
+    },
+    {
+      "id": "dpr_resize",
+      "metric": "listens_device_pixel_ratio_and_resize",
+      "required": true
+    },
+    {
+      "id": "input_bounds_console_and_state_chain",
+      "console_errors_max": 0,
+      "ui_overflow_max": 0,
+      "parser_state_count_equals_renderer": true
+    }
+  ],
+  "enums": {
+    "check_status": [
+      "pass",
+      "fail",
+      "untested",
+      "warning",
+      "not_applicable"
+    ],
+    "finding_type": [
+      "P0",
+      "P1",
+      "P2",
+      "B",
+      "L"
+    ],
+    "finding_status": [
+      "active",
+      "suspected",
+      "not-reproduced",
+      "closed",
+      "merged",
+      "out-of-scope"
+    ],
+    "confidence": [
+      "高",
+      "中",
+      "低"
+    ],
+    "evidence_status": [
+      "confirmed",
+      "assumed",
+      "unknown"
+    ],
+    "route_bucket": [
+      "design",
+      "balance",
+      "bug",
+      "polish"
+    ],
+    "effort_factor": {
+      "S": 1,
+      "M": 3,
+      "L": 8
+    },
+    "confidence_factor": {
+      "高": 1.0,
+      "中": 0.6,
+      "低": 0.3
+    },
+    "tier": [
+      "L0",
+      "L1",
+      "L2"
+    ],
+    "steam_stage": [
+      "S0",
+      "S1",
+      "S2"
+    ]
+  }
+}

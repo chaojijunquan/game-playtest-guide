@@ -1,0 +1,21 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "puzzle",
+  "core_dims": [
+    "D1",
+    "D2",
+    "D5",
+    "D9"
+  ],
+  "example_labels": [
+    "示例记忆解谜"
+  ],
+  "win_band": {
+    "mid_first_level_clear_min": 0.85
+  },
+  "rule_readability": {
+    "5": 0.9,
+    "4": 0.75,
+    "3": 0.6
+  }
+}

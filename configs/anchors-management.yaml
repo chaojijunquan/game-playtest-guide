@@ -1,0 +1,11 @@
+{
+  "profile": "management",
+  "extends": "anchors-default",
+  "win_band": {
+    "mid_first_goal_min": 0.8
+  },
+  "not_applicable": [
+    "unfair_death",
+    "mid_first_win_rate"
+  ]
+}

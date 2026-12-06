@@ -1,0 +1,22 @@
+{
+  "id": "F5",
+  "group": "flow",
+  "op": "mergeReview",
+  "primary": {
+    "dimensions": {
+      "D1": { "effective_score": 4.5 },
+      "D2": { "effective_score": 4.5 },
+      "D3": { "effective_score": 4.0 }
+    }
+  },
+  "review": {
+    "dimensions": {
+      "D1": { "score": 4.0, "citation": "metrics.json#first_success_p50_s", "reason": "metrics.json 显示 P50=14s" },
+      "D2": { "score": 3.0, "citation": "shots/mid-01_t05.png", "reason": "录像确认吞键 1 次" },
+      "D3": { "score": 4.0, "reason": "手感尚可但未引用证据文件" }
+    }
+  },
+  "opts": {
+    "requireCitations": true
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "profile": "default",
+  "scoring_version": "v2.1-art-first",
+  "evidence_caps": {
+    "E3": 5.0,
+    "E2": 4.5,
+    "E1": 3.5,
+    "E0": null
+  },
+  "missing_submetric_caps": {
+    "D1": 4.5,
+    "D7": 4.5,
+    "D9": 4.5,
+    "D12": 4.0,
+    "D11A": 3.5
+  },
+  "bot_subjective_cap": 4.0,
+  "subjective_dims": [
+    "D3",
+    "D10",
+    "D11A",
+    "D11B"
+  ],
+  "dimensions": {
+    "D1": {
+      "first_success_p50_s": {
+        "5": 10,
+        "4": 15,
+        "3": 30,
+        "2": 60
+      },
+      "novice_survival_p50_s": {
+        "5": 90,
+        "4": 75,
+        "3": 60,
+        "2": 30
+      },
+      "missing_cap": 4.5
+    },
+    "D2": {
+      "input_to_feedback_p95_frames": {
+        "5": 1,
+        "4": 2,
+        "3": 3,
+        "2": 5
+      }
+    },
+    "D4": {
+      "unfair_death_ratio": {
+        "5": 0.0,
+        "4": 0.05,
+        "3": 0.15,
+        "2": 0.3
+      }
+    },
+    "D7": {
+      "missing_cap": 4.5
+    },
+    "D9": {
+      "missing_cap": 4.5
+    },
+    "D11B": {
+      "theme_text_consistency": {
+        "5": 1.0,
+        "4": 0.9,
+        "3": 0.8,
+        "2": 0.6
+      }
+    },
+    "D12": {
+      "missing_cap": 4.0,
+      "normal_load_errors_max": 0
+    },
+    "D11A": {
+      "sub_weights": {
+        "A1": 20,
+        "A2": 20,
+        "A3": 20,
+        "A4": 15,
+        "A5": 10,
+        "A6": 15
+      },
+      "missing_cap": 3.5,
+      "A1": {
+        "offstyle_counts": {
+          "5": 0,
+          "4": 1,
+          "3": [
+            2,
+            3
+          ],
+          "2": [
+            4,
+            6
+          ]
+        },
+        "palette_in_ratio_target": 0.9,
+        "delta_e_palette_min": 0.8,
+        "delta_e_a1_cap": 3.0,
+        "palette_color_delta_e_max": 10
+      },
+      "A2": {
+        "silhouette_distinct_rate": {
+          "5": 0.95,
+          "4": 0.85,
+          "3": 0.7
+        },
+        "blind5s_rate": {
+          "5": 0.8,
+          "4": 0.6,
+          "3": 0.4
+        },
+        "lookalike_a2_cap": 2.5
+      },
+      "A3": {
+        "sample_sizes": [
+          "390x844",
+          "1206x2622"
+        ],
+        "shots_per_size": 5
+      },
+      "A4": {
+        "checklist_scores": {
+          "5": 5,
+          "4": 4,
+          "3": 3,
+          "2": 2
+        },
+        "static_area_ratio_max": 0.4,
+        "static_area_a4_cap": 3.0
+      },
+      "A5": {
+        "checklist_scores": {
+          "5": 8,
+          "4": 7,
+          "3": [
+            5,
+            6
+          ],
+          "2": 4
+        },
+        "min_text_px": 12,
+        "text_contrast_min": 4.5,
+        "hud_area_max": 0.18,
+        "form_ui_a5_cap": 3.0
+      },
+      "A6": {
+        "top3_rate": {
+          "5": 0.6,
+          "4": 0.4,
+          "3": 0.25
+        },
+        "thumb_128_a6_cap": 3.0,
+        "bot_cap": 4.0
+      }
+    }
+  }
+}

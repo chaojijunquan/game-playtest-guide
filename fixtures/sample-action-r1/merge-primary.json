@@ -1,0 +1,95 @@
+{
+  "calibrated": true,
+  "calibration": {
+    "records": [
+      {
+        "A1": 4.5,
+        "A2": 4.5,
+        "A3": 4.5,
+        "A4": 4.5,
+        "A5": 4.5,
+        "A6": 4.5,
+        "dimensions": {
+          "D10": 4.5,
+          "D11A": 4.5,
+          "D11B": 4.5,
+          "D3": 4.5
+        },
+        "evidence": "shots/r1-calibration.png",
+        "reason": "同轮完整逐维真人校准记录",
+        "reviewer": "owner-lin",
+        "reviewer_type": "owner",
+        "round": "r1"
+      }
+    ]
+  },
+  "dimensions": {
+    "D1": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D10": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D11A": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D11B": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D12": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D2": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D3": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D4": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D5": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D6": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D7": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D8": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D9": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    }
+  },
+  "genre": "action",
+  "scoring_version": "v2.1-art-first"
+}

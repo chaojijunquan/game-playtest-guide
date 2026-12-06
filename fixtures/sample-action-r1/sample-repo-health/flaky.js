@@ -1,0 +1,1 @@
+const roll = Math.random();

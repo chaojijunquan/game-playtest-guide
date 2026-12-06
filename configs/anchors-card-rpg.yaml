@@ -1,0 +1,18 @@
+{
+  "profile": "card-rpg",
+  "extends": "anchors-default",
+  "D4_substitute": {
+    "metric": "enemy_intent_visible_rate",
+    "bands": {
+      "5": 0.95,
+      "4": 0.85,
+      "3": 0.7,
+      "2": 0.5
+    }
+  },
+  "win_band": {
+    "gate_first_clear_min": 0.1,
+    "gate_first_clear_max": 0.4,
+    "attempt_5_min": 0.5
+  }
+}

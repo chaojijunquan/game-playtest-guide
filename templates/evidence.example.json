@@ -1,0 +1,38 @@
+{
+  "round": "r1",
+  "tier": "L1",
+  "game": "示例回合卡牌",
+  "metrics": {
+    "first_success_p50_s": {
+      "value": 12,
+      "reference": "runs.jsonl",
+      "reason": "示例：新手画像首个有反馈动作"
+    },
+    "enemy_intent_visible_rate": {
+      "value": 0.9,
+      "reference": "templates/evidence.example.json",
+      "reason": "示例：致死行动前可见意图"
+    },
+    "art_lookalike_majority": {
+      "value": false,
+      "reference": "templates/art-concept.example.json",
+      "reason": "示例盲评未过半"
+    },
+    "normal_load_errors": {
+      "value": 0,
+      "reference": "console",
+      "reason": "示例：正常负载 0 报错"
+    }
+  },
+  "veto": {
+    "lookalike_majority": false,
+    "ai_watermark_or_garbled_text": false,
+    "chinese_only_ui": false
+  },
+  "evidence_levels": {
+    "D1": "E2",
+    "D4": "E2",
+    "D12": "E3",
+    "D11A": "E1"
+  }
+}

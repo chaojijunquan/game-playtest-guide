@@ -1,0 +1,26 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "action",
+  "core_dims": [
+    "D1",
+    "D2",
+    "D4",
+    "D5"
+  ],
+  "example_labels": [
+    "示例动作游戏",
+    "示例闪避游戏"
+  ],
+  "win_band": {
+    "mid_first_clear_min": 0.05,
+    "mid_first_clear_max": 0.25,
+    "attempt_5_min": 0.3,
+    "unfair_death_max": 0.05
+  },
+  "profiles_min_l1": [
+    "novice",
+    "mid",
+    "serious",
+    "learning"
+  ]
+}

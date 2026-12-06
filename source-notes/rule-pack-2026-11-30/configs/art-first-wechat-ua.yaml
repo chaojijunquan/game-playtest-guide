@@ -1,0 +1,7 @@
+{
+  "extends": "art-first",
+  "scoring_version": "v2.1-art-first",
+  "gate": {
+    "platform_profile": "wechat_ua"
+  }
+}

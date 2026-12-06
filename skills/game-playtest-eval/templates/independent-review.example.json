@@ -1,0 +1,29 @@
+{
+  "round": "r1",
+  "primary_rater": "rater-a",
+  "review_rater": "rater-b",
+  "blind": true,
+  "mean_delta_max": 0.3,
+  "item_delta_max": 1.0,
+  "dimensions": {
+    "D1": {
+      "primary": 4.5,
+      "review": 4.0,
+      "delta": 0.5,
+      "citation": "templates/evidence.example.json#first_success_p50_s"
+    },
+    "D4": {
+      "primary": 3.5,
+      "review": 3.5,
+      "delta": 0.0,
+      "citation": "templates/findings.example.json#F001"
+    },
+    "D12": {
+      "primary": 4.5,
+      "review": 4.5,
+      "delta": 0.0,
+      "citation": "templates/evidence.example.json#normal_load_errors"
+    }
+  },
+  "status": "warning"
+}

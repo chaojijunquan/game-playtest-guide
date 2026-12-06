@@ -1,0 +1,102 @@
+{
+  "dimensions": {
+    "D1": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D10": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D11A": {
+      "evidence": "E3",
+      "reason": "实机六子锚点",
+      "reference": "shots/d11a.png",
+      "score": 4.0,
+      "subanchors": {
+        "A1": {
+          "evidence": "E3",
+          "reason": "实机剪影保持",
+          "reference": "shots/a1.png",
+          "score": 4.6
+        },
+        "A2": {
+          "evidence": "E3",
+          "reason": "实机配色保持",
+          "reference": "shots/a2.png",
+          "score": 4.5
+        },
+        "A3": {
+          "evidence": "E3",
+          "reason": "实机层级保持",
+          "reference": "shots/a3.png",
+          "score": 4.4
+        },
+        "A4": {
+          "evidence": "E3",
+          "reason": "动区占比达标",
+          "reference": "shots/a4.png",
+          "score": 4.2
+        },
+        "A5": {
+          "evidence": "E3",
+          "reason": "界面不像设置表单",
+          "reference": "shots/a5.png",
+          "score": 4.1
+        },
+        "A6": {
+          "evidence": "E3",
+          "reason": "缩略图实机掉色",
+          "reference": "shots/a6.png",
+          "score": 3.8
+        }
+      }
+    },
+    "D11B": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D12": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D2": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D3": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D4": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D5": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D6": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D7": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D8": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D9": {
+      "evidence": "E3",
+      "score": 4.5
+    }
+  },
+  "live_fade": {
+    "concept_score": 4.6,
+    "drop": 0.8,
+    "item": "A6",
+    "live_score": 3.8
+  }
+}

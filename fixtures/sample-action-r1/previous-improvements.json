@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "change": "上轮已收紧受击硬直",
+      "expected_gain": {
+        "dimensions": {
+          "D3": 0.5
+        }
+      },
+      "id": "I-PREV"
+    }
+  ]
+}

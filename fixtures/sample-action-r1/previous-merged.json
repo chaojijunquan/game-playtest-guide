@@ -1,0 +1,14 @@
+{
+  "dimensions": {
+    "D1": {
+      "effective_score": 5.0
+    },
+    "D2": {
+      "effective_score": 4.5
+    },
+    "D3": {
+      "effective_score": 4.5
+    }
+  },
+  "scoring_version": "v2.1-art-first"
+}

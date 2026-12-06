@@ -1,0 +1,18 @@
+{
+  "dimensions": {
+    "D1": {
+      "citation": "runs.jsonl#run-novice-01",
+      "reason": "首分钟目标提示偏晚，见 run-novice-01",
+      "score": 4.0
+    },
+    "D2": {
+      "citation": "shots/input-delay.png",
+      "reason": "输入到反馈落在可接受档",
+      "score": 4.5
+    },
+    "D3": {
+      "reason": "手感不错但没有引用任何局号或截图",
+      "score": 5.0
+    }
+  }
+}

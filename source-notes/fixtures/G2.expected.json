@@ -1,0 +1,1398 @@
+{
+  "bot_only_ceiling": 4.51,
+  "calibrated": false,
+  "calibration": {
+    "has_owner": false,
+    "human_reviewers": [],
+    "min_reviewers": 3,
+    "owner_reviewers": [],
+    "qualifying_round": null,
+    "reason": "未校准（纯 Bot）",
+    "subanchor_scores": {},
+    "subjective_dim_unlocks": {
+      "D10": false,
+      "D11A": false,
+      "D11B": false,
+      "D3": false
+    },
+    "valid": false
+  },
+  "d11a": {
+    "calibration_divergences": [],
+    "cap_reasons": [],
+    "effective_score": 3.5,
+    "lookalike_p0": false,
+    "lookalike_veto": false,
+    "measured_weight": 100,
+    "missing_subanchors": [],
+    "p0_drafts": [],
+    "raw_score": 3.5,
+    "sample_insufficient": false,
+    "subanchors": {
+      "A1": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 20
+      },
+      "A2": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 20
+      },
+      "A3": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 20
+      },
+      "A4": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 15
+      },
+      "A5": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 10
+      },
+      "A6": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 3.5,
+        "evidence_level": "E3",
+        "raw_score": 3.5,
+        "weight": 15
+      }
+    }
+  },
+  "dims": {
+    "D1": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D10": {
+      "cap_reasons": [
+        "主观维 D10 无真人校准，Bot 硬封顶 4.0"
+      ],
+      "deduction_note": "主观维 D10 无真人校准，Bot 硬封顶 4.0",
+      "effective_score": 4.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D11A": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 3.5,
+      "effective_weight": 0.3,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 3.5,
+      "sample_insufficient": false,
+      "subanchors": {
+        "A1": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 20
+        },
+        "A2": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 20
+        },
+        "A3": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 20
+        },
+        "A4": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 15
+        },
+        "A5": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 10
+        },
+        "A6": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 3.5,
+          "evidence_level": "E3",
+          "raw_score": 3.5,
+          "weight": 15
+        }
+      },
+      "weight": 30
+    },
+    "D11B": {
+      "cap_reasons": [
+        "主观维 D11B 无真人校准，Bot 硬封顶 4.0"
+      ],
+      "deduction_note": "主观维 D11B 无真人校准，Bot 硬封顶 4.0",
+      "effective_score": 4.0,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D12": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.1,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 10
+    },
+    "D2": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D3": {
+      "cap_reasons": [
+        "主观维 D3 无真人校准，Bot 硬封顶 4.0"
+      ],
+      "deduction_note": "主观维 D3 无真人校准，Bot 硬封顶 4.0",
+      "effective_score": 4.0,
+      "effective_weight": 0.08,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 8
+    },
+    "D4": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D5": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D6": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D7": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D8": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.04,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 4
+    },
+    "D9": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 4.5,
+      "effective_weight": 0.03,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 4.5,
+      "sample_insufficient": false,
+      "weight": 3
+    }
+  },
+  "gate": {
+    "blocking_reasons": [
+      "加权总分 4.11 < 4.20",
+      "D11A=3.50 < 底线 4.0",
+      "A6=3.50 < 4.0",
+      "D11A=3.50 < 目标 4.0",
+      "命中一票否决项：d11a_below_floor_or_core_untested"
+    ],
+    "bot_only_ceiling": 4.51,
+    "change_log": [],
+    "checks": [
+      {
+        "detail": "加权总分 4.11 < 4.20",
+        "id": "weighted_score",
+        "label": "加权总分",
+        "section": "score",
+        "status": "fail"
+      },
+      {
+        "detail": "D11A=3.50 < 底线 4.0",
+        "id": "d11a_min",
+        "label": "D11A 美术品质底线",
+        "section": "score",
+        "status": "fail"
+      },
+      {
+        "detail": "A6=3.50 < 4.0",
+        "id": "d11a_subanchors",
+        "label": "D11A 子锚点 A1–A6 底线",
+        "section": "score",
+        "status": "fail"
+      },
+      {
+        "detail": "D3=4.00 >= 4.0",
+        "id": "d3_min",
+        "label": "D3 打击感底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "玩法组小计 4.50 >= 4.0",
+        "id": "gameplay_group_min",
+        "label": "玩法组小计",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "全部适用维度 >= 3.5",
+        "id": "all_dims_min",
+        "label": "全维底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D12=4.50 >= 4.5",
+        "id": "d12_min",
+        "label": "D12 稳定与技术底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D2=4.50 >= 4.5",
+        "id": "d2_min",
+        "label": "D2 操控响应底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D11A=3.50 < 目标 4.0",
+        "id": "dimension_targets",
+        "label": "平台逐维目标",
+        "section": "score",
+        "status": "fail"
+      },
+      {
+        "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+        "id": "core_dims_tested",
+        "label": "核心维度完整取证",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "正常负载 0 报错",
+        "id": "normal_load_errors",
+        "label": "正常负载 0 报错",
+        "section": "quality",
+        "status": "pass"
+      },
+      {
+        "detail": "无活跃已确认 P0 或阻断 B",
+        "id": "active_p0_or_blocking_bug",
+        "label": "活跃确认 P0/阻断故障",
+        "section": "quality",
+        "status": "pass"
+      },
+      {
+        "detail": "否决项 error_or_crash 已查无问题",
+        "id": "veto_error_or_crash",
+        "label": "否决项 error_or_crash",
+        "section": "veto",
+        "status": "pass"
+      },
+      {
+        "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+        "id": "veto_d11a_below_floor_or_core_untested",
+        "label": "否决项 d11a_below_floor_or_core_untested",
+        "section": "veto",
+        "status": "fail"
+      },
+      {
+        "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+        "id": "veto_active_p0_or_blocking_bug",
+        "label": "否决项 active_p0_or_blocking_bug",
+        "section": "veto",
+        "status": "pass"
+      }
+    ],
+    "group_scores": {
+      "art": 3.6052631578947367,
+      "gameplay": 4.5,
+      "uxtech": 4.328125
+    },
+    "incomplete": false,
+    "legacy_equal_avg": 4.354166666666667,
+    "measured_avg": 4.105,
+    "platform_profile": "poki",
+    "scoring_version": "v2.1-scheme-a",
+    "stage": null,
+    "status": "fail",
+    "weighted_score": 4.105,
+    "weighted_score_display": 4.11
+  },
+  "gates": {
+    "internal": {
+      "blocking_reasons": [],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 >= 4.00",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 >= 底线 3.5",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=4.00 >= 3.5",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 4.50 >= 3.8",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.0",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.0",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "internal 档不启用逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "internal",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "pass",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "ios": {
+      "blocking_reasons": [
+        "加权总分 4.11 < 4.30",
+        "D11A=3.50 < 底线 4.0",
+        "D11A=3.50 < 目标 4.0",
+        "命中一票否决项：d11a_below_floor_or_core_untested"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 < 4.30",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D11A=3.50 < 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=4.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 4.50 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 目标 4.0",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "fail"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "ios",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "fail",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "poki": {
+      "blocking_reasons": [
+        "加权总分 4.11 < 4.20",
+        "D11A=3.50 < 底线 4.0",
+        "A6=3.50 < 4.0",
+        "D11A=3.50 < 目标 4.0",
+        "命中一票否决项：d11a_below_floor_or_core_untested"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 < 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D11A=3.50 < 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "A6=3.50 < 4.0",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D3=4.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 4.50 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 目标 4.0",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "fail"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "poki",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "fail",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "steam_demo": {
+      "blocking_reasons": [
+        "加权总分 4.11 < 4.20",
+        "D11A=3.50 < 底线 4.0",
+        "A6=3.50 < 4.0",
+        "D11A=3.50 < 目标 4.0",
+        "命中一票否决项：d11a_below_floor_or_core_untested"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 < 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D11A=3.50 < 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "A6=3.50 < 4.0",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D3=4.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 4.50 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 目标 4.0",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "fail"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "S1 档不适用否决项 first_2h_softlock_or_retention_fail",
+          "id": "veto_first_2h_softlock_or_retention_fail",
+          "label": "否决项 first_2h_softlock_or_retention_fail",
+          "section": "veto",
+          "status": "not_applicable"
+        }
+      ],
+      "external_action_notice": "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，均须「制作人 / 项目负责人（Owner）」逐次批准。",
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "steam_demo",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": "S1",
+      "status": "fail",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "steam_release": {
+      "blocking_reasons": [
+        "加权总分 4.11 < 4.50",
+        "D11A=3.50 < 底线 4.2",
+        "A3=3.50 < 4.0；A6=3.50 < 4.0",
+        "D11A=3.50 < 4.0",
+        "D11A=3.50 < 目标 4.2",
+        "steam_release 要求同轮有效真人校准记录（严禁仅凭布尔 calibrated 放行）：真人校准对象缺少有效 records 记录列表",
+        "命中一票否决项：d11a_below_floor_or_core_untested"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 < 4.50",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D11A=3.50 < 底线 4.2",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "A3=3.50 < 4.0；A6=3.50 < 4.0",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D3=4.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 4.50 >= 4.4",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 4.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 目标 4.2",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "steam_release 要求同轮有效真人校准记录（严禁仅凭布尔 calibrated 放行）：真人校准对象缺少有效 records 记录列表",
+          "id": "human_calibration",
+          "label": "真人评分校准",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "fail"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "external_action_notice": "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，均须「制作人 / 项目负责人（Owner）」逐次批准。",
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "steam_release",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": "S2",
+      "status": "fail",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "wechat": {
+      "blocking_reasons": [],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 >= 4.00",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 >= 底线 3.5",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=4.00 >= 3.5",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "wechat 不单独设玩法组小计线",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "全部适用维度 >= 3.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "wechat",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "pass",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    },
+    "wechat_ua": {
+      "blocking_reasons": [
+        "加权总分 4.11 < 4.20",
+        "D11A=3.50 < 底线 4.0",
+        "D11A=3.50 < 目标 4.0",
+        "命中一票否决项：d11a_below_floor_or_core_untested"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 4.11 < 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "D11A=3.50 < 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=4.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "wechat_ua 不单独设玩法组小计线",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=4.50 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=4.50 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=3.50 < 目标 4.0",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "fail"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "命中一票否决项：d11a_below_floor_or_core_untested",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "fail"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 3.6052631578947367,
+        "gameplay": 4.5,
+        "uxtech": 4.328125
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 4.354166666666667,
+      "measured_avg": 4.105,
+      "platform_profile": "wechat_ua",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "fail",
+      "weighted_score": 4.105,
+      "weighted_score_display": 4.11
+    }
+  },
+  "group_scores": {
+    "art": 3.6052631578947367,
+    "gameplay": 4.5,
+    "uxtech": 4.328125
+  },
+  "legacy_equal_avg": 4.354166666666667,
+  "scoring_version": "v2.1-scheme-a",
+  "weighted": {
+    "applicable_weight": 100,
+    "complete_total": 4.105,
+    "effective_weights": {
+      "D1": 0.06,
+      "D10": 0.06,
+      "D11A": 0.3,
+      "D11B": 0.05,
+      "D12": 0.1,
+      "D2": 0.06,
+      "D3": 0.08,
+      "D4": 0.05,
+      "D5": 0.06,
+      "D6": 0.06,
+      "D7": 0.05,
+      "D8": 0.04,
+      "D9": 0.03
+    },
+    "group_incomplete": {
+      "art": false,
+      "gameplay": false,
+      "uxtech": false
+    },
+    "groups": {
+      "art": 3.6052631578947367,
+      "gameplay": 4.5,
+      "uxtech": 4.328125
+    },
+    "groups_display": {
+      "art": 3.61,
+      "gameplay": 4.5,
+      "uxtech": 4.33
+    },
+    "incomplete": false,
+    "legacy_equal_avg": 4.354166666666667,
+    "legacy_equal_avg_display": 4.35,
+    "measured_avg": 4.105,
+    "measured_avg_display": 4.11,
+    "measured_weight": 100,
+    "not_applicable": [],
+    "rejected_not_applicable": [],
+    "scoring_version": "v2.1-scheme-a",
+    "total": 4.105,
+    "total_display": 4.11,
+    "untested_dims": []
+  }
+}

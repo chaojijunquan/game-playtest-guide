@@ -1,0 +1,27 @@
+{
+  "id": "F6",
+  "group": "flow",
+  "op": "delta",
+  "cases": {
+    "mismatch": {
+      "prev": {
+        "scoring_version": "v2.0-equal",
+        "dimensions": { "D1": { "effective_score": 4.5 } }
+      },
+      "cur": {
+        "scoring_version": "v2.1-scheme-a",
+        "dimensions": { "D1": { "effective_score": 4.0 } }
+      }
+    },
+    "regression": {
+      "prev": {
+        "scoring_version": "v2.1-scheme-a",
+        "dimensions": { "D1": { "effective_score": 4.5 }, "D2": { "effective_score": 4.5 } }
+      },
+      "cur": {
+        "scoring_version": "v2.1-scheme-a",
+        "dimensions": { "D1": { "effective_score": 4.0 }, "D2": { "effective_score": 4.5 } }
+      }
+    }
+  }
+}

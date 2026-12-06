@@ -1,0 +1,115 @@
+{
+  "gate": {
+    "weighted_min": {
+      "S1": 4.2,
+      "S2": 4.5
+    },
+    "weighted_min_source": "owner_final_2026-11-30",
+    "d11a_min": {
+      "S1": 4,
+      "S2": 4.2
+    },
+    "a_sub_min": {
+      "S1": {
+        "all": 3.5,
+        "A6": 4
+      },
+      "S2": {
+        "all": 3.5,
+        "A3": 4,
+        "A6": 4
+      }
+    },
+    "d3_min": {
+      "S1": 4,
+      "S2": 4
+    },
+    "gameplay_group_min": {
+      "S1": 4,
+      "S2": 4.4
+    },
+    "all_dims_min": {
+      "S1": 3.5,
+      "S2": 4
+    },
+    "d12_d2_min": {
+      "S1": 4.5,
+      "S2": 4.5
+    },
+    "dimension_targets": {
+      "D11A": {
+        "S1": 4,
+        "S2": 4.2
+      },
+      "D3": {
+        "S1": 4,
+        "S2": 4
+      },
+      "D1": {
+        "S1": 4,
+        "S2": 4.5
+      },
+      "D5": {
+        "S1": 4,
+        "S2": 4.5
+      },
+      "D6": {
+        "S1": 3.5,
+        "S2": 4
+      },
+      "D7": {
+        "S1": 4,
+        "S2": 4.5
+      },
+      "D8": {
+        "S1": 3.5,
+        "S2": 4
+      },
+      "D9": {
+        "S1": 4,
+        "S2": 4.5
+      },
+      "D12": {
+        "S1": 4.5,
+        "S2": 4.5
+      },
+      "D2": {
+        "S1": 4.5,
+        "S2": 4.5
+      },
+      "D10": {
+        "S1": 3.5,
+        "S2": 4
+      },
+      "D4": {
+        "S1": 4,
+        "S2": 4
+      },
+      "D11B": {
+        "S1": 3.5,
+        "S2": 4
+      }
+    },
+    "require_human_5h_for_S2": true,
+    "st1_min_clean_install_runs": 10,
+    "st2_min_fps_avg_1080p": 60,
+    "st2_max_p95_frame_ms": 20,
+    "st2_min_deck_fps_800p": 30,
+    "st3_min_text_px_1280x800": 12,
+    "st5_min_testers": 3,
+    "st5_min_median_h": 4.5,
+    "st6_min_testers": 4,
+    "st6_min_rate": 0.7,
+    "st7_min_testers": 3,
+    "st7_range_min": [
+      30,
+      60
+    ],
+    "st8_min_all_ages_screenshots": 4,
+    "required_platforms": ["windows_x64"],
+    "required_languages": ["english", "schinese"],
+    "human_calibration_min_reviewers": 3,
+    "change_log": []
+  },
+  "_comment": "制作人 / 项目负责人（Owner）已定稿（2026-11-30）：Demo / Next Fest 4.2，正式发售 / 抢先体验 4.5。v1.2 基线阈值（调整须在 gate.change_log 记录审批人与理由） 修订定稿：ST5、ST6、ST7 真人至少 3、4、3 人，首发平台 Windows x64，语言英文和简体中文。逐维门槛和校准人数见 Steam评测档字段规格-2026-11-30.md 修订二（v1.2 基线阈值（调整须在 gate.change_log 记录审批人与理由））。"
+}

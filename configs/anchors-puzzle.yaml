@@ -1,0 +1,12 @@
+{
+  "profile": "puzzle",
+  "extends": "anchors-default",
+  "win_band": {
+    "mid_first_level_clear_min": 0.85
+  },
+  "rule_readability": {
+    "5": 0.9,
+    "4": 0.75,
+    "3": 0.6
+  }
+}

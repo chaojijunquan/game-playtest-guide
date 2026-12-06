@@ -1,0 +1,160 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "human_four_questions": [
+    {
+      "id": "Q1",
+      "prompt": "会不会不耐烦?",
+      "why_human_only": "自动代理没有不耐烦机制，不能把代理没退出读成留得住人。"
+    },
+    {
+      "id": "Q2",
+      "prompt": "手上累不累 / 有没有操作失误?",
+      "why_human_only": "自动代理没有手，零失误测不到操作挫败，也用不上撤销和重开的真实价值。"
+    },
+    {
+      "id": "Q3",
+      "prompt": "想不想再来一局?",
+      "why_human_only": "重玩意愿没有机器锚点。"
+    },
+    {
+      "id": "Q4",
+      "prompt": "有没有哪一刻被卡住?",
+      "why_human_only": "看过规则或代码的代理会高估游戏的自解释能力。"
+    }
+  ],
+  "minipxi_items": [
+    {
+      "id": "PX01",
+      "construct": "Audiovisual Appeal",
+      "construct_zh": "视听吸引力",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX02",
+      "construct": "Clarity of Goals",
+      "construct_zh": "目标清晰",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX03",
+      "construct": "Challenge",
+      "construct_zh": "挑战",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX04",
+      "construct": "Ease of Control",
+      "construct_zh": "操控容易",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX05",
+      "construct": "Progress Feedback",
+      "construct_zh": "进度反馈",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX06",
+      "construct": "Autonomy",
+      "construct_zh": "自主",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX07",
+      "construct": "Curiosity",
+      "construct_zh": "好奇",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX08",
+      "construct": "Immersion",
+      "construct_zh": "沉浸",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX09",
+      "construct": "Mastery",
+      "construct_zh": "精通",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX10",
+      "construct": "Meaning",
+      "construct_zh": "意义",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    },
+    {
+      "id": "PX11",
+      "construct": "Enjoyment",
+      "construct_zh": "享受",
+      "scale": "-3..+3",
+      "source": "https://playerexperienceinventory.org/",
+      "citation": "Haider et al., CHI PLAY 2022"
+    }
+  ],
+  "d11a_sub_weights": {
+    "A1": 20,
+    "A2": 20,
+    "A3": 20,
+    "A4": 15,
+    "A5": 10,
+    "A6": 15
+  },
+  "records": [
+    {
+      "round": "",
+      "reviewer": "",
+      "reviewer_type": "human",
+      "A1": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      },
+      "A2": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      },
+      "A3": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      },
+      "A4": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      },
+      "A5": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      },
+      "A6": {
+        "human_score": null,
+        "evidence": "",
+        "reason": ""
+      }
+    }
+  ]
+}

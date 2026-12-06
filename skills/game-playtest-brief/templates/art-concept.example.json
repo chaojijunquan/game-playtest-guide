@@ -1,0 +1,30 @@
+{
+  "game": "示例动作游戏",
+  "stage": "concept",
+  "items": {
+    "A1": {
+      "score": 4.0,
+      "reason": "光源、轮廓、材质、色板、透视与风格板一致",
+      "reference": "templates/art-concept.example.json#A1"
+    },
+    "A2": {
+      "score": 4.0,
+      "reason": "剪影可区分，与示例模板及头部对照盲评未过半",
+      "reference": "templates/art-concept.example.json#A2"
+    },
+    "A3": {
+      "score": 4.0,
+      "reason": "概念图具备亮、中、暗层次",
+      "reference": "templates/art-concept.example.json#A3"
+    },
+    "A6": {
+      "score": 4.0,
+      "reason": "缩到 128 后主体仍可辨认",
+      "reference": "templates/art-concept.example.json#A6"
+    }
+  },
+  "concept_min": 4.0,
+  "approved_by_role": "制作人 / 项目负责人（Owner）",
+  "approved_at": "v1.2 基线阈值（调整须在 gate.change_log 记录审批人与理由）",
+  "gate": "pass"
+}

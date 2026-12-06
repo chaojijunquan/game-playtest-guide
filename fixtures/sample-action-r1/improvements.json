@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "bridge_skill": "game-hit-feel-add",
+      "change": "补命中顿帧与闪白",
+      "confidence": "高",
+      "dimensions": [
+        "D3"
+      ],
+      "effort": "S",
+      "expected_gain": {
+        "confidence": "高",
+        "dimensions": {
+          "D3": 1.0
+        }
+      },
+      "id": "I-D3-CAP",
+      "route_bucket": "polish",
+      "title": "抬高打击反馈",
+      "whatif": {
+        "set": {
+          "D3": 5.0
+        }
+      },
+      "why": "主观打击感已被 Bot 4.0 封顶，名义加分不会进加权"
+    },
+    {
+      "bridge_skill": "game-ui-add",
+      "change": "按概念稿回拉实机对比",
+      "confidence": "高",
+      "dimensions": [
+        "D11A"
+      ],
+      "effort": "S",
+      "expected_gain": {
+        "confidence": "高",
+        "dimensions": {
+          "D11A": 1.5
+        }
+      },
+      "id": "I-ART",
+      "title": "补齐美术子锚点",
+      "whatif": {
+        "set": {
+          "D11A": 5.0
+        }
+      },
+      "why": "D11A 低于内部底线"
+    },
+    {
+      "bridge_skill": "game-playtest-gate",
+      "change": "给第一分钟一个可验证目标",
+      "confidence": "中",
+      "dimensions": [
+        "D1"
+      ],
+      "effort": "M",
+      "expected_gain": {
+        "confidence": "中",
+        "dimensions": {
+          "D8": 0.3
+        }
+      },
+      "id": "I-DESIGN",
+      "route_bucket": "design",
+      "title": "澄清核心循环目标",
+      "whatif": {
+        "set": {
+          "D8": 4.8
+        }
+      },
+      "why": "开局目标结构性不清"
+    }
+  ],
+  "path_to_gate": {
+    "combo": [
+      "I-ART"
+    ],
+    "retest": "L1"
+  }
+}

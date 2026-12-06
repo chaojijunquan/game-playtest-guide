@@ -1,0 +1,9 @@
+{
+  "id": "F1",
+  "group": "flow",
+  "op": "wilson",
+  "input": {
+    "k": 3,
+    "n": 6
+  }
+}

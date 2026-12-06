@@ -1,0 +1,96 @@
+{
+  "calibrated": false,
+  "dims": {
+    "D1": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D10": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D11A": {
+      "evidence": "E3",
+      "score": 5.0,
+      "subanchors": {
+        "A1": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a1.png",
+          "score": 5.0
+        },
+        "A2": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a2.png",
+          "score": 5.0
+        },
+        "A3": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a3.png",
+          "score": 5.0
+        },
+        "A4": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a4.png",
+          "score": 5.0
+        },
+        "A5": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a5.png",
+          "score": 5.0
+        },
+        "A6": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a6.png",
+          "score": 5.0
+        }
+      }
+    },
+    "D11B": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D12": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D2": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D3": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D4": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D5": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D6": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D7": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D8": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D9": {
+      "evidence": "E3",
+      "score": 5.0
+    }
+  },
+  "platform": "steam_release"
+}

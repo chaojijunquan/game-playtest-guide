@@ -1,0 +1,11 @@
+{
+  "gate": {
+    "platform_profile": "steam_release"
+  },
+  "genre": "action",
+  "profile": {
+    "platform": "steam",
+    "stage": "S2"
+  },
+  "scoring_version": "v2.1-art-first"
+}

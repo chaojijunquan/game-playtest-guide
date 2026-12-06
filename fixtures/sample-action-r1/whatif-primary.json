@@ -1,0 +1,110 @@
+{
+  "calibrated": false,
+  "dimensions": {
+    "D1": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D10": {
+      "effective_score": 4.0,
+      "evidence_level": "E3",
+      "raw_score": 4.0
+    },
+    "D11A": {
+      "effective_score": 3.0,
+      "evidence_level": "E3",
+      "raw_score": 3.0,
+      "subanchors": {
+        "A1": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a1.png",
+          "score": 3.0
+        },
+        "A2": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a2.png",
+          "score": 3.0
+        },
+        "A3": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a3.png",
+          "score": 3.0
+        },
+        "A4": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a4.png",
+          "score": 3.0
+        },
+        "A5": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a5.png",
+          "score": 3.0
+        },
+        "A6": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a6.png",
+          "score": 3.0
+        }
+      }
+    },
+    "D11B": {
+      "effective_score": 4.0,
+      "evidence_level": "E3",
+      "raw_score": 4.0
+    },
+    "D12": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D2": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D3": {
+      "effective_score": 4.0,
+      "evidence_level": "E3",
+      "raw_score": 4.0
+    },
+    "D4": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D5": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D6": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D7": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D8": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    },
+    "D9": {
+      "effective_score": 4.5,
+      "evidence_level": "E3",
+      "raw_score": 4.5
+    }
+  },
+  "genre": "action",
+  "scoring_version": "v2.1-art-first"
+}

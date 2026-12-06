@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>试玩评测 · GIF 场景舞台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c0e1a'/%3E%3Crect x='3' y='9' width='2' height='4' fill='%235ce1e6'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23f5cc6a'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%237ef29d'/%3E%3C/svg%3E" />
+<style>
+/* GIF 场景舞台：9 个确定性场景，与实验室同款深色令牌与五态三重编码。零网络资源，file:// 可用。 */
+:root {
+  --bg: #0c0e1a; --panel: #151a2e; --panel2: #1d2340; --line: #303a60;
+  --text: #f3f6ff; --muted: #9eb2d4;
+  --art: #b794ff; --play: #5ce1e6; --tech: #f5cc6a;
+  --art-ink: #b794ff; --play-ink: #5ce1e6; --tech-ink: #f5cc6a;
+  --pass: #7ef29d; --pass-ink: #0c0e1a;
+  --fail: #ff6b7a; --fail-ink: #0c0e1a;
+  --warn: #ffb454; --warn-ink: #0c0e1a;
+  --untested: #3a4360; --untested-ink: #f3f6ff; --hatch: rgba(243, 246, 255, 0.2);
+  --na-ink: #9eb2d4; --track: #262d50;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 400 18px/1.35 var(--font-sans); }
+html.rec *, html.rec *::before, html.rec *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }
+#stage {
+  position: relative; background: var(--bg); color: var(--text);
+  border-radius: 10px; border: 2px solid var(--panel2); padding: 18px; font-family: var(--font-sans);
+}
+#stage[data-kind="gallery"] { width: 960px; height: 600px; }
+#stage[data-kind="hero"] { width: 1200px; height: 675px; font-size: 16px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: 0; }
+.big { font-size: 34px; line-height: 1.05; }
+.huge { font-size: 46px; line-height: 1; }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.panel { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+
+/* 标题条 */
+.sc-head { display: flex; align-items: center; gap: 16px; height: 44px; margin-bottom: 16px; }
+.sc-head h1 { margin: 0; font: 800 28px/1.1 var(--font-sans); letter-spacing: 0; white-space: nowrap; }
+.sc-sub { font-size: 18px; color: var(--muted); white-space: nowrap; }
+.sc-brand { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 18px; color: var(--muted); white-space: nowrap; }
+.sc-brand svg { width: 26px; height: 26px; display: block; }
+
+/* 五态徽章（填充 + 图标 + 中文） */
+.bd {
+  display: inline-flex; align-items: center; gap: 6px; font: 800 18px/1 var(--font-sans); padding: 7px 12px;
+  border-radius: 8px; border: 2px solid transparent; white-space: nowrap; vertical-align: middle;
+}
+.bd svg { width: 18px; height: 18px; flex: none; display: block; }
+.bd[data-s="pass"] { background: var(--pass); color: var(--pass-ink); }
+.bd[data-s="fail"] { background: var(--fail); color: var(--fail-ink); }
+.bd[data-s="warning"] { background: var(--warn); color: var(--warn-ink); }
+.bd[data-s="untested"] {
+  background-color: var(--untested); color: var(--untested-ink);
+  background-image: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 9px);
+}
+.bd[data-s="not_applicable"] { background: transparent; color: var(--na-ink); border: 2px dashed var(--na-ink); }
+.bd.lg { font-size: 22px; padding: 9px 16px; gap: 8px; }
+.bd.lg svg { width: 22px; height: 22px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; font: 700 18px/1 var(--font-sans); padding: 7px 12px;
+  border-radius: 8px; border: 2px solid var(--line); background: var(--panel2); color: var(--text); white-space: nowrap;
+}
+.chip[data-tone="art"] { border-color: var(--art); }
+.chip[data-tone="play"] { border-color: var(--play); }
+.chip[data-tone="tech"] { border-color: var(--tech); }
+.chip[data-tone="warn"] { border-color: var(--warn); }
+.chip[data-tone="fail"] { border-color: var(--fail); }
+.chip[data-tone="pass"] { border-color: var(--pass); }
+.chip[data-tone="dash"] { border-style: dashed; border-color: var(--muted); }
+.tag-warn { background: var(--warn); color: var(--warn-ink); border-color: var(--warn); }
+.tag-fail { background: var(--fail); color: var(--fail-ink); border-color: var(--fail); }
+.chart-x svg { width: 100% !important; height: auto !important; display: block; }
+canvas.px { image-rendering: pixelated; display: block; }
+
+/* 假绿 vs 诚实 */
+.fg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 480px; }
+.fg-col { display: flex; flex-direction: column; gap: 16px; border-top: 6px solid var(--line); background: var(--panel); border-radius: 10px; padding: 14px 16px; }
+.fg-col[data-side="fake"] { border-top-color: var(--fail); }
+.fg-col[data-side="honest"] { border-top-color: var(--pass); }
+.fg-col h2 { margin: 0; font: 800 24px/1.1 var(--font-sans); display: flex; align-items: center; gap: 10px; }
+.fg-item { display: flex; align-items: center; gap: 12px; min-height: 92px; padding: 10px 14px; border-radius: 8px; background: var(--panel2); }
+.fg-item .lbl { flex: 1; min-width: 0; font-weight: 700; }
+.fg-foot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 2px solid var(--line); }
+
+/* 通用卡片 */
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.card[data-tone="fail"] { border-color: var(--fail); }
+.card[data-tone="warn"] { border-color: var(--warn); }
+.card[data-tone="pass"] { border-color: var(--pass); }
+.card[data-tone="play"] { border-color: var(--play); }
+.card h3 { margin: 0; font: 800 20px/1.2 var(--font-sans); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kv { display: flex; align-items: baseline; gap: 10px; }
+
+/* Steam ST 卡 */
+.st-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.st-card { height: 84px; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid transparent; }
+.st-card b { font: 800 20px/1 var(--font-mono); display: flex; align-items: center; justify-content: space-between; }
+.st-card b svg { width: 22px; height: 22px; }
+.st-card span { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.st-card[data-s="pass"] { background: var(--pass); color: var(--pass-ink); }
+.st-card[data-s="fail"] { background: var(--fail); color: var(--fail-ink); }
+.st-card[data-s="warning"] { background: var(--warn); color: var(--warn-ink); }
+.st-card[data-s="untested"] { background-color: var(--untested); color: var(--untested-ink); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 9px); }
+.st-card[data-s="not_applicable"] { background: transparent; color: var(--na-ink); border: 2px dashed var(--na-ink); }
+
+/* 判闸矩阵 */
+.mx { border-collapse: separate; border-spacing: 6px; }
+.mx th { font: 800 16px/1.1 var(--font-sans); color: var(--muted); padding: 2px 4px; text-align: center; white-space: nowrap; }
+.mx th.rh { text-align: left; color: var(--text); }
+.mx td { width: 64px; height: 40px; border-radius: 8px; text-align: center; vertical-align: middle; }
+.mx td svg { width: 22px; height: 22px; display: inline-block; vertical-align: middle; }
+.mx td[data-s="pass"] { background: var(--pass); color: var(--pass-ink); }
+.mx td[data-s="fail"] { background: var(--fail); color: var(--fail-ink); }
+.mx td[data-s="warning"] { background: var(--warn); color: var(--warn-ink); }
+.mx td[data-s="untested"] { background-color: var(--untested); color: var(--untested-ink); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 9px); }
+.mx td[data-s="not_applicable"] { color: var(--na-ink); border: 2px dashed var(--na-ink); }
+#stage[data-kind="hero"] .mx { border-spacing: 8px; }
+#stage[data-kind="hero"] .mx th { font-size: 18px; }
+#stage[data-kind="hero"] .mx td { width: 84px; height: 56px; }
+#stage[data-kind="hero"] .mx td svg { width: 28px; height: 28px; }
+
+/* 大横幅 */
+.banner {
+  position: absolute; left: 20px; right: 20px; display: flex; align-items: center; justify-content: center; gap: 16px;
+  border-radius: 10px; font: 800 30px/1.1 var(--font-sans); padding: 18px 24px;
+}
+.banner.fail { background: var(--fail); color: var(--fail-ink); }
+.banner.warn { background: var(--warn); color: var(--warn-ink); }
+
+/* hero */
+.hero-top { display: flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 14px; }
+.hero-brand { display: flex; align-items: center; gap: 8px; font: 800 20px/1 var(--font-sans); white-space: nowrap; margin-right: 6px; }
+.hero-brand svg { width: 28px; height: 28px; display: block; }
+.htab { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel); font: 700 16px/1 var(--font-sans); color: var(--muted); white-space: nowrap; }
+.htab i { font-style: normal; font: 800 16px/1 var(--font-mono); display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 6px; background: var(--panel2); color: var(--text); }
+.htab[data-on="true"] { border-color: var(--text); color: var(--text); background: var(--panel2); }
+.htab[data-on="true"] i { background: var(--text); color: var(--bg); }
+.htab[data-done="true"] { color: var(--text); }
+.hero-body { position: relative; height: 520px; }
+.hseg { position: absolute; inset: 0; display: flex; gap: 20px; }
+.hcap { font: 800 24px/1.2 var(--font-sans); }
+.hero-foot { display: flex; align-items: center; gap: 12px; height: 24px; margin-top: 12px; }
+.hbar { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; display: flex; gap: 3px; }
+.hbar span { flex: 1; background: var(--line); border-radius: 2px; }
+.hbar span[data-on="true"] { background: var(--play); }
+
+#nav { width: 960px; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 16px; }
+#nav a { color: var(--play); }
+html.rec #nav { display: none; }
+</style>
+<script>
+/* 录制模式：先打标记再加载图表库，避免 ResizeObserver 触发异步重绘（record=1 下全部画面只由 SCENE.step() 同步推进） */
+(function () {
+  try {
+    if (new URLSearchParams(location.search).get("record") === "1") {
+      document.documentElement.classList.add("rec");
+      window.ResizeObserver = undefined;
+    }
+  } catch (e) { /* 忽略 */ }
+})();
+</script>
+<script src="../demo/engine/rules_data.js"></script>
+<script src="../demo/engine/score_art.js"></script>
+<script src="../demo/engine/score_steam.js"></script>
+<script src="../demo/engine/score_core.js"></script>
+<script src="../demo/engine/score_flow.js"></script>
+<script src="../demo/engine/charts.js"></script>
+<script src="../demo/engine/sample_game.js"></script>
+<script src="../demo/engine/personas.js"></script>
+</head>
+<body>
+<div id="stage" data-kind="gallery"></div>
+<nav id="nav" aria-label="场景"></nav>
+<script>
+(function () {
+  "use strict";
+
+  var Q = new URLSearchParams(location.search);
+  var REC = Q.get("record") === "1";
+  var R = window.PLAYTEST_RULES, C = window.PlaytestCore, F = window.PlaytestFlow;
+  var PA = window.PlaytestArt, PSt = window.PlaytestSteam, LC = window.LabCharts;
+  var FC = window.FireflyCorridor, PS = window.Personas;
+  var stage = document.getElementById("stage");
+
+  /* ---------- 小工具 ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else n.setAttribute(k, v === true ? "" : String(v));
+    });
+    (kids || []).forEach(function (c) { if (c !== null && c !== undefined) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function pr(f, a, b) { return f <= a ? 0 : (f >= b ? 1 : (f - a) / (b - a)); }
+  function eo(t) { return 1 - Math.pow(1 - t, 3); }
+  function fx(v, d) { return v === null || v === undefined || !isFinite(Number(v)) ? "—" : Number(v).toFixed(d === undefined ? 2 : d); }
+  /** 逐帧改透明度 / 位移的元素一律独立合成层（will-change），避免浏览器按时间启发式局部重栅格导致圆角抗锯齿两遍不一致 */
+  function css(node, key, val) {
+    if ((key === "opacity" || key === "transform") && !node._wc) { node._wc = 1; node.style.willChange = "transform, opacity"; }
+    if (node["_" + key] !== val) { node["_" + key] = val; node.style[key] = val; }
+  }
+  function txt(node, s) { s = String(s); if (node._t !== s) { node._t = s; node.textContent = s; } }
+  function attr(node, k, v) { v = String(v); if (node.getAttribute(k) !== v) node.setAttribute(k, v); }
+  /** 渐入：t∈[0,1]，带上移 */
+  function reveal(node, t, dy) {
+    var e = eo(clamp(t, 0, 1));
+    css(node, "opacity", String(Math.round(e * 1000) / 1000));
+    css(node, "transform", "translateY(" + Math.round((1 - e) * (dy === undefined ? 14 : dy)) + "px)");
+  }
+  /** 弹出：只用透明度 + 整数像素位移带回弹，不做缩放（合成层栅格比例固定，缩放会发糊） */
+  function pop(node, t) {
+    var e = clamp(t, 0, 1), y = e < 1 ? Math.round((1 - eo(e)) * 22 - Math.sin(e * Math.PI) * 6) : 0;
+    css(node, "opacity", String(Math.round(clamp(e * 2, 0, 1) * 1000) / 1000));
+    css(node, "transform", "translateY(" + y + "px)");
+  }
+  function plat(k) { return { internal: "内部", poki: "Poki", ios: "iOS", wechat: "微信上架", wechat_ua: "微信买量", steam_demo: "S1", steam_release: "S2" }[k] || k; }
+  var PLATS = ["internal", "poki", "ios", "wechat", "wechat_ua", "steam_demo", "steam_release"];
+  var STATUS_TXT = { pass: "通过", fail: "不通过", warning: "警告", untested: "未测", not_applicable: "不适用" };
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function icon(s) {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    var p = document.createElementNS(SVGNS, s === "untested" ? "circle" : "path");
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "2.6");
+    p.setAttribute("stroke-linecap", "round");
+    p.setAttribute("stroke-linejoin", "round");
+    if (s === "pass") p.setAttribute("d", "M3 8.5 6.5 12 13 4.5");
+    else if (s === "fail") p.setAttribute("d", "M4 4l8 8M12 4l-8 8");
+    else if (s === "warning") p.setAttribute("d", "M8 3v6.5M8 12.8h.01");
+    else if (s === "not_applicable") p.setAttribute("d", "M3.5 8h9");
+    else { p.setAttribute("cx", "8"); p.setAttribute("cy", "8"); p.setAttribute("r", "5.4"); p.setAttribute("stroke-dasharray", "2.6 2.2"); p.setAttribute("stroke-width", "2"); }
+    svg.appendChild(p);
+    return svg;
+  }
+  function badge(s, text, big) {
+    var b = el("span", { class: "bd" + (big ? " lg" : ""), "data-s": s }, [icon(s), el("span", { text: text || STATUS_TXT[s] })]);
+    return b;
+  }
+  function setBadge(b, s, text) {
+    if (b.getAttribute("data-s") !== s) {
+      b.setAttribute("data-s", s);
+      b.replaceChild(icon(s), b.firstChild);
+    }
+    txt(b.lastChild, text || STATUS_TXT[s]);
+  }
+  function brandSvg() {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    [["0", "0", "16", "16", "#1d2340", "3"], ["3", "9", "2", "4", "#5ce1e6"], ["7", "6", "2", "7", "#f5cc6a"], ["11", "3", "2", "10", "#7ef29d"]].forEach(function (r) {
+      var n = document.createElementNS(SVGNS, "rect");
+      n.setAttribute("x", r[0]); n.setAttribute("y", r[1]); n.setAttribute("width", r[2]); n.setAttribute("height", r[3]); n.setAttribute("fill", r[4]);
+      if (r[5]) n.setAttribute("rx", r[5]);
+      svg.appendChild(n);
+    });
+    return svg;
+  }
+  function head(root, title, sub) {
+    root.appendChild(el("header", { class: "sc-head" }, [
+      el("h1", { text: title }), sub ? el("span", { class: "sc-sub", text: sub }) : null,
+      el("span", { class: "sc-brand" }, [brandSvg(), el("span", { text: "规则 v" + R.rules_version })])
+    ]));
+  }
+  /** 图表：按 drawW 绘制，再按 cssW 等比放大（12px 标签 × 放大倍率 ≥ 场景字号下限） */
+  function chart(kind, host, data, drawW, opts) {
+    return LC[kind](host, data, Object.assign({ width: drawW }, opts || {}));
+  }
+  function chartHost(cssW) { return el("div", { class: "chart-x", style: "width:" + cssW + "px" }); }
+  function combineShow(list) {
+    var s = list.filter(function (x) { return x !== "not_applicable"; });
+    if (!s.length) return "not_applicable";
+    if (s.indexOf("fail") >= 0) return "fail";
+    if (s.indexOf("untested") >= 0) return "untested";
+    if (s.indexOf("warning") >= 0) return "warning";
+    return "pass";
+  }
+
+  /* ---------- 原创像素画（程序化，无任何商用素材） ---------- */
+  var PX = {
+    o: "#07080f", c: "#1d4f5a", C: "#2e8590", l: "#68cfc9", s: "#e9c9a4", S: "#b98e6c",
+    b: "#a8741f", y: "#f5cc6a", Y: "#fff3c4", d: "#3b2a0c",
+    r: "#c0391f", f: "#ff7a3d", F: "#ffd27a", w: "#fff4d0",
+    k: "#0a0c19", m: "#121630", M: "#1b2044", n: "#191e3c", N: "#222953", g: "#1f3a3c"
+  };
+  var SPR = {
+    hero: [
+      "....oooo....",
+      "...oCCCCo...",
+      "..oCllCCCo..",
+      "..oCssssCo..",
+      "..osoSsoso..",
+      "..oSssssSo..",
+      "...ocCCco...",
+      "..oCCllCCo..",
+      ".oCCCllCCCo.",
+      ".oCcCllCcCoo",
+      "oCcCCllCCcoy",
+      "oCcCCCCCCcoY",
+      ".ocCCCCCCcob",
+      "..occccco...",
+      "..oSo..oSo..",
+      "..oo....oo.."
+    ],
+    fly: [".d.", "dyd", ".d."],
+    flyL: ["..Y..", ".YyY.", "YyYyY", ".YyY.", "..Y.."],
+    flame: [
+      "...o...",
+      "..ofo..",
+      ".ofFfo.",
+      ".fFwFf.",
+      "ofFwFfo",
+      "ofFFFfo",
+      ".rfffr.",
+      "..rrr.."
+    ]
+  };
+  function hex2rgb(h) { var x = parseInt(h.slice(1), 16); return [(x >> 16) & 255, (x >> 8) & 255, x & 255]; }
+  function rgb2hex(c) { return "#" + c.map(function (v) { var s = Math.round(clamp(v, 0, 255)).toString(16); return s.length < 2 ? "0" + s : s; }).join(""); }
+  /** 实现掉色：去饱和 + 明暗压缩 + 轮廓并入背景（t=0 原样） */
+  function tone(h, t) {
+    if (!t) return h;
+    var c = hex2rgb(h), y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], mid = 70;
+    return rgb2hex(c.map(function (v) { var a = v + (y - v) * 0.85 * t; return a + (mid - a) * 0.6 * t; }));
+  }
+  function sprite(g, name, x, y, k, t) {
+    var rows = SPR[name];
+    for (var j = 0; j < rows.length; j += 1) for (var i = 0; i < rows[j].length; i += 1) {
+      var ch = rows[j][i];
+      if (ch === ".") continue;
+      g.fillStyle = tone(PX[ch], t);
+      g.fillRect(x + i * k, y + j * k, k, k);
+    }
+  }
+  /** 画一块 160×90 的回廊场景（概念稿 / 实机，t 为掉色程度） */
+  function paintBoard(g, t, phase) {
+    var W = 160, H = 90;
+    g.fillStyle = tone(PX.k, t); g.fillRect(0, 0, W, H);
+    for (var by = 0; by < 26; by += 6) for (var bx = 0; bx < W; bx += 12) {
+      g.fillStyle = tone((bx / 12 + by / 6) % 2 ? PX.m : PX.M, t);
+      g.fillRect(bx + ((by / 6) % 2 ? 6 : 0) - 6, by, 11, 5);
+    }
+    for (var fy = 28; fy < H; fy += 8) for (var fx2 = 0; fx2 < W; fx2 += 8) {
+      g.fillStyle = tone(((fx2 + fy) / 8) % 2 ? PX.n : PX.N, t);
+      g.fillRect(fx2, fy, 8, 8);
+    }
+    g.fillStyle = tone(PX.g, t); g.fillRect(0, 26, W, 2);
+    /* 灯光：分 3 阶明暗，掉色时阶数被压平 */
+    var cx = 74, cy = 58;
+    [[34, 0.10], [24, 0.16], [14, 0.24]].forEach(function (L) {
+      g.fillStyle = "rgba(245,204,106," + (L[1] * (1 - 0.75 * t)).toFixed(3) + ")";
+      g.beginPath(); g.arc(cx, cy, L[0], 0, Math.PI * 2); g.fill();
+    });
+    sprite(g, "hero", 62, 40, 2, t);
+    var ph = phase || 0;
+    [[24, 46], [118, 40], [136, 66], [40, 72], [100, 74]].forEach(function (p, i) {
+      var dy = Math.round(Math.sin((ph + i * 9) / 7) * 2);
+      sprite(g, i % 2 ? "flyL" : "fly", p[0], p[1] + dy, 2, t);
+    });
+    sprite(g, "flame", 128, 12, 2, t);
+  }
+  /** 3840×1240 比例库主视觉：无任何文字，主体在 860×380 安全区内 */
+  function paintHero(g, W, H, ph) {
+    var grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#0a0c19"); grd.addColorStop(1, "#191e3c");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (var x = 0; x < W; x += 12) { g.fillStyle = (x / 12) % 2 ? PX.m : PX.M; g.fillRect(x, 0, 11, 10); g.fillRect(x + 6, 12, 11, 10); }
+    g.fillStyle = PX.g; g.fillRect(0, H - 22, W, 2);
+    for (var fx3 = 0; fx3 < W; fx3 += 8) { g.fillStyle = (fx3 / 8) % 2 ? PX.n : PX.N; g.fillRect(fx3, H - 20, 8, 20); }
+    var cx = W / 2, cy = H / 2 + 4;
+    [[40, 0.08], [28, 0.14], [17, 0.22]].forEach(function (L) {
+      g.fillStyle = "rgba(245,204,106," + L[1] + ")";
+      g.beginPath(); g.arc(cx, cy, L[0], 0, Math.PI * 2); g.fill();
+    });
+    sprite(g, "hero", Math.round(cx - 12), Math.round(cy - 16), 2, 0);
+    var ff = [[-30, -8], [26, -12], [34, 8], [-36, 10], [-120, -20], [110, -24], [150, 10], [-150, 14]];
+    ff.forEach(function (p, i) {
+      var dy = Math.round(Math.sin(((ph || 0) + i * 11) / 8) * 2);
+      sprite(g, i % 3 ? "fly" : "flyL", Math.round(cx + p[0]), Math.round(cy + p[1] + dy), 2, 0);
+    });
+  }
+  function paintCapsule(g, W, H) {
+    g.fillStyle = "#0a0c19"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(245,204,106,0.18)"; g.beginPath(); g.arc(W * 0.16, H * 0.55, H * 0.42, 0, Math.PI * 2); g.fill();
+    sprite(g, "hero", Math.round(W * 0.16 - 6), Math.round(H * 0.55 - 8), 1, 0);
+    g.fillStyle = "#f5cc6a";
+    g.font = "800 " + Math.round(H * 0.36) + "px " + getComputedStyle(document.documentElement).getPropertyValue("--font-sans");
+    g.textBaseline = "middle"; g.textAlign = "left";
+    g.fillText("萤火回廊", Math.round(W * 0.31), Math.round(H * 0.54));
+  }
+
+  /* ---------- 引擎数据（全部调真引擎，不手抄分数或门槛） ---------- */
+  var DIM_ALL = Object.keys(R.scheme_a_weights);
+  function flatPayload(v, platform, opts) {
+    var o = opts || {}, dims = {};
+    DIM_ALL.forEach(function (d) { if (d !== "D11A") dims[d] = { score: v, evidence: "E3" }; });
+    var subs = {};
+    Object.keys(R.d11a_sub_weights).forEach(function (a) { subs[a] = { score: v, evidence: "E3", reason: "实机截图逐项取证", reference: "shots/" + a.toLowerCase() + ".png" }; });
+    dims.D11A = { score: v, evidence: "E3", subanchors: subs };
+    var p = { platform: platform, dims: dims };
+    if (o.cal) {
+      var rec = { reviewer: "owner-01", reviewer_type: "owner", round: "r10", dimensions: {}, evidence: "shots/r10-calibration.png", reason: "同轮逐项真人校准" };
+      Object.keys(R.d11a_sub_weights).forEach(function (a) { rec[a] = v; });
+      R.subjective_dims.forEach(function (d) { rec.dimensions[d] = v; });
+      p.calibration = { records: [rec] };
+    } else p.calibrated = false;
+    return p;
+  }
+  var F4 = {
+    payload: { calibrated: false, platform: "internal", dims: {
+      D11A: { score: 3.8, evidence: "E3" }, D3: { score: 4.0, evidence: "E3" }, D1: { score: 3.5, evidence: "E3" }, D5: { score: 3.5, evidence: "E3" },
+      D6: { score: 3.5, evidence: "E3" }, D7: { score: 3.5, evidence: "E3" }, D8: { score: 3.5, evidence: "E3" }, D9: { score: 3.5, evidence: "E3" },
+      D12: { score: 4.5, evidence: "E3" }, D2: { score: 4.5, evidence: "E3" }, D10: { score: 3.5, evidence: "E3" }, D4: { score: 3.5, evidence: "E3" },
+      D11B: { score: 3.5, evidence: "E3" } } },
+    items: [
+      { id: "I001", title: "主角三阶明暗", effort: "S", confidence: "高", setPatch: { D11A: 4.0 } },
+      { id: "I002", title: "首 30 秒引导", effort: "M", confidence: "高", setPatch: { D1: 4.5, D5: 4.5, D6: 4.5 } },
+      { id: "I003", title: "拉长败局时长", effort: "L", confidence: "低", setPatch: { D9: 4.0 } },
+      { id: "I004", title: "命中闪白顿帧", effort: "M", confidence: "中", setPatch: { D3: 5.0 } }
+    ]
+  };
+  var cacheD = {};
+  function memo(k, fn) { if (!(k in cacheD)) cacheD[k] = fn(); return cacheD[k]; }
+
+  /** What-If：按优先分排序，逐项累加补丁，瀑布每段 = 引擎显示分之差 */
+  function whatifData() {
+    return memo("whatif", function () {
+      var p = F4.payload, base = C.evaluate(p);
+      var rows = F4.items.map(function (it) {
+        var wf = F.whatif(p, it.setPatch), pri = F.priority(wf.delta, it.confidence, it.effort);
+        return { it: it, wf: wf, pri: pri };
+      });
+      rows.sort(function (a, b) { var sa = a.pri.score === null ? -1 : a.pri.score, sb = b.pri.score === null ? -1 : b.pri.score; return sa !== sb ? sb - sa : (a.it.id < b.it.id ? -1 : 1); });
+      var acc = {}, prevD = C.roundHalfUp(base.weighted.total, 2), steps = [], totals = [prevD], gates = [base.gates.internal.status];
+      rows.forEach(function (r) {
+        Object.keys(r.it.setPatch).forEach(function (k) { acc[k] = r.it.setPatch[k]; });
+        var wf = F.whatif(p, clone(acc)), d = C.roundHalfUp(wf.afterWeighted, 2);
+        steps.push({ label: r.it.id, delta: Math.round((d - prevD) * 100) / 100, capped: d - prevD <= 1e-9 && r.wf.capNotes.length > 0 });
+        totals.push(d);
+        gates.push(wf.afterGateStatus);
+        prevD = d;
+      });
+      return { base: base, rows: rows, steps: steps, totals: totals, gates: gates, threshold: R.platforms.internal.weighted_min,
+        path: F.pathToGate(F4.items, p, "internal") };
+    });
+  }
+  function steamThresholds(stage) {
+    var k = stage === "S2" ? "steam_release" : "steam_demo";
+    return (R.platforms[k].platform_extras && R.platforms[k].platform_extras.thresholds) || R.steam.thresholds;
+  }
+  /** Steam 取证：S1 Demo 覆盖层带说明不可用；S2 缺 5 小时 / 2 小时留存 / 存档证据 */
+  function steamEvidence() {
+    var spec = R.steam.assets;
+    function cap(dim, extra) { return Object.assign({ present: true, width: dim[0], height: dim[1], text_violation: false, pg13_ok: true }, extra || {}); }
+    return {
+      build: { build_id: "build-r10", min_spec: "Windows 10 x64 · 8GB", launched_via_steam_5min: true, menu_exit_ok: true, third_party_installer: false,
+        redistributables_ok: true, clean_install_win64_ok: true, crash_count: 0, error_count: 0, platforms: ["windows_x64"], clean_install_runs: 10,
+        min_spec_fps_avg_1080p: 72, min_spec_p95_frame_ms: 16.4, steam_overlay_ok: false, steam_overlay_note: "Demo 自研全屏，覆盖层暂不可用",
+        languages_listed: ["english", "schinese"], languages_in_build: ["english", "schinese"] },
+      input: { kbm_full: true, kbm_rebinding: true, controller_full: true, controller_default_config_all_content: true, glyphs_match_device: true,
+        gamepad_text_input_ok: "n/a", deck: { declared: true, fps_800p: 45, no_unsupported_warning: true, min_text_px_1280x800: 14 } },
+      demo: { is_free: true, has_iap: false, has_ads: false, asks_for_review: false, capsule_marked_demo: true, is_part_of_full_game: true, ends_with_hook: true,
+        tester_count: 4, median_playtime_min: 42 },
+      content_survey: { general_done: true, mature_done: true, has_mature_content: false },
+      ai_disclosure: { uses_live_generated_ai: false, uses_pregenerated_ai: false, ledger_path: "evidence/ai-ledger.md", ledger_matches_survey: true,
+        watermark_or_prompt_residue: false, rights_cleared: true },
+      store_assets: { header_capsule: cap(spec.header_capsule), small_capsule: cap(spec.small_capsule), main_capsule: cap(spec.main_capsule),
+        vertical_capsule: cap(spec.vertical_capsule), library_capsule: cap([600, 900]), library_header: cap(spec.header_capsule),
+        library_hero: cap(spec.library_hero, { safe_area_ok: true, text_violation: false }), library_logo: { present: true, has_alpha: true, width: 1280, height: 520 },
+        screenshots: { count: 6, min_width: 1920, min_height: 1080, all_gameplay: true, all_ages_count: 5 },
+        trailer: { present: true, gameplay_first: true, width: 1920, height: 1080, fps: 60, bitrate_kbps: 8000, container: "mp4", audio_khz: 48 },
+        tags_count: 8, english_text_filled: true, description_matches_build: true }
+    };
+  }
+  var ST_NAMES = { 1: "安装覆盖层", 2: "性能帧时", 3: "文字可读", 4: "键鼠手柄", 5: "5 小时试玩", 6: "2 小时留存",
+    7: "Demo 合规", 8: "胶囊资产", 9: "语言", 10: "内容披露", 11: "系统需求", 12: "存档云存" };
+  function steamData() {
+    return memo("steam", function () {
+      var ev = steamEvidence(), out = {};
+      ["S1", "S2"].forEach(function (st) {
+        var res = PSt.check(st, ev, null, R, steamThresholds(st)), cards = [];
+        for (var i = 1; i <= 12; i += 1) {
+          var id = "steam_st" + i;
+          var list = res.checks.filter(function (c) { return c.id === id || c.id.indexOf(id + "_") === 0; }).map(function (c) { return c.status; });
+          cards.push({ n: i, s: list.length ? combineShow(list) : "untested" });
+        }
+        out[st] = { res: res, cards: cards };
+      });
+      return out;
+    });
+  }
+  function ceilingData() {
+    return memo("ceiling", function () {
+      var a = flatPayload(5, "steam_release");
+      var b = flatPayload(5, "steam_release", { cal: true });
+      b.stage = "S2"; b.steam_evidence = {}; b.strict_evidence = true;
+      var ea = C.evaluate(a), eb = C.evaluate(b);
+      return { a: ea, b: eb, ga: ea.gates.steam_release, gb: eb.gates.steam_release };
+    });
+  }
+  function heroCalData() {
+    return memo("herocal", function () {
+      var a = C.evaluate(flatPayload(4.5, "steam_release")), b = C.evaluate(flatPayload(4.5, "steam_release", { cal: true }));
+      return { a: a, b: b };
+    });
+  }
+  function artData() {
+    return memo("art", function () {
+      var concept = { items: {}, approved_by: "美术负责人", approved_at: "概念评审 R1" };
+      R.art_gate.concept_items.forEach(function (k) { concept.items[k] = { score: 4.5, reason: "概念稿评审", reference: "concept/" + k.toLowerCase() + ".png" }; });
+      var gate = PA.conceptGate(concept);
+      var live = flatPayload(4, "poki");
+      var subsLive = { A1: 3.5, A2: 4.0, A3: 3.5, A4: 4.0, A5: 4.0, A6: 3.5 };
+      Object.keys(subsLive).forEach(function (k) { live.dims.D11A.subanchors[k].score = subsLive[k]; });
+      var evLive = C.evaluate(live), d = evLive.dims.D11A;
+      var drift = PA.drift(concept, { dims: { D11A: { effective_score: d.effective_score, subanchors: d.subanchors || {} } } });
+      var thumb = flatPayload(4, "poki");
+      thumb.art_metrics = { thumb_128_ok: false };
+      var evT = C.evaluate(thumb);
+      return { gate: gate, drift: drift, live: evLive, thumbA6: evT.d11a.subanchors.A6, cap: R.art_gate.thumb_128_a6_cap };
+    });
+  }
+  function deltaData() {
+    return memo("delta", function () {
+      var prev = { scoring_version: R.scoring_version, dimensions: { D1: { effective_score: 4.0 }, D2: { effective_score: 4.5 }, D3: { effective_score: 4.0 }, D5: { effective_score: 4.5 }, D7: { effective_score: 3.5 }, D11A: { effective_score: 3.8 } } };
+      var cur = { scoring_version: R.scoring_version, dimensions: { D1: { effective_score: 4.5 }, D2: { effective_score: 4.5 }, D3: { effective_score: 4.5 }, D5: { effective_score: 3.9 }, D7: { effective_score: 4.0 }, D11A: { effective_score: 4.0 } } };
+      var d = F.delta(prev, cur);
+      var old = clone(prev); old.scoring_version = "v2.0-equal";
+      var mis = F.delta(old, cur);
+      var merge = F.mergeReview(
+        { dimensions: { D1: { effective_score: 4.5 }, D2: { effective_score: 4.5 }, D3: { effective_score: 4.0 } } },
+        { dimensions: { D1: { score: 4.0, citation: "metrics.json#first_success_p50_s", reason: "P50=14s" }, D2: { score: 3.0, citation: "shots/mid-01_t05.png", reason: "录像确认吞键" }, D3: { score: 4.0, citation: "rec/r10-03.webm", reason: "顿帧录像" } } },
+        { requireCitations: true });
+      var rows = Object.keys(d.dims).sort(function (a, b) { return DIM_ALL.indexOf(a) - DIM_ALL.indexOf(b); }).map(function (k) { return { label: k, prev: d.dims[k].prev, cur: d.dims[k].cur }; });
+      return { d: d, mis: mis, merge: merge, rows: rows, alert: d.alerts[0] || null };
+    });
+  }
+  function fakeData() {
+    return memo("fake", function () {
+      var p = flatPayload(5, "internal", { cal: true });
+      p.dims.D12 = { score: 5, evidence: "E0" };
+      var ev = C.evaluate(p);
+      return { ev: ev, d12: ev.dims.D12, gate: ev.gates.internal };
+    });
+  }
+
+  /* ---------- 七红线（阈值全部读规则包） ---------- */
+  function defect(id) { return R.experience_defects.filter(function (d) { return d.id === id; })[0] || {}; }
+  function hsl2hex(h, s, l) {
+    var a = s * Math.min(l, 1 - l);
+    function f(n) { var k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }
+    return rgb2hex([f(0) * 255, f(8) * 255, f(4) * 255]);
+  }
+  function grayOf(h) { var v = Math.round(Math.pow(LC.luminance(h), 1 / 2.2) * 255); return rgb2hex([v, v, v]); }
+  function ladder(mode) {
+    var cols = [];
+    for (var i = 0; i < 5; i += 1) cols.push(mode === "hsl" ? hsl2hex((i * 72) % 360, 0.7, 0.52) : hsl2hex(200, 0.55, 0.16 + i * 0.16));
+    var ls = cols.map(LC.luminance), mono = true, gap = Infinity;
+    for (var a = 1; a < ls.length; a += 1) if (ls[a] <= ls[a - 1]) mono = false;
+    for (var x = 0; x < ls.length; x += 1) for (var y = x + 1; y < ls.length; y += 1) gap = Math.min(gap, Math.abs(ls[x] - ls[y]));
+    var gg = defect("gray_luminance_gap");
+    return { cols: cols, gap: gap, mono: mono, status: mono && gap + 1e-9 >= gg.min ? "pass" : "fail", min: gg.min };
+  }
+  function motionStatus(ratio) { var mf = defect("motion_frame"); return ratio < mf.smooth_below ? "pass" : (ratio < mf.warn_at ? "warning" : "fail"); }
+  function marginStatus(m) { return m + 1e-9 >= defect("collision_margin").min ? "pass" : "fail"; }
+  /** 运动帧画布：球以 ratio×直径 每帧位移冲向薄墙；位移过大时采样点跳过墙体（穿模） */
+  function MotionPanel(w, h, k, dBase) {
+    var cv = el("canvas", { width: w, height: h, class: "px" });
+    var g = cv.getContext("2d");
+    var D = (dBase || 12) * k;
+    function draw(t, ratio, wallW) {
+      var speed = ratio * D, wx = Math.round(w * 0.66), x0 = 10 * k;
+      g.fillStyle = "#0a0c19"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#191e3c"; for (var gx = 0; gx < w; gx += 16 * k) g.fillRect(gx, 0, 1, h);
+      g.fillStyle = "#f5cc6a"; g.fillRect(wx, Math.round(h * 0.18), Math.max(1, Math.round(wallW)), Math.round(h * 0.64));
+      var span = Math.ceil((wx + wallW - x0 + D) / speed) + 6;
+      var i = t % span, cy = Math.round(h / 2), hitAt = null, tunneled = false;
+      for (var j = 0; j <= i; j += 1) {
+        var xj = x0 + j * speed;
+        if (hitAt === null && xj + D / 2 >= wx) {
+          var prev = x0 + (j - 1) * speed;
+          if (prev + D / 2 < wx && xj - D / 2 > wx + wallW) tunneled = true; else hitAt = j;
+        }
+      }
+      var stopX = hitAt === null ? null : wx - D / 2 - 1;
+      for (var a = 3; a >= 0; a -= 1) {
+        var jj = i - a;
+        if (jj < 0) continue;
+        var xx = x0 + jj * speed;
+        if (stopX !== null && jj >= hitAt) xx = stopX;
+        g.globalAlpha = a === 0 ? 1 : 0.18 + 0.12 * (3 - a);
+        g.fillStyle = tunneled && xx > wx ? "#ff6b7a" : "#5ce1e6";
+        g.beginPath(); g.arc(xx, cy, D / 2, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+      if (stopX !== null && i >= hitAt && i < hitAt + 4) { g.fillStyle = "#fff3c4"; g.fillRect(wx - 3 * k, cy - 6 * k, 2 * k, 12 * k); }
+      return { tunneled: tunneled };
+    }
+    return { canvas: cv, draw: draw, D: D };
+  }
+
+  /* ---------- 多画像跑局 ---------- */
+  var ARENA_IDS = ["newbie", "medium", "serious", "learner"];
+  function personaLabel(id) { var p = PS.list.filter(function (x) { return x.id === id; })[0]; return p ? p.label : id; }
+  function makeRuns(seedBase, injectors, cheat, pre) {
+    return ARENA_IDS.map(function (pid, i) {
+      var seed = (seedBase + i * 1000 + 1) >>> 0;
+      var g = FC.create({ seed: seed, injectors: injectors || {}, activate: false });
+      var st = { pid: pid, seed: seed, g: g, d: cheat ? null : PS.createDriver({ persona: pid, game: g, seed: seed }), cheat: !!cheat, t: 0, init: false };
+      for (var k = 0; k < (pre || 0); k += 1) simTick(st);
+      return st;
+    });
+  }
+  function simTick(st) {
+    if (st.cheat) {
+      if (!st.init) { st.g.debug.setInvincible(true); st.init = true; }
+      if (st.t % 20 === 10) {
+        var s = JSON.parse(st.g.renderGameToText());
+        var fly = (s.entities || []).filter(function (e) { return e.type === "firefly"; })[0];
+        if (fly) st.g.debug.teleport(fly.x, fly.y);
+      }
+    } else if (st.d) st.d.tick();
+    st.g.step();
+    st.t += 1;
+  }
+  function GameGrid(cols, scale, withLabels, cssW) {
+    var wrap = el("div", { style: "display:grid;grid-template-columns:repeat(" + cols + ",auto);gap:8px;align-content:start" });
+    var cells = ARENA_IDS.map(function (pid) {
+      var size = cssW ? "width:" + cssW + "px;height:" + Math.round(cssW * 9 / 16) + "px;image-rendering:auto;" : "";
+      var cv = el("canvas", { width: 320 * scale, height: 180 * scale, class: cssW ? null : "px", style: size + "display:block;border:2px solid #303a60;border-radius:8px;background:#07080f" });
+      var lab = withLabels ? el("span", { class: "chip", style: "position:absolute;left:8px;top:8px;background:rgba(12,14,26,.85)", text: personaLabel(pid) }) : null;
+      var box = el("div", { style: "position:relative" }, [cv, lab]);
+      wrap.appendChild(box);
+      return { cv: cv, ctx: cv.getContext("2d") };
+    });
+    return { node: wrap, draw: function (runs) { runs.forEach(function (st, i) { st.g.render(cells[i].ctx, scale); }); } };
+  }
+  function replaySwallow(pid, seed, frames) {
+    var g = FC.create({ seed: seed, injectors: { swallowInput: true }, activate: false });
+    var d = PS.createDriver({ persona: pid, game: g, seed: seed });
+    for (var f = 0; f < frames; f += 1) {
+      d.tick(); g.step();
+      if (f % 30 === 29 && g.metrics().swallowedInputs > 0) return true;
+    }
+    return false;
+  }
+
+  /* ========== 场景定义 ========== */
+  var SC = {};
+
+  /* ---------- fakegreen：假绿 vs 诚实 ---------- */
+  SC.fakegreen = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "假绿 vs 诚实取证", "未测不记 0 分");
+    var D = fakeData();
+    var grid = el("div", { class: "fg-grid" });
+    function item(label, right) { var n = el("div", { class: "fg-item" }, [el("span", { class: "lbl", text: label })].concat(right)); return n; }
+    var L = [
+      item("看代码就给分", [el("span", { class: "num big", text: "4.5" }), badge("pass", "通过")]),
+      item("没发现问题", [el("span", { class: "num big", text: "5.0" }), badge("pass", "高分")]),
+      item("soak 没跑", [badge("pass", "默认通过")])
+    ];
+    var e0 = /E0/.test((D.d12.cap_reasons || []).join(""));
+    var R1 = item("证据 " + (D.d12.evidence_level || "E0"), [badge(D.d12.effective_score === null ? "untested" : "pass", e0 ? "未测" : "已测"), el("span", { class: "muted", text: "不记 0 分" })]);
+    var R2 = item("门槛判定", [badge(D.gate.status, D.gate.status === "untested" ? "未测，不放行" : STATUS_TXT[D.gate.status])]);
+    var R3 = item("延后项", [el("span", { class: "chip", "data-tone": "dash", text: "DEFERRED · soak" }), el("span", { class: "muted", text: "显式列出" })]);
+    var Rr = [R1, R2, R3];
+    var footL = el("div", { class: "fg-foot" }, [el("span", { text: "结论" }), badge("pass", "放行", true)]);
+    var footR = el("div", { class: "fg-foot" }, [el("span", { text: "已测" }), el("span", { class: "num big", text: fx(D.ev.weighted.total_display) }), badge(D.gate.status, D.gate.status === "untested" ? "未测不放行" : STATUS_TXT[D.gate.status], true)]);
+    var colL = el("section", { class: "fg-col", "data-side": "fake" }, [el("h2", null, [icon("fail"), el("span", { text: "假绿" })])].concat(L, [footL]));
+    var colR = el("section", { class: "fg-col", "data-side": "honest" }, [el("h2", null, [icon("pass"), el("span", { text: "诚实" })])].concat(Rr, [footR]));
+    colL.firstChild.firstChild.setAttribute("style", "width:24px;height:24px;color:#ff6b7a");
+    colR.firstChild.firstChild.setAttribute("style", "width:24px;height:24px;color:#7ef29d");
+    grid.appendChild(colL); grid.appendChild(colR);
+    root.appendChild(grid);
+    return { render: function (f) {
+      L.forEach(function (n, i) { reveal(n, pr(f, 14 + i * 24, 30 + i * 24)); });
+      reveal(footL, pr(f, 92, 106));
+      Rr.forEach(function (n, i) { reveal(n, pr(f, 120 + i * 24, 136 + i * 24)); });
+      reveal(footR, pr(f, 196, 210));
+      var dim = f >= 120 ? 0.55 : 1;
+      css(colL, "opacity", String(f >= 120 ? Math.round((1 - 0.45 * pr(f, 120, 140)) * 1000) / 1000 : dim));
+    } };
+  } };
+
+  /* ---------- ceiling：纯 Bot 天花板 ---------- */
+  SC.ceiling = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "纯 Bot 天花板", "Steam S2 正式发售");
+    var D = ceilingData();
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:24px" });
+    var left = el("div", { class: "panel col", style: "width:430px;height:470px;align-items:center" });
+    var gHost = chartHost(390);
+    var gTitle = el("div", { class: "row", style: "align-self:stretch;justify-content:space-between" }, [el("span", { style: "font-weight:800;font-size:22px", text: "方案 A 加权" }), el("span", { class: "chip", "data-tone": "tech", text: "纯 Bot 上限 " + fx(R.bot_only_ceiling) })]);
+    var calTag = el("span", { class: "chip", "data-tone": "pass", text: "已校准" });
+    var botTag = el("span", { class: "chip", "data-tone": "dash", text: "纯 Bot" });
+    left.appendChild(gTitle);
+    left.appendChild(gHost);
+    left.appendChild(el("div", { class: "row" }, [el("span", { class: "muted", text: "S2 门槛" }), el("span", { class: "num", style: "font-size:24px", text: fx(R.platforms.steam_release.weighted_min) })]));
+    left.appendChild(el("div", { class: "row" }, [botTag, calTag]));
+    var right = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var s2 = badge("fail", "不通过", true);
+    var pill = el("div", { class: "panel row", style: "justify-content:space-between" }, [el("span", { style: "font-weight:800;font-size:22px", text: "Steam S2 判闸" }), s2]);
+    var why = el("div", { class: "card", "data-tone": "fail" });
+    var whyH = el("h3", { text: "阻断原因" });
+    var whyList = el("div", { class: "col", style: "gap:8px" });
+    why.appendChild(whyH); why.appendChild(whyList);
+    var calCard = el("div", { class: "card", "data-tone": "play" }, [
+      el("h3", null, [el("span", { text: "负责人同轮校准" })]),
+      el("div", { class: "row" }, [el("span", { class: "chip", text: "A1–A6" }), el("span", { class: "chip", text: R.subjective_dims.join(" · ") })])
+    ]);
+    right.appendChild(pill); right.appendChild(calCard); right.appendChild(why);
+    body.appendChild(left); body.appendChild(right);
+    root.appendChild(body);
+    var thr = R.platforms.steam_release.weighted_min, floorA = R.platforms.steam_release.d11a_min;
+    var gauge = null, state = null;
+    function reasonsA() {
+      var br = D.ga.blocking_reasons.join("|"), out = [];
+      if (/D11A/.test(br)) out.push(["fail", "D11A 封顶 " + fx(D.a.dims.D11A.effective_score, 1) + " < " + fx(floorA, 1)]);
+      if (/真人校准/.test(br)) out.push(["fail", "缺同轮真人校准"]);
+      return out;
+    }
+    function reasonsB() {
+      var unt = D.gb.checks.filter(function (c) { return c.status === "untested" && /^steam_st/.test(c.id); }).map(function (c) { return c.id.replace(/^steam_st(\d+).*$/, "ST$1"); });
+      var uniq = unt.filter(function (v, i) { return unt.indexOf(v) === i; });
+      return [["untested", "ST 证据未测 " + uniq.length + " 项"], ["untested", "未测不放行"]];
+    }
+    function setState(k) {
+      if (state === k) return;
+      state = k;
+      var ev = k === "a" ? D.a : D.b, g = k === "a" ? D.ga : D.gb;
+      var data = { value: ev.weighted.total, status: g.status, label: k === "a" ? "纯 Bot" : "已校准" };
+      if (gauge) gauge.update(data); else gauge = chart("gauge", gHost, data, 260, { maxWidth: 260 });
+      void thr;
+      setBadge(s2, g.status, g.status === "untested" ? "未测" : STATUS_TXT[g.status]);
+      attr(why, "data-tone", g.status === "fail" ? "fail" : "warn");
+      whyList.textContent = "";
+      (k === "a" ? reasonsA() : reasonsB()).forEach(function (r) { whyList.appendChild(el("div", { class: "row" }, [badge(r[0], r[0] === "fail" ? "阻断" : "未测"), el("span", { style: "font-weight:700", text: r[1] })])); });
+    }
+    return { render: function (f) {
+      setState(f < 150 ? "a" : "b");
+      reveal(left, pr(f, 0, 14));
+      reveal(pill, pr(f, 10, 24));
+      reveal(why, pr(f, 24, 40));
+      reveal(calCard, pr(f, 90, 112));
+      css(calTag, "opacity", f < 150 ? "0.25" : "1");
+      css(botTag, "opacity", f < 150 ? "1" : "0.25");
+      var blink = f >= 150 && f < 198 && Math.floor((f - 150) / 8) % 2 === 0;
+      css(pill, "borderColor", blink ? "#f3f6ff" : "#303a60");
+    } };
+  } };
+
+  /* ---------- artgate：美术闸门与实现掉色 ---------- */
+  SC.artgate = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "美术闸门 · 实现掉色", "概念 → 实机");
+    var D = artData();
+    var top = el("div", { class: "row", style: "margin-bottom:14px" });
+    var chips = R.art_gate.concept_items.map(function (k) { return el("span", { class: "chip", "data-tone": "art" }, [el("span", { text: k }), el("span", { class: "num", text: fx(D.drift.items[k].concept_score, 1) })]); });
+    chips.forEach(function (c) { top.appendChild(c); });
+    var appr = el("span", { class: "chip", "data-tone": "pass", text: "已批准" });
+    var gateB = badge(D.gate.status, D.gate.passed ? "闸门开" : "闸门关", true);
+    top.appendChild(appr); top.appendChild(gateB);
+    var mid = el("div", { class: "row", style: "align-items:flex-start;gap:16px" });
+    function board(label) {
+      var cv = el("canvas", { width: 160, height: 90, class: "px", style: "width:320px;height:180px;border:2px solid #303a60;border-radius:8px" });
+      var lab = el("div", { class: "row", style: "justify-content:space-between;margin-bottom:6px" }, [el("span", { style: "font-weight:800", text: label })]);
+      return { node: el("div", null, [lab, cv]), cv: cv, g: cv.getContext("2d"), lab: lab };
+    }
+    var bC = board("概念稿"), bL = board("实机");
+    var liveNum = el("span", { class: "num", style: "font-size:20px", text: "" });
+    bL.lab.appendChild(liveNum);
+    var rightCol = el("div", { class: "col", style: "width:248px" });
+    var thumbCv = el("canvas", { width: 128, height: 128, style: "width:128px;height:128px;border:2px solid #303a60;border-radius:6px;display:block" });
+    var thumbG = thumbCv.getContext("2d");
+    var a6 = badge("fail", "A6 封顶 " + fx(D.cap, 1), false);
+    var thumbBox = el("div", { class: "card" }, [el("h3", { text: "128×128 缩略" }), thumbCv, el("span", { class: "muted", text: "主体糊成一团" }), a6]);
+    rightCol.appendChild(thumbBox);
+    mid.appendChild(bC.node); mid.appendChild(bL.node); mid.appendChild(rightCol);
+    var lower = el("div", { class: "row", style: "margin-top:16px;align-items:stretch;gap:16px" });
+    var dropBox = el("div", { class: "card", style: "width:320px" }, [el("span", { class: "muted", text: "D11A 基线 → 实机" }),
+      el("div", { class: "kv" }, [el("span", { class: "num big", text: fx(D.drift.concept_baseline) }), el("span", { class: "big", text: "→" }), el("span", { class: "num big", style: "color:#ff6b7a", text: fx(D.drift.live_d11a) })])]);
+    var draft = D.drift.implementation_fade_p1_drafts[0];
+    var p1 = el("div", { class: "card", "data-tone": "fail", style: "width:320px" }, [
+      el("h3", null, [badge("fail", "P1"), el("span", { text: "实现掉色" })]),
+      el("div", { class: "kv" }, [el("span", { text: "D11A 掉" }), el("span", { class: "num big", text: fx(D.drift.d11a_drop) }), el("span", { class: "muted", text: "≥ " + fx(D.drift.drop_threshold, 1) })])
+    ]);
+    lower.appendChild(dropBox); lower.appendChild(p1);
+    root.appendChild(top); root.appendChild(mid); root.appendChild(lower);
+    paintBoard(bC.g, 0, 0);
+    var lastFade = -1;
+    function drawThumb() {
+      var tmp = document.createElement("canvas"); tmp.width = 160; tmp.height = 90;
+      paintBoard(tmp.getContext("2d"), 0.65, 0);
+      thumbG.imageSmoothingEnabled = true;
+      thumbG.fillStyle = "#0a0c19"; thumbG.fillRect(0, 0, 128, 128);
+      thumbG.drawImage(tmp, 0, 0, 160, 90, 0, 28, 128, 72);
+    }
+    drawThumb();
+    void draft;
+    return { render: function (f) {
+      var t = 0.65 * eo(pr(f, 50, 120));
+      var key = Math.round(t * 1000) + "|" + (f % 60 < 30 ? 0 : 1);
+      if (key !== lastFade) { lastFade = key; paintBoard(bL.g, t, f); paintBoard(bC.g, 0, f); }
+      chips.forEach(function (c, i) { reveal(c, pr(f, 4 + i * 5, 14 + i * 5)); });
+      reveal(appr, pr(f, 24, 32));
+      pop(gateB, pr(f, 34, 46));
+      txt(liveNum, f < 120 ? "掉色中" : "D11A " + fx(D.drift.live_d11a));
+      css(liveNum, "color", f < 120 ? "#9eb2d4" : "#ff6b7a");
+      reveal(dropBox, pr(f, 116, 128));
+      pop(p1, pr(f, 132, 148));
+      reveal(thumbBox, pr(f, 168, 182));
+      pop(a6, pr(f, 186, 198));
+    } };
+  } };
+
+  /* ---------- arena：4 画像真实输入跑局 ---------- */
+  SC.arena = { kind: "gallery", frames: 270, build: function (root) {
+    head(root, "四画像真实输入", "萤火回廊 · 种子 1205");
+    var SEED = 1205;
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:18px" });
+    var grid = GameGrid(2, 1, true);
+    var side = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var injChip = el("span", { class: "chip", "data-tone": "dash", text: "吞键注入 · 关" });
+    var swNum = el("span", { class: "num huge", text: "0" });
+    var bars = ARENA_IDS.map(function (pid) {
+      var fill = el("span", { style: "display:block;height:100%;width:0;background:#ff6b7a;border-radius:4px" });
+      var n = el("span", { class: "num", style: "font-size:18px;width:30px;text-align:right", text: "0" });
+      var r = el("div", { class: "row", style: "gap:8px" }, [el("span", { style: "width:58px;font-size:18px", text: personaLabel(pid) }),
+        el("span", { style: "flex:1;height:14px;background:#262d50;border-radius:4px;overflow:hidden" }, [fill]), n]);
+      return { r: r, fill: fill, n: n };
+    });
+    var swBox = el("div", { class: "card" }, [el("span", { style: "font-weight:800", text: "D2 吞键次数" }), swNum].concat(bars.map(function (b) { return b.r; })).concat([injChip]));
+    var replayCv = 0;
+    var hits = (replaySwallow("medium", (SEED + 1000 + 1) >>> 0, 600) ? 1 : 0) + (replaySwallow("medium", (SEED + 1000 + 2) >>> 0, 600) ? 1 : 0);
+    var conf = hits >= 2 ? "confirmed" : (hits === 1 ? "suspected" : "not-reproduced");
+    var fCard = el("div", { class: "card", "data-tone": conf === "confirmed" ? "fail" : "warn" }, [
+      el("h3", null, [badge("fail", "P1"), el("span", { text: "F001 按键被吞" })]),
+      el("div", { class: "row" }, [el("span", { text: "重放" }), el("span", { class: "num big", text: hits + "/2" })]),
+      el("span", { class: "chip", "data-tone": "fail", text: conf + (conf === "confirmed" ? " · 已确认" : "") })
+    ]);
+    side.appendChild(swBox); side.appendChild(fCard);
+    body.appendChild(grid.node); body.appendChild(side);
+    root.appendChild(body);
+    var banIn = el("div", { class: "banner fail", style: "position:static;flex-direction:column;gap:10px;padding:26px 40px" }, [
+      el("div", { class: "row", style: "gap:14px" }, [icon("fail"), el("span", { style: "font-size:40px", text: "取证无效" })]),
+      el("span", { style: "font-size:22px", text: "作弊驱动 · 违反真实输入" })]);
+    banIn.firstChild.firstChild.setAttribute("style", "width:40px;height:40px");
+    var ban = el("div", { style: "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,14,26,0.62);border-radius:10px" }, [banIn]);
+    root.appendChild(ban);
+    var runs = makeRuns(SEED, {}, false, 120), phase = "clean";
+    void replayCv;
+    function swallowed() { return runs.reduce(function (a, st) { return a + st.g.metrics().swallowedInputs; }, 0); }
+    return {
+      tick: function (f) {
+        if (f === 60 && phase === "clean") { runs = makeRuns(SEED, { swallowInput: true }, false, 0); phase = "inject"; }
+        if (f === 190 && phase === "inject") { runs = makeRuns(SEED, {}, true, 0); phase = "cheat"; }
+        runs.forEach(simTick);
+      },
+      render: function (f) {
+        grid.draw(runs);
+        if (phase !== "cheat") {
+          txt(swNum, String(swallowed()));
+          runs.forEach(function (st, i) {
+            var v = st.g.metrics().swallowedInputs;
+            txt(bars[i].n, String(v));
+            css(bars[i].fill, "width", Math.min(100, Math.round(v / 16 * 100)) + "%");
+          });
+        }
+        css(swBox, "opacity", phase === "cheat" ? "0.45" : "1");
+        css(swNum, "color", phase === "inject" && swallowed() > 0 ? "#ff6b7a" : "#f3f6ff");
+        txt(injChip, phase === "clean" ? "吞键注入 · 关" : (phase === "inject" ? "吞键注入 · 开" : "作弊驱动 · 开"));
+        attr(injChip, "data-tone", phase === "clean" ? "dash" : "fail");
+        reveal(fCard, pr(f, 150, 166));
+        var tainted = phase === "cheat" && runs.some(function (st) { return st.g.metrics().tainted; });
+        css(ban, "display", tainted ? "flex" : "none");
+        if (tainted) pop(banIn, pr(f, 192, 204));
+      }
+    };
+  } };
+
+  /* ---------- redlines：三个陷阱 ---------- */
+  SC.redlines = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "七红线 · 三个陷阱", "阈值读规则包");
+    var row = el("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:16px" });
+    function panel(no, name) {
+      var st = badge("fail", "不通过");
+      var h = el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { style: "font:800 22px/1.1 var(--font-sans)", text: no + " " + name }), st]);
+      var box = el("div", { class: "panel col", style: "height:476px;gap:12px" }, [h]);
+      row.appendChild(box);
+      return { box: box, st: st };
+    }
+    /* ① 运动帧 */
+    var P1 = panel("①", "运动帧");
+    var mp = MotionPanel(256, 130, 1, 18);
+    var r1n = el("span", { class: "num big", text: "0.90" }), m1n = el("span", { class: "num big", text: "" });
+    var note1 = el("span", { class: "chip", "data-tone": "fail", text: "残影穿模" });
+    var MF = defect("motion_frame"), CM = defect("collision_margin");
+    P1.box.appendChild(mp.canvas);
+    P1.box.appendChild(el("div", { class: "kv" }, [el("span", { text: "位移 / 直径" }), r1n]));
+    P1.box.appendChild(el("div", { class: "kv" }, [el("span", { text: "碰撞余量" }), m1n]));
+    P1.box.appendChild(note1);
+    P1.box.appendChild(el("div", { class: "col", style: "margin-top:auto;gap:4px" }, [
+      el("span", { class: "muted", text: "< " + MF.smooth_below + " 流畅 · ≥ " + MF.warn_at + " 预警" }),
+      el("span", { class: "muted", text: "余量 ≥ " + CM.min + "×" })]));
+    /* ② 灰度阶梯 */
+    var P2 = panel("②", "灰度阶梯");
+    var LH = ladder("hsl"), LL = ladder("ladder");
+    function swatches() { var r = el("div", { style: "display:grid;grid-template-columns:repeat(5,1fr);gap:6px" }); var cells = []; for (var i = 0; i < 5; i += 1) { var c = el("div", { style: "height:44px;border-radius:6px" }); r.appendChild(c); cells.push(c); } return { node: r, cells: cells }; }
+    var swC = swatches(), swG = swatches();
+    var mode2 = el("span", { class: "chip", "data-tone": "warn", text: "HSL 同 L=52%" });
+    var g2n = el("span", { class: "num big", text: "" });
+    P2.box.appendChild(mode2);
+    P2.box.appendChild(el("span", { class: "muted", text: "彩色" })); P2.box.appendChild(swC.node);
+    P2.box.appendChild(el("span", { class: "muted", text: "灰度" })); P2.box.appendChild(swG.node);
+    P2.box.appendChild(el("div", { class: "kv" }, [el("span", { text: "最小亮度差" }), g2n]));
+    P2.box.appendChild(el("span", { class: "muted", style: "margin-top:auto", text: "单调且差 ≥ " + LH.min }));
+    /* ③ 取色取空 */
+    var P3 = panel("③", "取色取空");
+    var BG = "#151a2e", BORDER = "#f5cc6a";
+    var widget = el("div", { style: "position:relative;height:120px;border-radius:8px;background:#0c0e1a;display:flex;align-items:center;justify-content:center" });
+    var btn = el("div", { style: "width:150px;height:64px;border-radius:10px;background:" + BG + ";border:4px solid " + BORDER });
+    var reticle = el("div", { style: "position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #f3f6ff;outline:2px solid #07080f" });
+    widget.appendChild(btn); widget.appendChild(reticle);
+    var carrier = el("span", { class: "chip", text: "载体 ::before" });
+    var r3n = el("span", { class: "num big", text: "" });
+    var trap = el("span", { class: "chip tag-warn", text: "取色取空？" });
+    P3.box.appendChild(widget);
+    P3.box.appendChild(carrier);
+    P3.box.appendChild(el("div", { class: "kv" }, [el("span", { text: "对比度" }), r3n]));
+    P3.box.appendChild(trap);
+    var gc = defect("graphic_contrast");
+    P3.box.appendChild(el("span", { class: "muted", style: "margin-top:auto", text: "图形对比度 ≥ " + gc.min + ":1" }));
+    root.appendChild(row);
+    var cTrap = LC.contrast(BG, BG), cFix = LC.contrast(BORDER, BG);
+    return { render: function (f) {
+      /* ① 0–60 失败（0.9），60 起修复（0.4，余量 1.6×） */
+      var fixed1 = f >= 60, ratio = fixed1 ? 0.4 : 0.9, wallW = fixed1 ? 1.6 * 0.4 * mp.D : 0.5 * mp.D;
+      mp.draw(fixed1 ? f - 60 : f, ratio, wallW);
+      var marg = wallW / (ratio * mp.D);
+      txt(r1n, fx(ratio)); txt(m1n, fx(marg, 1) + "×");
+      var s1 = combineShow([motionStatus(ratio), marginStatus(marg)]);
+      setBadge(P1.st, s1);
+      css(r1n, "color", motionStatus(ratio) === "pass" ? "#7ef29d" : "#ff6b7a");
+      css(m1n, "color", marginStatus(marg) === "pass" ? "#7ef29d" : "#ff6b7a");
+      txt(note1, fixed1 ? "降到 0.4 · 余量 1.6×" : "残影穿模");
+      attr(note1, "data-tone", fixed1 ? "pass" : "fail");
+      /* ② 70 起：HSL 陷阱；140 起：显式亮度阶梯 */
+      var act2 = f >= 70, fixed2 = f >= 140, L2 = fixed2 ? LL : LH;
+      swC.cells.forEach(function (c, i) { css(c, "background", L2.cols[i]); });
+      var gshow = act2 ? eo(pr(f, fixed2 ? 140 : 84, fixed2 ? 152 : 100)) : 0;
+      swG.cells.forEach(function (c, i) { css(c, "background", grayOf(L2.cols[i])); css(c, "opacity", String(Math.round(gshow * 1000) / 1000)); });
+      txt(g2n, fx(L2.gap, 3));
+      css(g2n, "color", L2.status === "pass" ? "#7ef29d" : "#ff6b7a");
+      setBadge(P2.st, act2 ? L2.status : "untested");
+      txt(mode2, fixed2 ? "显式亮度阶梯" : "HSL 同 L=52%");
+      attr(mode2, "data-tone", fixed2 ? "pass" : "warn");
+      css(P2.box, "opacity", act2 ? "1" : "0.35");
+      /* ③ 150 起：取到 ::before 透明底 → 1.00；200 起换 border 载体 */
+      var act3 = f >= 150, fixed3 = f >= 200;
+      var c3 = fixed3 ? cFix : cTrap;
+      txt(r3n, act3 ? fx(c3) + ":1" : "—");
+      css(r3n, "color", !act3 ? "#9eb2d4" : (c3 + 1e-9 >= gc.min ? "#7ef29d" : "#ff6b7a"));
+      setBadge(P3.st, act3 ? (c3 + 1e-9 >= gc.min ? "pass" : "fail") : "untested");
+      txt(carrier, fixed3 ? "载体 border" : "载体 ::before");
+      var isTrap = act3 && !fixed3 && Math.abs(cTrap - 1) < 0.005;
+      css(trap, "visibility", isTrap ? "visible" : "hidden");
+      if (isTrap) pop(trap, pr(f, 160, 172));
+      var rx = fixed3 ? 255 - 75 + 2 : 255 - 75 + 60, ry = fixed3 ? 60 - 15 - 30 : 60 - 15;
+      css(reticle, "left", Math.round(rx - 140) + "px"); css(reticle, "top", Math.round(ry) + "px");
+      css(P3.box, "opacity", act3 ? "1" : "0.35");
+    } };
+  } };
+
+  /* ---------- whatif：瀑布爬线 ---------- */
+  SC.whatif = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "What-If 爬门槛", "按优先分逐项叠加");
+    var D = whatifData();
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:18px" });
+    var list = el("div", { class: "col", style: "width:290px" });
+    var cards = D.rows.map(function (r) {
+      var capped = r.wf.capNotes.length > 0;
+      var c = el("div", { class: "card", style: "gap:4px;padding:10px 12px" }, [
+        el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { class: "num", style: "font-size:20px", text: r.it.id }), el("span", { class: "muted", text: "优先 " + (r.pri.score > 0 ? fx(r.pri.scoreDisplay, r.pri.score >= 0.01 ? 2 : 4) : "0") })]),
+        el("span", { style: "font-weight:700", text: r.it.title }),
+        capped ? el("span", { class: "chip tag-warn", style: "align-self:flex-start", text: "Bot 封顶，实际 +0" }) : null
+      ]);
+      list.appendChild(c);
+      return { node: c, capped: capped };
+    });
+    var right = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var topRow = el("div", { class: "row", style: "justify-content:space-between" });
+    var totN = el("span", { class: "num huge", text: "" });
+    var gateB = badge("fail", "", true);
+    topRow.appendChild(el("div", { class: "kv" }, [el("span", { style: "font-weight:800", text: "加权" }), totN]));
+    topRow.appendChild(el("div", { class: "row" }, [el("span", { class: "muted", text: "内部门槛 " + fx(D.threshold) }), gateB]));
+    var host = chartHost(600);
+    right.appendChild(topRow); right.appendChild(host);
+    body.appendChild(list); body.appendChild(right);
+    root.appendChild(body);
+    var KEYS = [20, 60, 100, 140], wfc = null, shown = -1;
+    function upTo(k) {
+      if (k === shown) return;
+      shown = k;
+      var data = { start: D.totals[0], startLabel: "当前", steps: D.steps.slice(0, k), endLabel: "预计", threshold: D.threshold, thresholdLabel: "内部门槛" };
+      if (wfc) wfc.update(data); else wfc = chart("waterfall", host, data, 380, { height: 262, label: "到门槛瀑布图" });
+    }
+    return { render: function (f) {
+      var k = 0;
+      KEYS.forEach(function (kf) { if (f >= kf) k += 1; });
+      upTo(k);
+      txt(totN, fx(D.totals[k]));
+      setBadge(gateB, D.gates[k], D.gates[k] === "pass" ? "过门槛" : "未过");
+      css(totN, "color", D.gates[k] === "pass" ? "#7ef29d" : "#f3f6ff");
+      cards.forEach(function (c, i) {
+        var on = k === i + 1, done = k > i;
+        css(c.node, "borderColor", on ? (c.capped ? "#ffb454" : "#f3f6ff") : (done ? (c.capped ? "#ffb454" : "#7ef29d") : "#303a60"));
+        css(c.node, "opacity", done ? "1" : "0.5");
+      });
+    } };
+  } };
+
+  /* ---------- delta：轮次回归 ---------- */
+  SC.delta = { kind: "gallery", frames: 210, build: function (root) {
+    head(root, "轮次 Delta 告警", "r9 → r10");
+    var D = deltaData();
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:18px" });
+    var left = el("div", { class: "panel", style: "width:540px;height:476px;position:relative" });
+    var verRow = el("div", { class: "row", style: "margin-bottom:10px" }, [el("span", { class: "chip", text: "r9" }), el("span", { text: "→" }), el("span", { class: "chip", text: "r10" })]);
+    var verChip = el("span", { class: "chip", "data-tone": "play", style: "margin-left:auto", text: "" });
+    verRow.appendChild(verChip);
+    var host = chartHost(504);
+    left.appendChild(verRow); left.appendChild(host);
+    var block = el("div", { style: "position:absolute;left:16px;right:16px;top:200px;display:flex;flex-direction:column;align-items:center;gap:10px" }, [
+      el("div", { class: "banner warn", style: "position:static;font-size:28px" }, [el("span", { text: "口径不同 · 禁止相减" })]),
+      el("span", { class: "chip", "data-tone": "warn", text: "按新尺复评" })
+    ]);
+    left.appendChild(block);
+    var right = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var a = D.alert;
+    var aCard = el("div", { class: "card", "data-tone": "fail" }, [
+      el("h3", null, [badge("fail", "告警"), el("span", { text: a ? a.dimension + " 下降" : "无告警" })]),
+      el("div", { class: "kv" }, [el("span", { class: "num big", style: "color:#ff6b7a", text: a ? fx(a.diff, 1) : "—" }), el("span", { class: "num muted", style: "font-size:20px", text: a ? fx(a.prev, 1) + " → " + fx(a.cur, 1) : "" })]),
+      el("span", { class: "chip", "data-tone": "fail", text: "改 A 坏 B" })
+    ]);
+    var vCard = el("div", { class: "card", "data-tone": "warn" }, [
+      el("h3", { text: "口径变更" }),
+      el("span", { class: "num", style: "font-size:18px", text: (D.mis.previous_version || "") + " → " + (D.mis.current_version || "") })
+    ]);
+    var dis = D.merge.disputes.filter(function (x) { return x.dimension !== "MEAN"; })[0];
+    var mCard = el("div", { class: "card", "data-tone": "warn" }, [
+      el("h3", null, [el("span", { text: dis ? dis.dimension + " 主复评分歧" : "无分歧" })]),
+      el("div", { class: "row" }, [el("span", { text: "主" }), el("span", { class: "num big", text: dis ? fx(dis.primary, 1) : "—" }), el("span", { text: "复" }), el("span", { class: "num big", text: dis ? fx(dis.review, 1) : "—" })]),
+      el("span", { class: "num", style: "font-size:18px", text: dis ? "单项差 " + fx(dis.delta) + " > " + fx(R.review_delta.item_max) : "" }),
+      el("span", { class: "chip tag-warn", style: "align-self:flex-start", text: "不取平均，先补测" })
+    ]);
+    right.appendChild(aCard); right.appendChild(vCard); right.appendChild(mCard);
+    body.appendChild(left); body.appendChild(right);
+    root.appendChild(body);
+    var sl = chart("slope", host, { rows: D.rows, leftLabel: "r9", rightLabel: "r10" }, 320, { height: 260, label: "轮次斜率图" });
+    var dropLine = host.querySelector('line[data-drop="true"]');
+    return { render: function (f) {
+      var blocked = f >= 80 && f < 140 && D.mis.blocked === "version-mismatch";
+      reveal(host, pr(f, 0, 14));
+      css(host, "opacity", blocked ? "0.18" : (f < 14 ? String(Math.round(eo(pr(f, 0, 14)) * 1000) / 1000) : "1"));
+      css(block, "display", blocked ? "flex" : "none");
+      if (blocked) pop(block, pr(f, 80, 92));
+      txt(verChip, blocked ? D.mis.previous_version : (D.d.current_version || ""));
+      attr(verChip, "data-tone", blocked ? "warn" : "play");
+      if (dropLine) {
+        var fl = f >= 24 && f < 80 ? (Math.floor((f - 24) / 6) % 2 === 0 ? 1 : 0.25) : 1;
+        dropLine.setAttribute("stroke-opacity", String(fl));
+        dropLine.setAttribute("stroke-width", f >= 24 && f < 80 ? "5" : "3.5");
+      }
+      reveal(aCard, pr(f, 24, 38));
+      reveal(vCard, pr(f, 84, 98));
+      reveal(mCard, pr(f, 140, 156));
+      css(aCard, "opacity", f >= 84 ? "0.55" : String(Math.round(eo(pr(f, 24, 38)) * 1000) / 1000));
+      if (f >= 140) css(vCard, "opacity", "0.55");
+      void sl;
+    } };
+  } };
+
+  /* ---------- steam：S1 → S2 ---------- */
+  function StGrid(cols, small) {
+    var grid = el("div", { class: "st-grid", style: "grid-template-columns:repeat(" + cols + ",1fr)" + (small ? ";gap:8px" : "") });
+    var cards = [];
+    for (var i = 1; i <= 12; i += 1) {
+      var ic = icon("pass");
+      var b = el("b", null, [el("span", { text: "ST" + i }), ic]);
+      var c = el("div", { class: "st-card", "data-s": "pass", style: small ? "height:72px" : "" }, [b, el("span", { text: ST_NAMES[i] })]);
+      grid.appendChild(c);
+      cards.push(c);
+    }
+    function set(i, s) {
+      var c = cards[i];
+      if (c.getAttribute("data-s") === s) return;
+      c.setAttribute("data-s", s);
+      var b = c.firstChild;
+      b.replaceChild(icon(s), b.lastChild);
+    }
+    return { node: grid, cards: cards, set: set };
+  }
+  SC.steam = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "Steam S1 → S2", "档位切换");
+    var D = steamData();
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:18px" });
+    var left = el("div", { class: "col", style: "width:560px" });
+    var stg = el("div", { class: "row" });
+    var cS1 = el("span", { class: "chip", style: "font-size:22px", text: "S1 Demo" });
+    var cS2 = el("span", { class: "chip", style: "font-size:22px", text: "S2 正式" });
+    var sum = badge("pass", "", true);
+    stg.appendChild(cS1); stg.appendChild(el("span", { class: "big", text: "→" })); stg.appendChild(cS2);
+    var sumWrap = el("span", { style: "margin-left:auto" }, [sum]);
+    stg.appendChild(sumWrap);
+    var grid = StGrid(4, false);
+    var blk = el("div", { class: "card", style: "gap:10px" });
+    var blkH = el("h3", { text: "" });
+    var blkRow = el("div", { class: "row", style: "flex-wrap:wrap;gap:8px" });
+    blk.appendChild(blkH); blk.appendChild(blkRow);
+    left.appendChild(stg); left.appendChild(grid.node); left.appendChild(blk);
+    var right = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var heroCv = el("canvas", { width: 344, height: 111, class: "px", style: "width:344px;height:111px;border-radius:6px" });
+    var heroWrap = el("div", { style: "position:relative;width:344px;height:111px" }, [heroCv]);
+    var sa = R.steam.assets.library_hero_safe_area, lh = R.steam.assets.library_hero;
+    var sw = Math.round(344 * sa[0] / lh[0]), sh = Math.round(111 * sa[1] / lh[1]);
+    heroWrap.appendChild(el("div", { style: "position:absolute;left:" + Math.round((344 - sw) / 2) + "px;top:" + Math.round((111 - sh) / 2) + "px;width:" + sw + "px;height:" + sh + "px;border:2px dashed #5ce1e6;border-radius:2px" }));
+    var heroCard = el("div", { class: "card" }, [el("div", { class: "row", style: "justify-content:space-between" }, [el("h3", { text: "库主视觉" }), badge("pass", "无文字")]), heroWrap,
+      el("span", { class: "muted", text: "安全区 " + sa[0] + "×" + sa[1] })]);
+    var cap = R.steam.assets.small_capsule_min_logo;
+    var capCv = el("canvas", { width: cap[0], height: cap[1], style: "width:" + cap[0] * 2 + "px;height:" + cap[1] * 2 + "px;border-radius:4px;image-rendering:auto" });
+    var capCard = el("div", { class: "card" }, [el("div", { class: "row", style: "justify-content:space-between" }, [el("h3", { text: "小胶囊 " + cap[0] + "×" + cap[1] }), badge("pass", "可读")]), capCv]);
+    right.appendChild(heroCard); right.appendChild(capCard);
+    body.appendChild(left); body.appendChild(right);
+    root.appendChild(body);
+    var hg = heroCv.getContext("2d");
+    paintCapsule(capCv.getContext("2d"), cap[0], cap[1]);
+    var lastPh = -1;
+    return { render: function (f) {
+      var ph = Math.floor(f / 4);
+      if (ph !== lastPh) { lastPh = ph; paintHero(hg, 344, 111, ph); }
+      var flipAt = 96;
+      grid.cards.forEach(function (c, i) {
+        var s2 = f >= flipAt + i * 3;
+        grid.set(i, (s2 ? D.S2 : D.S1).cards[i].s);
+        var fl = f >= flipAt + i * 3 && f < flipAt + i * 3 + 6 ? Math.abs(Math.cos((f - flipAt - i * 3) / 6 * Math.PI)) : 1;
+        css(c, "transform", "scaleY(" + Math.round(Math.max(0.15, fl) * 1000) / 1000 + ")");
+      });
+      var on2 = f >= flipAt;
+      attr(cS1, "data-tone", on2 ? "" : "play"); attr(cS2, "data-tone", on2 ? "play" : "");
+      css(cS1, "opacity", on2 ? "0.5" : "1"); css(cS2, "opacity", on2 ? "1" : "0.5");
+      var cur = f >= flipAt + 36 ? D.S2 : D.S1, res = cur.res;
+      setBadge(sum, res.status, (f >= flipAt + 36 ? "S2 " : "S1 ") + STATUS_TXT[res.status]);
+      var key = f >= flipAt + 36 ? "S2" : "S1";
+      if (blk._k !== key) {
+        blk._k = key;
+        var blockers = cur.cards.filter(function (c) { return c.s === "fail" || c.s === "untested"; });
+        var warns = cur.cards.filter(function (c) { return c.s === "warning"; });
+        blkH.textContent = blockers.length ? "阻断 " + blockers.length + " 项" : "无阻断 · 警告 " + warns.length + " 项";
+        attr(blk, "data-tone", blockers.length ? "fail" : (warns.length ? "warn" : "pass"));
+        blkRow.textContent = "";
+        (blockers.length ? blockers : warns).forEach(function (c) { blkRow.appendChild(badge(c.s, "ST" + c.n)); });
+      }
+      reveal(heroCard, pr(f, 8, 22));
+      reveal(capCard, pr(f, 20, 34));
+    } };
+  } };
+
+  /* ---------- hero：8 页签巡游（1200×675 · 12s） ---------- */
+  SC.hero = { kind: "hero", frames: 360, build: function (root) {
+    var TABS = ["沙盘", "七红线", "美术闸门", "判闸矩阵", "What-If", "Delta", "Steam", "真人校准"];
+    var CAPS = ["多画像真实输入跑局", "七红线实时预警", "美术闸门掉色告警", "判闸矩阵翻转", "What-If 爬过门槛", "Delta 回归告警", "Steam S1 → S2", "真人校准解锁"];
+    var SEG = 45;
+    var top = el("div", { class: "hero-top" }, [el("span", { class: "hero-brand" }, [brandSvg(), el("span", { text: "试玩评测实验室" })])]);
+    var tabs = TABS.map(function (t, i) { var n = el("span", { class: "htab" }, [el("i", { text: String(i + 1) }), el("span", { text: t })]); top.appendChild(n); return n; });
+    var bodyH = el("div", { class: "hero-body" });
+    var foot = el("div", { class: "hero-foot" });
+    var cap = el("span", { class: "hcap", style: "font-size:20px;min-width:260px", text: "" });
+    var bar = el("div", { class: "hbar" });
+    var barSegs = TABS.map(function () { var s = el("span"); bar.appendChild(s); return s; });
+    foot.appendChild(cap); foot.appendChild(bar); foot.appendChild(el("span", { class: "muted", text: "方案 A · 规则 v" + R.rules_version }));
+    root.appendChild(top); root.appendChild(bodyH); root.appendChild(foot);
+    var segs = [];
+    function seg() { var n = el("div", { class: "hseg" }); bodyH.appendChild(n); segs.push(n); return n; }
+
+    /* 1 沙盘 */
+    var s1 = seg();
+    var grid = GameGrid(2, 2, true, 420);
+    var plist = el("div", { class: "col", style: "flex:1;min-width:0" });
+    var prow = ARENA_IDS.map(function (pid) {
+      var sc = el("span", { class: "num big", text: "0" });
+      var r = el("div", { class: "card", style: "flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px" }, [el("span", { style: "font-weight:800;font-size:20px", text: personaLabel(pid) }), el("span", { class: "row" }, [el("span", { class: "muted", text: "萤火" }), sc])]);
+      plist.appendChild(r);
+      return sc;
+    });
+    plist.appendChild(el("span", { class: "chip", "data-tone": "play", style: "align-self:flex-start", text: "真实键盘事件 · 种子固定" }));
+    s1.appendChild(grid.node); s1.appendChild(plist);
+    var runs = makeRuns(1205, {}, false, 240);
+
+    /* 2 七红线 */
+    var s2 = seg();
+    var mp = MotionPanel(560, 220, 2);
+    var r2L = el("div", { class: "col", style: "width:580px" }, [el("div", { class: "panel" }, [mp.canvas]),
+      el("div", { class: "row" }, [el("span", { style: "font-weight:800;font-size:20px", text: "位移 / 直径" }), el("span", { class: "num huge", style: "color:#ff6b7a", text: fx(0.9) }),
+        el("span", { class: "muted", text: "≥ " + defect("motion_frame").warn_at + " 预警" })])]);
+    var RL = [["① 图形对比度", "pass"], ["② 灰度阶梯", "pass"], ["③ 运动帧", motionStatus(0.9)], ["④ 碰撞余量", marginStatus(0.5 / 0.9)], ["⑤ DPR 与缩放", "pass"], ["⑥ 输入与报错", "pass"], ["⑦ 状态链", "pass"]];
+    var r2R = el("div", { class: "col", style: "flex:1;gap:8px" });
+    var rlRows = RL.map(function (x) { var b = badge(x[1]); var r = el("div", { class: "card", style: "flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px" }, [el("span", { style: "font-weight:700;font-size:18px", text: x[0] }), b]); r2R.appendChild(r); return { r: r, s: x[1] }; });
+    s2.appendChild(r2L); s2.appendChild(r2R);
+
+    /* 3 美术闸门 */
+    var s3 = seg();
+    var AD = artData();
+    function hb(label) { var cv = el("canvas", { width: 160, height: 90, class: "px", style: "width:480px;height:270px;border:2px solid #303a60;border-radius:8px" }); return { node: el("div", { class: "col", style: "gap:6px" }, [el("span", { style: "font-weight:800;font-size:20px", text: label }), cv]), g: cv.getContext("2d") }; }
+    var hbC = hb("概念稿 · 闸门开"), hbL = hb("实机 · 掉色");
+    var p1c = el("div", { class: "card", "data-tone": "fail", style: "position:absolute;right:30px;bottom:20px;width:360px" }, [
+      el("h3", null, [badge("fail", "P1"), el("span", { text: "实现掉色" })]),
+      el("div", { class: "kv" }, [el("span", { text: "D11A" }), el("span", { class: "num big", text: fx(AD.drift.concept_baseline) + " → " + fx(AD.drift.live_d11a) })])]);
+    s3.appendChild(hbC.node); s3.appendChild(hbL.node); s3.appendChild(p1c);
+    paintBoard(hbC.g, 0, 0);
+
+    /* 4 判闸矩阵 */
+    var s4 = seg();
+    var WD = whatifData();
+    var evA = WD.base, evB = WD.path.reached ? F.whatif(F4.payload, (function () { var acc = {}; WD.path.combo.forEach(function (id) { var it = F4.items.filter(function (x) { return x.id === id; })[0]; Object.keys(it.setPatch).forEach(function (k) { acc[k] = it.setPatch[k]; }); }); return acc; })()).afterEval : evA;
+    var ROWS = [["weighted_score", "加权总分"], ["d11a_min", "D11A 底线"], ["gameplay_group_min", "玩法组"], ["all_dims_min", "全维底线"]];
+    var mx = el("table", { class: "mx" });
+    var thr = el("tr", null, [el("th", { class: "rh", text: "检查行" })].concat(PLATS.map(function (p) { return el("th", { text: plat(p) }); })));
+    mx.appendChild(thr);
+    var cellsM = [];
+    ROWS.concat([["__gate", "判闸"]]).forEach(function (rw) {
+      var tr = el("tr", null, [el("th", { class: "rh", text: rw[1] })]);
+      var rowCells = PLATS.map(function () { var td = el("td", { "data-s": "pass" }, [icon("pass")]); tr.appendChild(td); return td; });
+      cellsM.push({ id: rw[0], cells: rowCells });
+      mx.appendChild(tr);
+    });
+    function cellStatus(ev, p, id) {
+      var g = ev.gates[p];
+      if (id === "__gate") return g.status;
+      var c = g.checks.filter(function (x) { return x.id === id; })[0];
+      return c ? c.status : "not_applicable";
+    }
+    function setCell(td, s) { if (td.getAttribute("data-s") === s) return; td.setAttribute("data-s", s); td.replaceChild(icon(s), td.firstChild); }
+    var mxNum = el("span", { class: "num huge", text: "" });
+    var mxFrom = el("span", { class: "num big muted", style: "text-decoration:line-through", text: fx(evA.weighted.total_display) });
+    var mxChip = el("span", { class: "chip", "data-tone": "pass", text: "+ " + WD.path.combo.join(" + ") });
+    var mxSide = el("div", { class: "col", style: "flex:1;justify-content:center;align-items:flex-start" }, [el("span", { style: "font-weight:800;font-size:20px", text: "加权" }), mxFrom, mxNum, mxChip,
+      el("span", { class: "muted", text: "内部门槛 " + fx(R.platforms.internal.weighted_min) })]);
+    s4.appendChild(el("div", { class: "panel", style: "align-self:flex-start" }, [mx])); s4.appendChild(mxSide);
+
+    /* 5 What-If */
+    var s5 = seg();
+    var h5 = chartHost(760);
+    var wf5 = null;
+    var n5 = el("span", { class: "num huge", text: fx(WD.totals[WD.totals.length - 1]) });
+    var cap5 = WD.steps.filter(function (s) { return s.capped; })[0];
+    s5.appendChild(el("div", { class: "panel" }, [h5]));
+    s5.appendChild(el("div", { class: "col", style: "flex:1;justify-content:center" }, [el("span", { style: "font-weight:800;font-size:20px", text: "预计加权" }), n5,
+      badge(WD.gates[WD.gates.length - 1], "过内部门槛", true), cap5 ? el("span", { class: "chip tag-warn", style: "align-self:flex-start", text: cap5.label + " Bot 封顶 +0" }) : null]));
+
+    /* 6 Delta */
+    var s6 = seg();
+    var DD = deltaData();
+    var h6 = chartHost(620);
+    s6.appendChild(el("div", { class: "panel" }, [h6]));
+    var a6 = DD.alert;
+    s6.appendChild(el("div", { class: "col", style: "flex:1;justify-content:center" }, [
+      el("div", { class: "card", "data-tone": "fail" }, [el("h3", null, [badge("fail", "告警"), el("span", { text: a6 ? a6.dimension + " 下降" : "" })]),
+        el("span", { class: "num huge", style: "color:#ff6b7a", text: a6 ? fx(a6.diff, 1) : "" }), el("span", { class: "chip", "data-tone": "fail", text: "改 A 坏 B" })])]));
+    var dl6 = null;
+
+    /* 7 Steam */
+    var s7 = seg();
+    var SD = steamData();
+    var g7 = StGrid(6, true);
+    var c71 = el("span", { class: "chip", style: "font-size:22px", text: "S1 Demo" }), c72 = el("span", { class: "chip", style: "font-size:22px", text: "S2 正式" });
+    var sum7 = badge("pass", "", true);
+    var hero7 = el("canvas", { width: 560, height: 181, class: "px", style: "width:560px;height:181px;border-radius:6px" });
+    var sa7 = R.steam.assets.library_hero_safe_area, lh7 = R.steam.assets.library_hero;
+    var sw7 = Math.round(560 * sa7[0] / lh7[0]), sh7 = Math.round(181 * sa7[1] / lh7[1]);
+    var heroBox7 = el("div", { style: "position:relative;width:560px;height:181px" }, [hero7,
+      el("div", { style: "position:absolute;left:" + Math.round((560 - sw7) / 2) + "px;top:" + Math.round((181 - sh7) / 2) + "px;width:" + sw7 + "px;height:" + sh7 + "px;border:2px dashed #5ce1e6" })]);
+    var cap7 = R.steam.assets.small_capsule_min_logo;
+    var capCv7 = el("canvas", { width: cap7[0], height: cap7[1], style: "width:" + cap7[0] * 2 + "px;height:" + cap7[1] * 2 + "px;border-radius:4px" });
+    paintCapsule(capCv7.getContext("2d"), cap7[0], cap7[1]);
+    s7.appendChild(el("div", { class: "col", style: "flex:1" }, [el("div", { class: "row" }, [c71, el("span", { class: "big", text: "→" }), c72, el("span", { style: "margin-left:auto" }, [sum7])]), g7.node,
+      el("div", { class: "row", style: "align-items:flex-start;gap:20px" }, [
+        el("div", { class: "card" }, [el("div", { class: "row", style: "justify-content:space-between" }, [el("h3", { text: "库主视觉 · 安全区 " + sa7[0] + "×" + sa7[1] }), badge("pass", "无文字")]), heroBox7]),
+        el("div", { class: "card" }, [el("div", { class: "row", style: "justify-content:space-between" }, [el("h3", { text: "小胶囊 " + cap7[0] + "×" + cap7[1] }), badge("pass", "可读")]), capCv7])])]));
+    paintHero(hero7.getContext("2d"), 560, 181, 0);
+
+    /* 8 真人校准 */
+    var s8 = seg();
+    var HC = heroCalData();
+    var h8 = chartHost(420);
+    var g8 = null, st8 = null;
+    var rec8 = el("div", { class: "card", "data-tone": "play" }, [el("h3", { text: "负责人同轮逐项校准" }), el("div", { class: "row" }, [el("span", { class: "chip", text: "A1–A6" }), el("span", { class: "chip", text: R.subjective_dims.join(" · ") })])]);
+    var pills = PLATS.map(function (p) { return badge("fail", plat(p), true); });
+    var pillRow = el("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:10px" }, pills);
+    var num8 = el("span", { class: "num huge", text: "" });
+    var tag8 = el("span", { class: "chip", "data-tone": "dash", text: "纯 Bot" });
+    s8.appendChild(el("div", { class: "panel col", style: "align-items:center;align-self:flex-start;gap:10px" }, [h8,
+      el("div", { class: "row" }, [el("span", { class: "muted", text: "S2 门槛" }), el("span", { class: "num", style: "font-size:22px", text: fx(R.platforms.steam_release.weighted_min) }),
+        el("span", { class: "muted", text: "Bot 上限" }), el("span", { class: "num", style: "font-size:22px", text: fx(R.bot_only_ceiling) })]), tag8]));
+    s8.appendChild(el("div", { class: "col", style: "flex:1;min-width:0;gap:16px" }, [el("div", { class: "kv" }, [el("span", { style: "font-weight:800;font-size:20px", text: "方案 A 加权" }), num8]), rec8,
+      el("span", { style: "font-weight:800;font-size:20px", text: "七档平台判闸" }), pillRow]));
+
+    var built = { wf: false, dl: false, g8: false };
+    function ensureCharts(k) {
+      if (k === 4 && !built.wf) { built.wf = true; wf5 = chart("waterfall", h5, { start: WD.totals[0], startLabel: "当前", steps: WD.steps, endLabel: "预计", threshold: WD.threshold, thresholdLabel: "内部门槛" }, 480, { height: 300 }); }
+      if (k === 5 && !built.dl) { built.dl = true; dl6 = chart("slope", h6, { rows: DD.rows, leftLabel: "r9", rightLabel: "r10" }, 400, { height: 300 }); }
+      if (k === 7 && !built.g8) { built.g8 = true; }
+    }
+    function set8(state) {
+      if (st8 === state) return;
+      st8 = state;
+      var ev = state === "a" ? HC.a : HC.b;
+      var data = { value: ev.weighted.total, status: ev.gates.steam_release.status, label: state === "a" ? "纯 Bot" : "已校准" };
+      if (g8) g8.update(data); else g8 = chart("gauge", h8, data, 280, { maxWidth: 280 });
+      var nPass = PLATS.filter(function (p) { return ev.gates[p].status === "pass"; }).length;
+      txt(tag8, (state === "a" ? "纯 Bot" : "已校准") + " · 通过 " + nPass + "/" + PLATS.length);
+      attr(tag8, "data-tone", nPass === PLATS.length ? "pass" : "dash");
+      txt(num8, fx(ev.weighted.total_display));
+      css(num8, "color", ev.gates.steam_release.status === "pass" ? "#7ef29d" : "#f3f6ff");
+      pills.forEach(function (b, i) { setBadge(b, ev.gates[PLATS[i]].status, plat(PLATS[i])); });
+    }
+
+    return {
+      tick: function (f) { if (f < SEG) runs.forEach(simTick); },
+      render: function (f) {
+        var k = Math.min(7, Math.floor(f / SEG)), lf = f - k * SEG;
+        ensureCharts(k);
+        tabs.forEach(function (t, i) { attr(t, "data-on", String(i === k)); attr(t, "data-done", String(i < k)); });
+        barSegs.forEach(function (b, i) { attr(b, "data-on", String(i <= k)); });
+        txt(cap, CAPS[k]);
+        segs.forEach(function (s, i) {
+          var on = i === k;
+          css(s, "display", on ? "flex" : "none");
+          if (on) {
+            /* 段首不留全空帧：第 1 段首帧即满不透明（GIF 封面帧），其余段从 0.3 淡入；段尾淡到 0.4（最后一段不淡出） */
+            var aIn = k === 0 ? 1 : 0.3 + 0.7 * eo(pr(lf, 0, 6));
+            var aOut = k === 7 ? 1 : 1 - 0.6 * pr(lf, SEG - 4, SEG - 1);
+            css(s, "opacity", String(Math.round(Math.min(aIn, aOut) * 1000) / 1000));
+          }
+        });
+        if (k === 0) { grid.draw(runs); prow.forEach(function (n, i) { txt(n, String(runs[i].g.metrics().score)); }); }
+        if (k === 1) {
+          mp.draw(lf, 0.9, 0.5 * mp.D);
+          rlRows.forEach(function (x, i) { var fl = x.s !== "pass" && Math.floor(lf / 6) % 2 === 0; css(x.r, "borderColor", x.s !== "pass" ? (fl ? "#ff6b7a" : "#303a60") : "#303a60"); reveal(x.r, pr(lf, i * 2, 8 + i * 2), 8); });
+        }
+        if (k === 2) { paintBoard(hbL.g, 0.65 * eo(pr(lf, 4, 30)), lf); pop(p1c, pr(lf, 28, 38)); }
+        if (k === 3) {
+          var after = lf >= 20;
+          cellsM.forEach(function (row) { row.cells.forEach(function (td, i) { setCell(td, cellStatus(after ? evB : evA, PLATS[i], row.id)); }); });
+          txt(mxNum, fx((after ? evB : evA).weighted.total_display));
+          css(mxNum, "color", after && evB.gates.internal.status === "pass" ? "#7ef29d" : "#f3f6ff");
+          reveal(mxChip, pr(lf, 14, 22));
+        }
+        if (k === 6) {
+          var two = lf >= 14;
+          g7.cards.forEach(function (c, i) { g7.set(i, (lf >= 14 + i * 1.5 ? SD.S2 : SD.S1).cards[i].s); });
+          attr(c71, "data-tone", two ? "" : "play"); attr(c72, "data-tone", two ? "play" : "");
+          css(c71, "opacity", two ? "0.5" : "1"); css(c72, "opacity", two ? "1" : "0.5");
+          var rs = (lf >= 32 ? SD.S2 : SD.S1).res;
+          setBadge(sum7, rs.status, (lf >= 32 ? "S2 " : "S1 ") + STATUS_TXT[rs.status]);
+        }
+        if (k === 7) { set8(lf < 18 ? "a" : "b"); reveal(rec8, pr(lf, 8, 18)); }
+        void wf5; void dl6;
+      }
+    };
+  } };
+
+  /* ========== 舞台与确定性契约 ========== */
+  var ORDER = ["hero", "fakegreen", "ceiling", "artgate", "arena", "redlines", "whatif", "delta", "steam"];
+  var id = Q.get("scene");
+  if (!SC[id]) id = "hero";
+  var def = SC[id];
+  var W = def.kind === "hero" ? 1200 : 960, H = def.kind === "hero" ? 675 : 600;
+  var inst = null, frame = 0;
+  function mount() {
+    stage.textContent = "";
+    stage.setAttribute("data-kind", def.kind);
+    stage.setAttribute("data-scene", id);
+    cacheD = cacheD || {};
+    inst = def.build(stage);
+    frame = 0;
+    inst.render(0);
+  }
+  function step() {
+    frame += 1;
+    if (frame >= def.frames) { mount(); return frame; }
+    if (inst.tick) { inst.tick(frame); inst.tick(frame); }
+    inst.render(frame);
+    return frame;
+  }
+  var SCENE = { ready: false, id: id, frames: def.frames, fps: 30, width: W, height: H, step: step };
+  Object.defineProperty(SCENE, "frame", { get: function () { return frame; } });
+  window.SCENE = SCENE;
+  mount();
+  var n0 = Math.max(0, Math.floor(Number(Q.get("frame")) || 0));
+  for (var i = 0; i < n0; i += 1) step();
+  SCENE.ready = true;
+
+  var nav = document.getElementById("nav");
+  ORDER.forEach(function (s) {
+    var a = el("a", { href: "?scene=" + s, text: s + (s === id ? "（当前）" : "") });
+    nav.appendChild(a);
+  });
+  if (!REC) {
+    var last = null, acc = 0, paused = false;
+    stage.addEventListener("click", function () { paused = !paused; });
+    var loop = function (ts) {
+      if (last === null) last = ts;
+      acc += ts - last; last = ts;
+      if (paused) acc = 0;
+      var n = 0;
+      while (acc >= 1000 / 30 && n < 4) { step(); acc -= 1000 / 30; n += 1; }
+      if (acc > 500) acc = 0;
+      window.requestAnimationFrame(loop);
+    };
+    window.requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

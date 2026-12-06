@@ -1,0 +1,68 @@
+{
+  "bot_scores": {
+    "D10": 4.0,
+    "D11A": 4.0,
+    "D11B": 4.0,
+    "D3": 4.5
+  },
+  "four_questions": {
+    "impatient": "前 30 秒略急，进入连击后顺下来",
+    "input_fatigue_or_errors": "连打不累，偶发空击",
+    "replay_intent": "想再来一局",
+    "stuck_moments": "第二波精英曾卡住约 20 秒"
+  },
+  "minipxi": {
+    "PX01": 2,
+    "PX02": 1,
+    "PX03": 0,
+    "PX04": 1,
+    "PX05": 2,
+    "PX06": 1,
+    "PX07": 2,
+    "PX08": 1,
+    "PX09": 0,
+    "PX10": 1,
+    "PX11": 2
+  },
+  "records": [
+    {
+      "A1": 4.0,
+      "A2": 4.0,
+      "A3": 4.0,
+      "A4": 4.0,
+      "A5": 4.0,
+      "A6": 4.0,
+      "dimensions": {
+        "D10": 4.0,
+        "D11B": 4.0,
+        "D3": 3.0
+      },
+      "evidence": "shots/r1-owner-cal.png",
+      "reason": "同轮 owner 校准美术六子锚点与主观四维",
+      "reviewer": "owner-lin",
+      "reviewer_type": "owner",
+      "round": "r1"
+    },
+    {
+      "dimensions": {
+        "D3": 3.5
+      },
+      "evidence": "recordings/kai-r1.webm",
+      "reason": "连击反馈略弱于预期",
+      "reviewer": "human-kai",
+      "reviewer_type": "human",
+      "round": "r1"
+    },
+    {
+      "dimensions": {
+        "D3": 3.2
+      },
+      "evidence": "recordings/ren-r1.webm",
+      "reason": "受击顿帧节奏偏轻",
+      "reviewer": "human-ren",
+      "reviewer_type": "human",
+      "round": "r1"
+    }
+  ],
+  "round": "r1"
+}

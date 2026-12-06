@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "I001",
+      "rank": 1,
+      "gate_blocking": true,
+      "findings": [
+        "F001"
+      ],
+      "route_bucket": "bug",
+      "bridge_skill": "game-playtest-gate",
+      "why": "D4 替代指标低于 4 分档。",
+      "change": "蓄力技能显示蓄力图标和预计伤害。",
+      "expected_gain": {
+        "dimensions": {
+          "D4": 1.0
+        },
+        "confidence": "高"
+      },
+      "effort": "S",
+      "owner_tool": "coding-agent",
+      "acceptance": {
+        "given": "新存档第二战",
+        "when": "敌方蓄力",
+        "then": "意图栏显示蓄力图标"
+      },
+      "priority_score": 0.125
+    }
+  ]
+}

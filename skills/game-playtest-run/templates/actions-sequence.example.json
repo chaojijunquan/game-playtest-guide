@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "click_selector": "#play-btn",
+  "iterations": 3,
+  "steps": [
+    {
+      "buttons": [
+        "space"
+      ],
+      "frames": 4
+    },
+    {
+      "buttons": [],
+      "frames": 30
+    },
+    {
+      "buttons": [
+        "right"
+      ],
+      "frames": 30
+    },
+    {
+      "buttons": [
+        "space",
+        "right"
+      ],
+      "frames": 10
+    },
+    {
+      "buttons": [
+        "left_mouse_button"
+      ],
+      "frames": 2,
+      "mouse_x": 480,
+      "mouse_y": 270
+    }
+  ],
+  "supported_buttons": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "space",
+    "enter",
+    "escape",
+    "w",
+    "a",
+    "s",
+    "d",
+    "f",
+    "m",
+    "left_mouse_button",
+    "right_mouse_button"
+  ]
+}

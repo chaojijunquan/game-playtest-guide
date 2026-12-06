@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>游戏试玩评测指南 · 12 组双主题高清信息图</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c0e1a'/%3E%3Crect x='3' y='9' width='2' height='4' fill='%235ce1e6'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23f5cc6a'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%237ef29d'/%3E%3C/svg%3E" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  body.light { background: #e9edf5; color: #151a2e; }
+  body.dark { background: #07080f; color: #f3f6ff; }
+  #fig {
+    width: 960px; border-radius: 14px; padding: 22px 26px 20px;
+    border: 2px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .light #fig {
+    --bg: #f6f7fb; --panel: #ffffff; --panel2: #eef1f8; --line: #cbd5e8;
+    --text: #151a2e; --muted: #50607e;
+    --art: #6441b8; --play: #0b7a94; --tech: #b47400;
+    --pass: #1c7c41; --fail: #b3203a; --warn: #f2b13a; --untested: #d5dae6;
+  }
+  .dark #fig {
+    --bg: #0c0e1a; --panel: #151a2e; --panel2: #1d2340; --line: #303a60;
+    --text: #f3f6ff; --muted: #9eb2d4;
+    --art: #b794ff; --play: #5ce1e6; --tech: #f5cc6a;
+    --pass: #7ef29d; --fail: #ff6b7a; --warn: #ffb454; --untested: #3a4360;
+  }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 4px; }
+  .title { font-size: 21px; font-weight: 900; margin: 0; color: var(--text); letter-spacing: 0.2px; }
+  .tag {
+    font-size: 13px; font-weight: 800; padding: 2px 10px; border-radius: 999px;
+    background: var(--panel2); border: 1.5px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .sub { font-size: 14px; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
+  #fig.two-col .title { font-size: 24px; }
+  #fig.two-col .sub { font-size: 16.5px; margin-bottom: 16px; }
+  #fig.two-col .tag { font-size: 15px; }
+  svg { display: block; width: 100%; height: auto; }
+  text {
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace; }
+</style>
+</head>
+<body class="dark">
+<div id="fig"></div>
+<script src="../demo/engine/rules_data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var R = window.PLAYTEST_RULES || {};
+  var params = new URLSearchParams(window.location.search);
+  var figId = params.get("fig") || "fig01";
+  var theme = params.get("theme") === "light" ? "light" : "dark";
+  document.body.className = theme;
+  var isLight = theme === "light";
+
+  var C = isLight ? {
+    bg: "#f6f7fb", panel: "#ffffff", panel2: "#eef1f8", line: "#cbd5e8",
+    text: "#151a2e", muted: "#50607e",
+    art: "#6441b8", artBg: "#efe9ff", artInk: "#6441b8",
+    play: "#0b7a94", playBg: "#e1f5fa", playInk: "#086a80",
+    tech: "#b47400", techBg: "#fff3d4", techInk: "#8a5900",
+    pass: "#1c7c41", passBg: "#e2f6ea", passInk: "#ffffff",
+    fail: "#b3203a", failBg: "#ffe6eb", failInk: "#ffffff",
+    warn: "#f2b13a", warnBg: "#fff2d1", warnInk: "#151a2e",
+    untested: "#d5dae6", untestedInk: "#151a2e", hatch: "rgba(21,26,46,0.12)"
+  } : {
+    bg: "#0c0e1a", panel: "#151a2e", panel2: "#1d2340", line: "#303a60",
+    text: "#f3f6ff", muted: "#9eb2d4",
+    art: "#b794ff", artBg: "#241b40", artInk: "#b794ff",
+    play: "#5ce1e6", playBg: "#122c38", playInk: "#5ce1e6",
+    tech: "#f5cc6a", techBg: "#2e2513", techInk: "#f5cc6a",
+    pass: "#7ef29d", passBg: "#133022", passInk: "#0c0e1a",
+    fail: "#ff6b7a", failBg: "#341822", failInk: "#0c0e1a",
+    warn: "#ffb454", warnBg: "#322414", warnInk: "#0c0e1a",
+    untested: "#3a4360", untestedInk: "#f3f6ff", hatch: "rgba(243,246,255,0.16)"
+  };
+
+  var TWO_COL = { fig03: 1, fig04: 1, fig05: 1, fig07: 1, fig08: 1, fig09: 1 };
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmt(v, d) {
+    if (v === null || v === undefined || !isFinite(Number(v))) return "—";
+    return Number(v).toFixed(d === undefined ? 1 : d);
+  }
+  function hd(title, sub, tag) {
+    return '<div class="hd"><div class="title">' + esc(title) + '</div><span class="tag">' + esc(tag || ("规则 v" + (R.rules_version || "1.2"))) + '</span></div>'
+      + '<div class="sub">' + esc(sub) + '</div>';
+  }
+  function arrow(x1, y1, x2, y2, col, w, dash) {
+    var sw = w || 2.4;
+    var ang = Math.atan2(y2 - y1, x2 - x1);
+    var len = 9;
+    var ax1 = x2 - len * Math.cos(ang - 0.45);
+    var ay1 = y2 - len * Math.sin(ang - 0.45);
+    var ax2 = x2 - len * Math.cos(ang + 0.45);
+    var ay2 = y2 - len * Math.sin(ang + 0.45);
+    var lx2 = x2 - (len - 2) * Math.cos(ang);
+    var ly2 = y2 - (len - 2) * Math.sin(ang);
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + lx2.toFixed(1) + '" y2="' + ly2.toFixed(1)
+      + '" stroke="' + col + '" stroke-width="' + sw + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/>'
+      + '<polygon points="' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + ax1.toFixed(1) + ',' + ay1.toFixed(1) + ' ' + ax2.toFixed(1) + ',' + ay2.toFixed(1) + '" fill="' + col + '"/>';
+  }
+  function lockIcon(x, y, s, col) {
+    var k = (s || 16) / 16;
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + k.toFixed(3) + ')" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g>';
+  }
+  function unlockIcon(x, y, s, col) {
+    var k = (s || 16) / 16;
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + k.toFixed(3) + ')" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/></g>';
+  }
+  function pill(x, y, w, h, bg, stroke, txt, txtCol, size, mono) {
+    var s = size || 13;
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(8, h / 2) + '" fill="' + bg + '" stroke="' + stroke + '" stroke-width="1.6"/>'
+      + '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 1) + '" text-anchor="middle" dominant-baseline="middle" fill="' + txtCol + '" font-size="' + s + '" font-weight="800"'
+      + (mono ? ' class="mono"' : '') + '>' + esc(txt) + '</text>';
+  }
+
+  var builders = {
+    /* ==================== FIG 01 (全宽 ≥13px) ==================== */
+    fig01: function () {
+      var artW = R.groups.art.weight, playW = R.groups.gameplay.weight, techW = R.groups.uxtech.weight;
+      var ceil = fmt(R.bot_only_ceiling, 2), subCap = fmt(R.bot_subjective_cap, 1);
+      var s = '<svg viewBox="0 0 908 456">';
+
+      // Left card: Hit Feel
+      s += '<rect x="6" y="34" width="224" height="202" rx="12" fill="' + C.panel + '" stroke="' + C.fail + '" stroke-width="2.2"/>';
+      s += '<rect x="6" y="34" width="224" height="36" rx="12" fill="' + C.failBg + '"/>';
+      s += '<rect x="6" y="56" width="224" height="14" fill="' + C.failBg + '"/>';
+      s += '<text x="20" y="57" fill="' + C.fail + '" font-size="15" font-weight="900">打击感仓 · hit-feel</text>';
+      s += pill(20, 82, 196, 28, C.panel2, C.line, "E1–E8 60fps 逐帧取证", C.text, 13, false);
+      s += '<text x="20" y="132" fill="' + C.muted + '" font-size="13" font-weight="700">对应 Skills</text>';
+      s += '<text x="20" y="154" fill="' + C.text + '" font-size="13" class="mono">hit-feel-brief</text>';
+      s += '<text x="20" y="174" fill="' + C.text + '" font-size="13" class="mono">hit-feel-add / eval</text>';
+      s += '<text x="20" y="202" fill="' + C.muted + '" font-size="13">负责：顿帧、闪白、震屏</text>';
+      s += '<text x="20" y="222" fill="' + C.muted + '" font-size="13">与命中音效施工</text>';
+
+      // Center hero card: Playtest Guide
+      s += '<rect x="292" y="10" width="324" height="244" rx="14" fill="' + C.playBg + '" stroke="' + C.play + '" stroke-width="2.8"/>';
+      s += '<text x="454" y="38" text-anchor="middle" fill="' + C.playInk + '" font-size="17" font-weight="900">试玩评测仓 · playtest-guide（本仓）</text>';
+      s += '<text x="454" y="60" text-anchor="middle" fill="' + C.muted + '" font-size="13" font-weight="700">证据 · 评分 · 7 档门禁 · 任务路由中枢</text>';
+      s += '<rect x="308" y="74" width="292" height="58" rx="8" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+      s += '<text x="322" y="96" fill="' + C.text + '" font-size="13.5" font-weight="800">方案 A 13 维加权</text>';
+      s += '<text x="322" y="118" fill="' + C.muted + '" font-size="13">美术 ' + artW + '% · 玩法 ' + playW + '% · 体验技术 ' + techW + '%</text>';
+      s += '<rect x="308" y="142" width="292" height="44" rx="8" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+      s += '<text x="322" y="169" fill="' + C.text + '" font-size="13" class="mono">playtest-brief / run / score / gate</text>';
+      s += '<rect x="308" y="196" width="292" height="44" rx="8" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+      s += '<text x="322" y="223" fill="' + C.text + '" font-size="13">发现台账 → What-If 最短路径 → 真人校准</text>';
+
+      // Right card: UI Guide
+      s += '<rect x="678" y="34" width="224" height="202" rx="12" fill="' + C.panel + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<rect x="678" y="34" width="224" height="36" rx="12" fill="' + C.artBg + '"/>';
+      s += '<rect x="678" y="56" width="224" height="14" fill="' + C.artBg + '"/>';
+      s += '<text x="692" y="57" fill="' + C.artInk + '" font-size="15" font-weight="900">界面设计仓 · ui-guide</text>';
+      s += pill(692, 82, 196, 28, C.panel2, C.line, "U1–U10 布局与可读门禁", C.text, 13, false);
+      s += '<text x="692" y="132" fill="' + C.muted + '" font-size="13" font-weight="700">对应 Skills</text>';
+      s += '<text x="692" y="154" fill="' + C.text + '" font-size="13" class="mono">ui-brief / ui-layout</text>';
+      s += '<text x="692" y="174" fill="' + C.text + '" font-size="13" class="mono">ui-add / ui-eval</text>';
+      s += '<text x="692" y="202" fill="' + C.muted + '" font-size="13">负责：HUD 占比、安全区</text>';
+      s += '<text x="692" y="222" fill="' + C.muted + '" font-size="13">焦点闭环与风格界面施工</text>';
+
+      // Bridge arrows Left & Right (placed cleanly in 62px gaps)
+      s += arrow(292, 114, 232, 114, C.fail, 2.4);
+      s += pill(234, 78, 56, 24, C.failBg, C.fail, "D3", C.fail, 13, true);
+      s += arrow(616, 114, 676, 114, C.art, 2.4);
+      s += pill(618, 78, 56, 24, C.artBg, C.art, "A5", C.artInk, 13, true);
+
+      // Bridge arrow Down to Dev Guide
+      s += arrow(454, 254, 454, 300, C.tech, 2.6);
+      s += pill(468, 263, 180, 26, C.techBg, C.tech, "P0 / P1 / B 任务与回归流程", C.techInk, 13, false);
+
+      // Bottom card: Dev Guide
+      s += '<rect x="120" y="302" width="668" height="84" rx="12" fill="' + C.panel + '" stroke="' + C.tech + '" stroke-width="2.2"/>';
+      s += '<rect x="120" y="302" width="190" height="84" rx="12" fill="' + C.techBg + '"/>';
+      s += '<rect x="292" y="302" width="18" height="84" fill="' + C.techBg + '"/>';
+      s += '<text x="215" y="338" text-anchor="middle" fill="' + C.techInk + '" font-size="15.5" font-weight="900">游戏开发仓</text>';
+      s += '<text x="215" y="362" text-anchor="middle" fill="' + C.muted + '" font-size="13" class="mono">game-dev-guide</text>';
+      s += '<text x="330" y="334" fill="' + C.text + '" font-size="13.5" font-weight="800">研发流程与核心架构施工（开发原则 / 战斗 AI / 经济 / 性能）</text>';
+      s += '<text x="330" y="362" fill="' + C.muted + '" font-size="13">承接试玩发现的玩法设计、平衡调优与技术故障修复，完成后交回新构建复验</text>';
+
+      // Bottom Legend Strip
+      s += '<rect x="6" y="402" width="896" height="46" rx="10" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+      s += lockIcon(20, 417, 16, C.techInk);
+      s += '<text x="44" y="430" fill="' + C.text + '" font-size="13" font-weight="700">四仓去重边界：本仓只留客观证据、评分与任务单，不重复写施工细则；纯 Bot 主观四维硬封顶 ' + subCap + '（总分天花板 ' + ceil + '）。</text>';
+      s += '</svg>';
+      return hd("图 1 · 四仓协同与职责边界全景", "试玩评测仓负责取证、计分、判闸与路由，打击感、UI 与研发三仓各自承接对应维度的施工", "四仓生态") + s;
+    },
+
+    /* ==================== FIG 02 (全宽 ≥13px) ==================== */
+    fig02: function () {
+      var row1 = [
+        ["01 立项闸门", "concept-gate.json", "美术四项≥4+批准", C.art, C.artBg],
+        ["02 定靶", "brief.json", "平台档位与配置", C.play, C.playBg],
+        ["03 采样", "runs.jsonl", "真实输入与录像", C.play, C.playBg],
+        ["04 主评", "primary.json", "13维+证据封顶", C.play, C.playBg],
+        ["05 发现", "findings.json", "P0/P1/P2/B/L", C.warn, C.warnBg],
+        ["06 复评", "merged.json", "匿名盲评取低", C.warn, C.warnBg]
+      ];
+      var row2 = [
+        ["07 门槛判闸", "gate.json", "7档门禁+否决项", C.fail, C.failBg],
+        ["08 改进路径", "tasks/Ixx.md", "What-If 最短路径", C.tech, C.techBg],
+        ["09 报告归档", "REPORT.md", "四桶路由与结论", C.tech, C.techBg],
+        ["10 独立复验", "delta.json", "新构建盲玩对比", C.pass, C.passBg],
+        ["11 真人校准", "calibration.yaml", "解锁4.0封顶与S2", C.art, C.artBg]
+      ];
+      var s = '<svg viewBox="0 0 908 424">';
+      // Row 1 (6 cards: box 1 w=156, boxes 2-6 w=134, gap=14 -> 156 + 5*134 + 5*14 = 896)
+      var r1x = 6;
+      row1.forEach(function (it, i) {
+        var w = i === 0 ? 156 : 134, x = r1x, y = 26, h = 114;
+        r1x += w + 14;
+        s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + C.panel + '" stroke="' + it[3] + '" stroke-width="2"/>';
+        s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="32" rx="10" fill="' + it[4] + '"/>';
+        s += '<rect x="' + x + '" y="' + (y + 20) + '" width="' + w + '" height="12" fill="' + it[4] + '"/>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 21) + '" text-anchor="middle" fill="' + C.text + '" font-size="13.5" font-weight="900">' + it[0] + '</text>';
+        s += '<rect x="' + (x + 6) + '" y="' + (y + 42) + '" width="' + (w - 12) + '" height="26" rx="5" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.2"/>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 59) + '" text-anchor="middle" fill="' + C.text + '" font-size="13" class="mono">' + it[1] + '</text>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 92) + '" text-anchor="middle" fill="' + C.muted + '" font-size="13">' + it[2] + '</text>';
+        if (i < 5) s += arrow(x + w + 1, y + 57, x + w + 13, y + 57, C.muted, 2.2);
+      });
+
+      // Clean elbow connector from Station 06 bottom to Station 07 top
+      s += '<path d="M 834 140 L 834 174 L 90 174 L 90 202" fill="none" stroke="' + C.play + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += arrow(90, 190, 90, 208, C.play, 2.4);
+      s += pill(334, 160, 240, 26, C.panel2, C.play, "合并分无分歧后进入 7 档判闸", C.playInk, 13, false);
+
+      // Row 2 (5 cards: w=164, gap=19 -> 5*164 + 4*19 = 896)
+      row2.forEach(function (it, i) {
+        var x = 6 + i * 183, y = 210, w = 164, h = 114;
+        s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + C.panel + '" stroke="' + it[3] + '" stroke-width="2"/>';
+        s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="32" rx="10" fill="' + it[4] + '"/>';
+        s += '<rect x="' + x + '" y="' + (y + 20) + '" width="' + w + '" height="12" fill="' + it[4] + '"/>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 21) + '" text-anchor="middle" fill="' + C.text + '" font-size="14" font-weight="900">' + it[0] + '</text>';
+        s += '<rect x="' + (x + 10) + '" y="' + (y + 42) + '" width="' + (w - 20) + '" height="26" rx="5" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.2"/>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 59) + '" text-anchor="middle" fill="' + C.text + '" font-size="13" class="mono">' + it[1] + '</text>';
+        s += '<text x="' + (x + w / 2) + '" y="' + (y + 92) + '" text-anchor="middle" fill="' + C.muted + '" font-size="13">' + it[2] + '</text>';
+        if (i < 4) s += arrow(x + w + 2, y + 57, x + w + 17, y + 57, C.muted, 2.2);
+      });
+
+      // Loop-back dashed arrow from Station 10 (复验) back to Station 08 (改进)
+      s += '<path d="M 637 324 L 637 356 L 271 356 L 271 334" fill="none" stroke="' + C.warn + '" stroke-width="2.2" stroke-dasharray="6 4"/>';
+      s += arrow(271, 344, 271, 326, C.warn, 2.2);
+      s += pill(346, 343, 216, 26, C.warnBg, C.warn, "未过闸或退步 ≥0.5 → 下一轮迭代", C.text, 13, false);
+
+      // Footer note
+      s += '<rect x="6" y="378" width="896" height="38" rx="8" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.4"/>';
+      s += '<text x="20" y="402" fill="' + C.muted + '" font-size="13">每站产出真实落盘文件并可被 playtest_eval_cli.py 串联复算；严禁跳过取证或用「构建通过」代替第 10 站独立复验。</text>';
+      s += '</svg>';
+      return hd("图 2 · 十一站闭环流程与落盘产物泳道", "从立项美术闸门到独立复验与真人校准，每站均对应标准文件契约与可追溯证据", "11 站闭环") + s;
+    },
+
+    /* ==================== FIG 03 (两列左 ≥16px) ==================== */
+    fig03: function () {
+      var s = '<svg viewBox="0 0 908 510">';
+      // Left: 3 ascending ladder tiers (shifted right progressively to visualize stairs)
+      var tiers = [
+        { x: 96, y: 18, w: 454, h: 144, col: C.art, bg: C.artBg, locked: true, tag: "L3 · 真人专属",
+          title: "第三层：真人校准与留存", l1: "必答四问 + miniPXI 11 构念", l2: "S2 真人 5h / 前 2h 留存 ≥ 70%" },
+        { x: 52, y: 182, w: 498, h: 144, col: C.warn, bg: C.warnBg, locked: true, tag: "L2 · 依赖 L1 全绿",
+          title: "第二层：七红线 + 弱信号", l1: "对比度 ≥3/4.5 · 灰度 ≥0.04 · 余量 ≥1.5×", l2: "4 画像弱信号（胜率区间 / 节奏 / 报错）" },
+        { x: 8, y: 346, w: 542, h: 144, col: C.pass, bg: C.passBg, locked: false, tag: "L1 · 基础准入",
+          title: "第一层：技术可玩硬线", l1: "零报错 / 能开局结算 / 静音可复原", l2: "无输入必败 · 主动输入可胜 · 探针合法" }
+      ];
+      tiers.forEach(function (t) {
+        s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="12" fill="' + C.panel + '" stroke="' + t.col + '" stroke-width="2.6"/>';
+        s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="44" rx="12" fill="' + t.bg + '"/>';
+        s += '<rect x="' + t.x + '" y="' + (t.y + 28) + '" width="' + t.w + '" height="16" fill="' + t.bg + '"/>';
+        s += t.locked ? lockIcon(t.x + 14, t.y + 13, 18, t.col) : unlockIcon(t.x + 14, t.y + 13, 18, t.col);
+        s += '<text x="' + (t.x + 40) + '" y="' + (t.y + 28) + '" fill="' + C.text + '" font-size="18" font-weight="900">' + t.title + '</text>';
+        s += pill(t.x + t.w - 156, t.y + 8, 146, 28, C.panel, t.col, t.tag, C.text, 16, false);
+        s += '<text x="' + (t.x + 20) + '" y="' + (t.y + 82) + '" fill="' + C.text + '" font-size="16.5" font-weight="700">' + t.l1 + '</text>';
+        s += '<text x="' + (t.x + 20) + '" y="' + (t.y + 116) + '" fill="' + C.muted + '" font-size="16">' + t.l2 + '</text>';
+      });
+      // Upward arrows on left margin
+      s += arrow(30, 346, 30, 260, C.pass, 3);
+      s += arrow(74, 182, 74, 96, C.warn, 3);
+
+      // Right: AI 3 Blind Spots Panel
+      s += '<rect x="572" y="18" width="328" height="472" rx="14" fill="' + C.failBg + '" stroke="' + C.fail + '" stroke-width="2.6"/>';
+      s += '<text x="736" y="56" text-anchor="middle" fill="' + C.fail + '" font-size="20" font-weight="900">AI 三大结构性盲区</text>';
+      var blinds = [
+        ["1. 没有不耐烦机制", "重复刷屏或长等待", "AI 永远不会烦躁"],
+        ["2. 没有手、零失误", "不会手累、不按歪", "高估操作容错率"],
+        ["3. 存在先验污染", "读过代码与规则文档", "高估新手自解释力"]
+      ];
+      blinds.forEach(function (b, i) {
+        var y = 80 + i * 112;
+        s += '<rect x="590" y="' + y + '" width="292" height="96" rx="10" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.8"/>';
+        s += '<text x="606" y="' + (y + 30) + '" fill="' + C.text + '" font-size="17.5" font-weight="900">' + b[0] + '</text>';
+        s += '<text x="606" y="' + (y + 58) + '" fill="' + C.muted + '" font-size="16">' + b[1] + '</text>';
+        s += '<text x="606" y="' + (y + 82) + '" fill="' + C.fail + '" font-size="16" font-weight="800">' + b[2] + '</text>';
+      });
+      s += pill(590, 424, 292, 48, C.warn, C.warn, "全绿 ≠ 好玩（仅证不崩）", C.warnInk, 18, false);
+      s += '</svg>';
+      return hd("图 3 · 三层可玩性梯次与 AI 三大盲区", "前两层由自动化与红线守底，第三层必须由真人实玩回答「好不好玩」", "三层梯次") + s;
+    },
+
+    /* ==================== FIG 04 (两列右 ≥16px) ==================== */
+    fig04: function () {
+      var w = R.scheme_a_weights || {};
+      var g = R.groups || {};
+      var subSet = {};
+      (R.subjective_dims || []).forEach(function (d) { subSet[d] = true; });
+      var subPct = (R.subjective_dims || []).reduce(function (a, d) { return a + (w[d] || 0); }, 0);
+      var objPct = 100 - subPct;
+      var ec = R.evidence_caps || {};
+      var ceil = fmt(R.bot_only_ceiling, 2), subCap = fmt(R.bot_subjective_cap, 1);
+      var s2D11a = fmt(R.platforms.steam_release.d11a_min, 1);
+
+      var s = '<svg viewBox="0 0 908 552">';
+      s += '<defs><pattern id="subHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        + '<rect width="8" height="8" fill="none"/><line x1="0" y1="0" x2="0" y2="8" stroke="' + C.hatch + '" stroke-width="3"/></pattern></defs>';
+
+      // Left Panel: Scheme A Weight Treemap (proportional bands)
+      s += '<rect x="6" y="8" width="468" height="534" rx="12" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="24" y="40" fill="' + C.text + '" font-size="19" font-weight="900">方案 A 十三维权重树图（共 100%）</text>';
+
+      // Band 1: Art 38% (h=170)
+      var y1 = 56, h1 = 166;
+      s += '<rect x="22" y="' + y1 + '" width="436" height="' + h1 + '" rx="8" fill="' + C.artBg + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<text x="34" y="' + (y1 + 26) + '" fill="' + C.artInk + '" font-size="16.5" font-weight="900">美术与表现组 · ' + g.art.weight + '%</text>';
+      // D11A (30/38) + D3 (8/38)
+      var wD11 = 312, wD3 = 100;
+      s += '<rect x="34" y="' + (y1 + 38) + '" width="' + wD11 + '" height="114" rx="8" fill="' + C.art + '" fill-opacity="0.22" stroke="' + C.art + '" stroke-width="2"/>';
+      s += '<rect x="34" y="' + (y1 + 38) + '" width="' + wD11 + '" height="114" rx="8" fill="url(#subHatch)"/>';
+      s += lockIcon(46, y1 + 52, 18, C.artInk);
+      s += '<text x="72" y="' + (y1 + 68) + '" fill="' + C.text + '" font-size="19" font-weight="900">D11A 美术品质</text>';
+      s += '<text x="46" y="' + (y1 + 104) + '" fill="' + C.artInk + '" font-size="24" font-weight="900" class="mono">' + w.D11A + '%</text>';
+      s += '<text x="116" y="' + (y1 + 104) + '" fill="' + C.muted + '" font-size="16">含 A1–A6 六子项</text>';
+      s += '<text x="46" y="' + (y1 + 136) + '" fill="' + C.text + '" font-size="16" font-weight="700">主观维 · 纯 Bot 封顶 ' + subCap + '</text>';
+
+      s += '<rect x="' + (34 + wD11 + 8) + '" y="' + (y1 + 38) + '" width="' + wD3 + '" height="114" rx="8" fill="' + C.art + '" fill-opacity="0.22" stroke="' + C.art + '" stroke-width="2"/>';
+      s += '<rect x="' + (34 + wD11 + 8) + '" y="' + (y1 + 38) + '" width="' + wD3 + '" height="114" rx="8" fill="url(#subHatch)"/>';
+      s += lockIcon(34 + wD11 + 18, y1 + 52, 16, C.artInk);
+      s += '<text x="' + (34 + wD11 + 58) + '" y="' + (y1 + 88) + '" text-anchor="middle" fill="' + C.text + '" font-size="17" font-weight="900">D3 打击</text>';
+      s += '<text x="' + (34 + wD11 + 58) + '" y="' + (y1 + 118) + '" text-anchor="middle" fill="' + C.artInk + '" font-size="19" font-weight="900" class="mono">' + w.D3 + '%</text>';
+
+      // Band 2: Gameplay 30% (h=130)
+      var y2 = y1 + h1 + 12, h2 = 126;
+      s += '<rect x="22" y="' + y2 + '" width="436" height="' + h2 + '" rx="8" fill="' + C.playBg + '" stroke="' + C.play + '" stroke-width="2.2"/>';
+      s += '<text x="34" y="' + (y2 + 26) + '" fill="' + C.playInk + '" font-size="16.5" font-weight="900">核心玩法组 · ' + g.gameplay.weight + '%（全客观可测）</text>';
+      var gpDims = [["D1", w.D1], ["D5", w.D5], ["D6", w.D6], ["D7", w.D7], ["D8", w.D8], ["D9", w.D9]];
+      gpDims.forEach(function (d, i) {
+        var bx = 34 + (i % 3) * 141, by = y2 + 38 + Math.floor(i / 3) * 42;
+        s += '<rect x="' + bx + '" y="' + by + '" width="133" height="36" rx="6" fill="' + C.panel + '" stroke="' + C.play + '" stroke-width="1.5"/>';
+        s += '<text x="' + (bx + 66) + '" y="' + (by + 24) + '" text-anchor="middle" fill="' + C.text + '" font-size="16" font-weight="800" class="mono">' + d[0] + ' ' + d[1] + '%</text>';
+      });
+
+      // Band 3: UX & Tech 32% (h=136)
+      var y3 = y2 + h2 + 12, h3 = 132;
+      s += '<rect x="22" y="' + y3 + '" width="436" height="' + h3 + '" rx="8" fill="' + C.techBg + '" stroke="' + C.tech + '" stroke-width="2.2"/>';
+      s += '<text x="34" y="' + (y3 + 26) + '" fill="' + C.techInk + '" font-size="16.5" font-weight="900">体验与技术组 · ' + g.uxtech.weight + '%</text>';
+      var uxRow1 = [["D12 稳定", w.D12, false, 152], ["D2 操控", w.D2, false, 128], ["D4 预警", w.D4, false, 124]];
+      var cx = 34;
+      uxRow1.forEach(function (d) {
+        s += '<rect x="' + cx + '" y="' + (y3 + 38) + '" width="' + d[3] + '" height="38" rx="6" fill="' + C.panel + '" stroke="' + C.tech + '" stroke-width="1.5"/>';
+        s += '<text x="' + (cx + d[3] / 2) + '" y="' + (y3 + 63) + '" text-anchor="middle" fill="' + C.text + '" font-size="16" font-weight="800">' + d[0] + ' ' + d[1] + '%</text>';
+        cx += d[3] + 6;
+      });
+      var uxRow2 = [["D10 长期动机", w.D10, 206], ["D11B 声音主题", w.D11B, 204]];
+      cx = 34;
+      uxRow2.forEach(function (d) {
+        s += '<rect x="' + cx + '" y="' + (y3 + 84) + '" width="' + d[2] + '" height="38" rx="6" fill="' + C.panel + '" stroke="' + C.tech + '" stroke-width="1.8"/>';
+        s += '<rect x="' + cx + '" y="' + (y3 + 84) + '" width="' + d[2] + '" height="38" rx="6" fill="url(#subHatch)"/>';
+        s += lockIcon(cx + 8, y3 + 95, 16, C.techInk);
+        s += '<text x="' + (cx + 30) + '" y="' + (y3 + 109) + '" fill="' + C.text + '" font-size="16" font-weight="800">' + d[0] + ' ' + d[1] + '%</text>';
+        cx += d[2] + 6;
+      });
+      s += '<text x="24" y="528" fill="' + C.muted + '" font-size="16" font-weight="700">斜纹+锁 = 主观四维（占 ' + subPct + '%），未真人校准上限 ' + subCap + '</text>';
+
+      // Right Panel Top: Evidence Cap Ladder
+      s += '<rect x="492" y="8" width="410" height="284" rx="12" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="510" y="40" fill="' + C.text + '" font-size="19" font-weight="900">证据等级封顶阶梯</text>';
+      var evs = [
+        ["E3", "多局实证完备", "上限 " + fmt(ec.E3, 1), C.pass, C.passBg, C.pass, 268],
+        ["E2", "充分截图/指标", "上限 " + fmt(ec.E2, 1), C.play, C.playBg, C.playInk, 238],
+        ["E1", "单局/轻测采样", "上限 " + fmt(ec.E1, 1), C.warn, C.warnBg, C.techInk, 208],
+        ["E0", "无实证（缺证据）", "未测 · 阻断", C.fail, C.failBg, C.fail, 186]
+      ];
+      evs.forEach(function (e, i) {
+        var ey = 58 + i * 56;
+        s += '<rect x="510" y="' + ey + '" width="' + e[6] + '" height="44" rx="8" fill="' + e[4] + '" stroke="' + e[3] + '" stroke-width="2"/>';
+        s += '<text x="524" y="' + (ey + 28) + '" fill="' + C.text + '" font-size="17" font-weight="900" class="mono">' + e[0] + '</text>';
+        s += '<text x="556" y="' + (ey + 28) + '" fill="' + C.text + '" font-size="16" font-weight="700">' + e[1] + '</text>';
+        s += '<text x="888" y="' + (ey + 28) + '" text-anchor="end" fill="' + e[5] + '" font-size="16.5" font-weight="900" class="mono">' + e[2] + '</text>';
+      });
+
+      // Right Panel Bottom: Bot Ceiling Proof
+      s += '<rect x="492" y="310" width="410" height="232" rx="12" fill="' + C.failBg + '" stroke="' + C.fail + '" stroke-width="2.4"/>';
+      s += lockIcon(510, 326, 20, C.fail);
+      s += '<text x="538" y="342" fill="' + C.fail + '" font-size="19" font-weight="900">纯 Bot 总分天花板推导</text>';
+      s += '<rect x="510" y="360" width="374" height="58" rx="8" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.6"/>';
+      s += '<text x="697" y="395" text-anchor="middle" fill="' + C.text + '" font-size="18.5" font-weight="900" class="mono">'
+        + (subPct / 100).toFixed(2) + '×' + subCap + ' + ' + (objPct / 100).toFixed(2) + '×5.0 = ' + ceil + '</text>';
+      s += '<text x="510" y="450" fill="' + C.text + '" font-size="16.5" font-weight="800">为何仍过不了 Steam 正式 (S2)？</text>';
+      s += '<text x="510" y="482" fill="' + C.muted + '" font-size="16">1. D11A 被封顶在 ' + subCap + ' &lt; S2 底线 ' + s2D11a + '</text>';
+      s += '<text x="510" y="512" fill="' + C.muted + '" font-size="16">2. S2 强制要求同轮真人校准解锁</text>';
+      s += '</svg>';
+      return hd("图 4 · 方案 A 权重树图与双封顶机制", "权重、证据封顶与纯 Bot 天花板全部读自规则单一真源（PLAYTEST_RULES）", "方案 A · 权重与封顶") + s;
+    },
+
+    /* ==================== FIG 05 (两列左 ≥16px) ==================== */
+    fig05: function () {
+      var sw = R.d11a_sub_weights || {};
+      var ag = R.art_gate || {};
+      var s = '<svg viewBox="0 0 908 588">';
+
+      // Top Left: Hexagonal Radar A1-A6
+      s += '<rect x="6" y="8" width="424" height="332" rx="12" fill="' + C.panel + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<text x="24" y="38" fill="' + C.artInk + '" font-size="18.5" font-weight="900">D11A 六子锚点权重雷达</text>';
+      var cx = 218, cy = 192, rad = 92;
+      var axes = [
+        ["A1 色彩 " + sw.A1 + "%", 0.86],
+        ["A2 剪影 " + sw.A2 + "%", 0.88],
+        ["A3 风格 " + sw.A3 + "%", 0.82],
+        ["A4 饱满 " + sw.A4 + "%", 0.78],
+        ["A5 界面 " + sw.A5 + "%", 0.80],
+        ["A6 缩略 " + sw.A6 + "%", 0.85]
+      ];
+      function pt(i, f) {
+        var a = -Math.PI / 2 + i * Math.PI / 3;
+        return [cx + rad * f * Math.cos(a), cy + rad * f * Math.sin(a)];
+      }
+      [0.4, 0.7, 1.0].forEach(function (f) {
+        var pts = axes.map(function (_, i) { var q = pt(i, f); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+        s += '<polygon points="' + pts + '" fill="none" stroke="' + C.line + '" stroke-width="1.4"/>';
+      });
+      var poly = axes.map(function (ax, i) { var q = pt(i, ax[1]); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+      s += '<polygon points="' + poly + '" fill="' + C.art + '" fill-opacity="0.24" stroke="' + C.art + '" stroke-width="2.6"/>';
+      var lblPos = [
+        [cx, cy - rad - 18, "middle"],
+        [cx + rad + 12, cy - rad * 0.52, "start"],
+        [cx + rad + 12, cy + rad * 0.58, "start"],
+        [cx, cy + rad + 26, "middle"],
+        [cx - rad - 12, cy + rad * 0.58, "end"],
+        [cx - rad - 12, cy - rad * 0.52, "end"]
+      ];
+      axes.forEach(function (ax, i) {
+        var e = pt(i, 1), v = pt(i, ax[1]);
+        s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="' + C.line + '" stroke-width="1.2"/>';
+        s += '<circle cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="4.5" fill="' + C.art + '"/>';
+        s += '<text x="' + lblPos[i][0].toFixed(1) + '" y="' + lblPos[i][1].toFixed(1) + '" text-anchor="' + lblPos[i][2] + '" fill="' + C.text + '" font-size="16" font-weight="800">' + ax[0] + '</text>';
+      });
+
+      // Top Right: 4 Hard Caps
+      s += '<rect x="448" y="8" width="454" height="332" rx="12" fill="' + C.panel + '" stroke="' + C.fail + '" stroke-width="2.2"/>';
+      s += '<text x="466" y="38" fill="' + C.fail + '" font-size="18.5" font-weight="900">四项硬封顶红线（触线立即压分）</text>';
+      var caps = [
+        ["一眼像过半（抄袭感）", "A2 ≤ " + fmt(ag.lookalike_a2_cap, 1) + " + 一票否决", C.fail, C.failBg, C.fail],
+        ["裸表单 / 系统默认 UI", "A5 ≤ " + fmt(ag.form_ui_a5_cap, 1), C.warn, C.warnBg, C.techInk],
+        ["静止无细节区 > " + Math.round((ag.static_area_ratio_max || 0.4) * 100) + "%", "A4 ≤ " + fmt(ag.static_area_a4_cap, 1), C.warn, C.warnBg, C.techInk],
+        ["128px 缩略图糊成团", "A6 ≤ " + fmt(ag.thumb_128_a6_cap, 1), C.warn, C.warnBg, C.techInk]
+      ];
+      caps.forEach(function (c, i) {
+        var cy0 = 56 + i * 68;
+        s += '<rect x="466" y="' + cy0 + '" width="418" height="56" rx="9" fill="' + c[3] + '" stroke="' + c[2] + '" stroke-width="1.8"/>';
+        s += '<text x="480" y="' + (cy0 + 25) + '" fill="' + C.text + '" font-size="16.5" font-weight="800">' + c[0] + '</text>';
+        s += '<text x="480" y="' + (cy0 + 47) + '" fill="' + c[4] + '" font-size="16" font-weight="900" class="mono">' + c[1] + '</text>';
+      });
+
+      // Bottom: Concept Gate -> Dev -> Live Drift >= 0.5 -> P1
+      s += '<rect x="6" y="360" width="896" height="220" rx="12" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="24" y="392" fill="' + C.text + '" font-size="19" font-weight="900">美术先行闸门与实机防掉色闭环</text>';
+      var steps = [
+        ["① 概念闸门（开工前）", "A1/A2/A3/A6 全 ≥ " + fmt(ag.concept_min, 1), "须经负责人批准放行", C.art, C.artBg],
+        ["② 正式开发实现", "锁死色板与剪影规范", "持续对照概念基准稿", C.play, C.playBg],
+        ["③ 实机对拍防掉色", "任一子项掉色 ≥ " + fmt(ag.live_drop_max, 1), "自动起草 P1 发现单", C.fail, C.failBg]
+      ];
+      steps.forEach(function (st, i) {
+        var sx = 24 + i * 296, sy = 412, sw2 = 264, sh = 148;
+        s += '<rect x="' + sx + '" y="' + sy + '" width="' + sw2 + '" height="' + sh + '" rx="10" fill="' + st[4] + '" stroke="' + st[3] + '" stroke-width="2.2"/>';
+        s += '<text x="' + (sx + 16) + '" y="' + (sy + 34) + '" fill="' + st[3] + '" font-size="17.5" font-weight="900">' + st[0] + '</text>';
+        s += '<text x="' + (sx + 16) + '" y="' + (sy + 78) + '" fill="' + C.text + '" font-size="16.5" font-weight="800">' + st[1] + '</text>';
+        s += '<text x="' + (sx + 16) + '" y="' + (sy + 114) + '" fill="' + C.muted + '" font-size="16">' + st[2] + '</text>';
+        if (i < 2) s += arrow(sx + sw2 + 4, sy + 74, sx + sw2 + 28, sy + 74, C.text, 2.8);
+      });
+      s += '</svg>';
+      return hd("图 5 · D11A 六子锚点与美术先行闸门", "A1–A6 权重、四项硬封顶及概念→实机掉色阈值全部读自 PLAYTEST_RULES", "美术闸门") + s;
+    },
+
+    /* ==================== FIG 06 (全宽 ≥13px) ==================== */
+    fig06: function () {
+      var P = R.platforms || {};
+      var keys = ["internal", "poki", "ios", "wechat", "wechat_ua", "steam_demo", "steam_release"];
+      var labels = ["内部交付", "Poki", "iOS", "微信上架", "微信买量", "Steam S1", "Steam S2"];
+      function asubText(p) {
+        var ov = p.a_sub_overrides || {};
+        var ks = Object.keys(ov);
+        if (!ks.length) return "≥" + fmt(p.a_sub_min, 1);
+        return "≥" + fmt(p.a_sub_min, 1) + "(" + ks.join("/") + "≥" + ov[ks[0]] + ")";
+      }
+      var rows = [
+        ["加权总分", function (p) { return "≥ " + fmt(p.weighted_min, 2); }],
+        ["D11A 美术底线", function (p) { return "≥ " + fmt(p.d11a_min, 1); }],
+        ["A 子项 A1–A6", asubText],
+        ["D3 打击感", function (p) { return "≥ " + fmt(p.d3_min, 1); }],
+        ["玩法组小计", function (p) { return p.gameplay_group_min === null ? "—" : "≥ " + fmt(p.gameplay_group_min, 1); }],
+        ["全维底线", function (p) { return "≥ " + fmt(p.all_dims_min, 1); }],
+        ["D12 / D2", function (p) { return "≥ " + fmt(p.d12_min, 1) + " / " + fmt(p.d2_min, 1); }],
+        ["正常负载报错", function (p) { return String(p.normal_load_errors_max) + " 个"; }],
+        ["真人评分校准", function (p) { return p.require_human_calibration ? "强制必查" : "可选"; }],
+        ["一票否决项", function (p) { return (p.veto_keys || []).length + " 项"; }],
+        ["平台特征附加", function (p, k) {
+          if (k === "internal") return "缺项警告";
+          if (k === "poki") return "首包≤" + p.platform_extras.package_initial_mb_max + "M";
+          if (k === "ios") return "热区≥" + p.platform_extras.touch_target_pt_min + "pt";
+          if (k === "wechat" || k === "wechat_ua") return "≤" + p.platform_extras.main_package_mb_max + "M/分≥" + p.platform_extras.perf_score_min;
+          if (k === "steam_demo") return "ST1–11(S1)";
+          return "ST1–12+5h";
+        }]
+      ];
+
+      var col0 = 136, cw = 109, rh = 38, headH = 44;
+      var totalH = headH + rows.length * rh + 48;
+      var s = '<svg viewBox="0 0 908 ' + totalH + '">';
+      s += '<rect x="4" y="4" width="900" height="' + (headH + rows.length * rh) + '" rx="10" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      // Header row
+      s += '<rect x="4" y="4" width="900" height="' + headH + '" rx="10" fill="' + C.panel2 + '"/>';
+      s += '<rect x="4" y="' + (headH - 8) + '" width="900" height="12" fill="' + C.panel2 + '"/>';
+      s += '<text x="16" y="31" fill="' + C.muted + '" font-size="13.5" font-weight="900">门槛指标</text>';
+      keys.forEach(function (k, ci) {
+        var x = 4 + col0 + ci * cw;
+        var hl = k === "steam_release";
+        if (hl) s += '<rect x="' + x + '" y="4" width="' + cw + '" height="' + headH + '" rx="8" fill="' + C.artBg + '"/>';
+        s += '<text x="' + (x + cw / 2) + '" y="31" text-anchor="middle" fill="' + (hl ? C.artInk : C.text) + '" font-size="13.5" font-weight="900">' + labels[ci] + '</text>';
+      });
+
+      rows.forEach(function (row, ri) {
+        var y = 4 + headH + ri * rh;
+        if (ri % 2 === 1) s += '<rect x="5" y="' + y + '" width="898" height="' + rh + '" fill="' + C.panel2 + '" fill-opacity="0.45"/>';
+        s += '<line x1="4" y1="' + y + '" x2="904" y2="' + y + '" stroke="' + C.line + '" stroke-width="1"/>';
+        s += '<text x="16" y="' + (y + 24) + '" fill="' + C.text + '" font-size="13.5" font-weight="800">' + row[0] + '</text>';
+        keys.forEach(function (k, ci) {
+          var x = 4 + col0 + ci * cw;
+          var p = P[k] || {};
+          var val = row[1](p, k);
+          var isReq = (ri === 8 && p.require_human_calibration);
+          var isHighD11a = (ri === 1 && p.d11a_min > R.bot_subjective_cap);
+          if (isReq) {
+            s += pill(x + 8, y + 6, cw - 16, 26, C.failBg, C.fail, val, C.fail, 13, false);
+          } else if (isHighD11a) {
+            s += pill(x + 8, y + 6, cw - 16, 26, C.artBg, C.art, val, C.artInk, 13, true);
+          } else {
+            s += '<text x="' + (x + cw / 2) + '" y="' + (y + 24) + '" text-anchor="middle" fill="' + (val === "—" || val === "可选" ? C.muted : C.text) + '" font-size="13" font-weight="' + (ri === 0 ? "900" : "700") + '" class="' + (/^[≥0-9]/.test(val) ? "mono" : "") + '">' + esc(val) + '</text>';
+          }
+        });
+      });
+
+      // Vertical grid lines
+      for (var c = 0; c < keys.length; c += 1) {
+        var gx = 4 + col0 + c * cw;
+        s += '<line x1="' + gx + '" y1="4" x2="' + gx + '" y2="' + (4 + headH + rows.length * rh) + '" stroke="' + C.line + '" stroke-width="1" stroke-opacity="0.6"/>';
+      }
+      var fy = 14 + headH + rows.length * rh;
+      s += '<text x="10" y="' + (fy + 16) + '" fill="' + C.muted + '" font-size="13">数据来源：window.PLAYTEST_RULES.platforms（v' + (R.rules_version || "1.2") + '）；任意一项核心指标「未测」或命中否决项均阻断放行（内部档缺项仅警告）。</text>';
+      s += '</svg>';
+      return hd("图 6 · 七档平台判闸门槛全景矩阵", "覆盖内部交付、Poki、iOS、微信上架/买量与 Steam Demo/正式七档，全部数值直接读自规则真源", "七档判闸") + s;
+    },
+
+    /* ==================== FIG 07 (两列右 ≥16px) ==================== */
+    fig07: function () {
+      var s = '<svg viewBox="0 0 908 556">';
+      var row1 = [
+        ["① 真实输入", "键鼠 / 手柄 / 触屏", "只发原生 DOM 事件", C.play, C.playBg],
+        ["② 定步时钟 + 种子", "固定步长 + 种子", "同种子 100% 可复现", C.play, C.playBg],
+        ["③ 被测游戏运行", "零改造完整运行态", "严禁注入作弊钩子", C.pass, C.passBg]
+      ];
+      var row2 = [
+        ["④ 只读状态探针", "render_game_to_text()", "冻结快照 · 严禁写入", C.art, C.artBg],
+        ["⑤ 落盘多维证据", "runs.jsonl + 录像", "带局号与秒数截图", C.tech, C.techBg],
+        ["⑥ 客观指标计算", "metrics.json 输出", "延迟 P95 / 胜率区间", C.pass, C.passBg]
+      ];
+      function drawRow(items, y, dir) {
+        items.forEach(function (it, i) {
+          var x = 8 + i * 304, w = 280, h = 132;
+          s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="' + C.panel + '" stroke="' + it[3] + '" stroke-width="2.4"/>';
+          s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="40" rx="12" fill="' + it[4] + '"/>';
+          s += '<rect x="' + x + '" y="' + (y + 26) + '" width="' + w + '" height="14" fill="' + it[4] + '"/>';
+          s += '<text x="' + (x + 16) + '" y="' + (y + 27) + '" fill="' + it[3] + '" font-size="18" font-weight="900">' + it[0] + '</text>';
+          s += '<text x="' + (x + 16) + '" y="' + (y + 76) + '" fill="' + C.text + '" font-size="16.5" font-weight="800">' + it[1] + '</text>';
+          s += '<text x="' + (x + 16) + '" y="' + (y + 108) + '" fill="' + C.muted + '" font-size="16">' + it[2] + '</text>';
+          if (i < 2) {
+            if (dir > 0) s += arrow(x + w + 2, y + 66, x + w + 22, y + 66, C.text, 2.8);
+            else s += arrow(x + w + 22, y + 66, x + w + 2, y + 66, C.text, 2.8);
+          }
+        });
+      }
+      drawRow(row1, 10, 1);
+      // Elbow arrow from box 3 bottom down to box 4 top
+      s += '<path d="M 756 142 L 756 172 L 148 172 L 148 196" fill="none" stroke="' + C.art + '" stroke-width="2.8" stroke-linejoin="round"/>';
+      s += arrow(148, 184, 148, 202, C.art, 2.8);
+      drawRow(row2, 204, 1);
+
+      // Bottom Red Forbidden Zone
+      s += '<rect x="8" y="362" width="892" height="184" rx="14" fill="' + C.failBg + '" stroke="' + C.fail + '" stroke-width="2.8"/>';
+      s += '<text x="28" y="400" fill="' + C.fail + '" font-size="19.5" font-weight="900">红线禁止清单（触碰任一项 → 整批运行作废，禁止导入评分）</text>';
+      var forbids = [
+        "✕ 禁止瞬移或强行摆位",
+        "✕ 禁止开启无敌 / 锁血",
+        "✕ 禁止快进跳帧省时长",
+        "✕ 禁止直调内部玩法接口"
+      ];
+      forbids.forEach(function (f, i) {
+        var fx = 28 + (i % 2) * 432, fy = 420 + Math.floor(i / 2) * 56;
+        s += '<rect x="' + fx + '" y="' + fy + '" width="416" height="44" rx="8" fill="' + C.panel + '" stroke="' + C.fail + '" stroke-width="1.8"/>';
+        s += '<text x="' + (fx + 18) + '" y="' + (fy + 28) + '" fill="' + C.text + '" font-size="17" font-weight="800">' + f + '</text>';
+      });
+      s += '</svg>';
+      return hd("图 7 · 真实输入取证工具链与反作弊红线", "只发真实输入、只读采集快照与遥测，确保每一条指标都可回放与审计", "取证工具链") + s;
+    },
+
+    /* ==================== FIG 08 (两列左 ≥16px) ==================== */
+    fig08: function () {
+      var s = '<svg viewBox="0 0 908 566">';
+      // Top: 5 Finding Types
+      var types = [
+        ["P0 设计阻断", C.fail, C.failBg],
+        ["P1 体验摩擦", C.warn, C.warnBg],
+        ["P2 细节打磨", C.play, C.playBg],
+        ["B 技术故障", C.fail, C.failBg],
+        ["L 必保亮点", C.pass, C.passBg]
+      ];
+      types.forEach(function (t, i) {
+        s += pill(8 + i * 181, 10, 169, 44, t[2], t[1], t[0], C.text, 16.5, false);
+      });
+      s += '<text x="8" y="84" fill="' + C.muted + '" font-size="16" font-weight="700">每条发现必须携带：类型 × 状态 × 复现置信 × 证据引证（禁止空口记录）</text>';
+
+      // Middle State Machine
+      // Box 1: Active Record
+      s += '<rect x="8" y="108" width="212" height="140" rx="12" fill="' + C.panel + '" stroke="' + C.play + '" stroke-width="2.4"/>';
+      s += '<text x="114" y="142" text-anchor="middle" fill="' + C.playInk + '" font-size="18" font-weight="900">1. 新建发现</text>';
+      s += '<text x="114" y="176" text-anchor="middle" fill="' + C.text + '" font-size="16" font-weight="700">附种子与截图/日志</text>';
+      s += '<text x="114" y="210" text-anchor="middle" fill="' + C.muted + '" font-size="16" class="mono">status: active</text>';
+
+      s += arrow(220, 178, 256, 178, C.text, 2.8);
+
+      // Box 2: Replay 2x
+      s += '<rect x="258" y="108" width="206" height="140" rx="12" fill="' + C.techBg + '" stroke="' + C.tech + '" stroke-width="2.4"/>';
+      s += '<text x="361" y="142" text-anchor="middle" fill="' + C.techInk + '" font-size="18" font-weight="900">2. 独立重放</text>';
+      s += '<text x="361" y="176" text-anchor="middle" fill="' + C.text + '" font-size="16.5" font-weight="800">同条件复跑 2 局</text>';
+      s += '<text x="361" y="210" text-anchor="middle" fill="' + C.muted + '" font-size="16">按复现率定置信度</text>';
+
+      // 3 branches to right
+      var branches = [
+        { y: 102, hit: "2/2", st: "confirmed", desc: "确认生效（P0/B 阻断）", col: C.fail, bg: C.failBg },
+        { y: 192, hit: "1/2", st: "suspected", desc: "存疑留档（须补测）", col: C.warn, bg: C.warnBg },
+        { y: 282, hit: "0/2", st: "not-reproduced", desc: "未复现（禁贸然关）", col: C.muted, bg: C.panel2 }
+      ];
+      branches.forEach(function (b) {
+        var midY = b.y + 36;
+        s += '<path d="M 464 178 L 494 178 L 494 ' + midY + ' L 516 ' + midY + '" fill="none" stroke="' + b.col + '" stroke-width="2.4"/>';
+        s += arrow(504, midY, 524, midY, b.col, 2.4);
+        s += '<rect x="526" y="' + b.y + '" width="374" height="72" rx="10" fill="' + b.bg + '" stroke="' + b.col + '" stroke-width="2.2"/>';
+        s += pill(538, b.y + 18, 56, 34, C.panel, b.col, b.hit, b.col, 16, true);
+        s += '<text x="608" y="' + (b.y + 30) + '" fill="' + C.text + '" font-size="17" font-weight="900" class="mono">' + b.st + '</text>';
+        s += '<text x="608" y="' + (b.y + 56) + '" fill="' + C.muted + '" font-size="16">' + b.desc + '</text>';
+      });
+
+      // Bottom Closing Guardrails
+      s += '<rect x="8" y="384" width="892" height="172" rx="14" fill="' + C.passBg + '" stroke="' + C.pass + '" stroke-width="2.6"/>';
+      s += '<text x="28" y="422" fill="' + C.pass + '" font-size="19.5" font-weight="900">关闭铁律（构建通过 ≠ 已修复，历史只追加不删改）</text>';
+      s += '<rect x="28" y="440" width="414" height="96" rx="10" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.8"/>';
+      s += '<text x="44" y="476" fill="' + C.text + '" font-size="17" font-weight="900">常规问题关闭条件</text>';
+      s += '<text x="44" y="510" fill="' + C.muted + '" font-size="16">须在【新构建】上独立复验通过</text>';
+      s += '<rect x="464" y="440" width="416" height="96" rx="10" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.8"/>';
+      s += '<text x="480" y="476" fill="' + C.text + '" font-size="17" font-weight="900">首访体验类关闭条件</text>';
+      s += '<text x="480" y="510" fill="' + C.muted + '" font-size="16">须开启【全新盲玩会话】零记忆复验</text>';
+      s += '</svg>';
+      return hd("图 8 · 发现台账生命周期与防假绿关闭规则", "两局独立重放区分确认/存疑/未复现，严禁凭「编译通过」关闭发现", "发现生命周期") + s;
+    },
+
+    /* ==================== FIG 09 (两列右 ≥16px) ==================== */
+    fig09: function () {
+      var cf = R.enums.confidence_factor || {};
+      var ef = R.enums.effort_factor || {};
+      var thVal = R.platforms.internal.weighted_min || 4.0;
+      var s = '<svg viewBox="0 0 908 564">';
+      s += '<defs><pattern id="capHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        + '<rect width="8" height="8" fill="' + C.tech + '"/><rect width="3" height="8" fill="' + C.panel + '"/></pattern></defs>';
+
+      // Top Formula Card
+      s += '<rect x="8" y="8" width="892" height="106" rx="12" fill="' + C.playBg + '" stroke="' + C.play + '" stroke-width="2.4"/>';
+      s += '<text x="28" y="44" fill="' + C.playInk + '" font-size="19" font-weight="900">优先分 = (Δ加权总分 × 置信系数) ÷ 工期系数</text>';
+      s += '<text x="28" y="84" fill="' + C.text + '" font-size="16.5" font-weight="700">置信：高 ' + cf["高"] + ' / 中 ' + cf["中"] + ' / 低 ' + cf["低"]
+        + '　·　工期：S=' + ef.S + ' / M=' + ef.M + ' / L=' + ef.L + '　·　阻断项强制置顶</text>';
+
+      // Waterfall Chart Card
+      s += '<rect x="8" y="132" width="892" height="422" rx="12" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="28" y="168" fill="' + C.text + '" font-size="19" font-weight="900">到内部门槛瀑布图（3.79 → 4.03 · 含 Bot 封顶 +0 警示）</text>';
+
+      // Coordinate system: lo=3.50, hi=4.20; plot x=[84..874], y=[204..486]
+      var lo = 3.5, hi = 4.2, pL = 84, pR = 874, pT = 204, pB = 486;
+      function Y(v) { return pT + (pB - pT) * (1 - (v - lo) / (hi - lo)); }
+      // Grid lines
+      [3.5, 3.7, 3.9, 4.1].forEach(function (gv) {
+        var gy = Y(gv);
+        s += '<line x1="' + pL + '" y1="' + gy.toFixed(1) + '" x2="' + pR + '" y2="' + gy.toFixed(1) + '" stroke="' + C.line + '" stroke-width="1.2"/>';
+        s += '<text x="' + (pL - 12) + '" y="' + (gy + 6).toFixed(1) + '" text-anchor="end" fill="' + C.muted + '" font-size="16" class="mono">' + gv.toFixed(1) + '</text>';
+      });
+
+      // Threshold line 4.00
+      var ty = Y(thVal);
+      s += '<line x1="' + pL + '" y1="' + ty.toFixed(1) + '" x2="' + pR + '" y2="' + ty.toFixed(1) + '" stroke="' + C.text + '" stroke-width="2.6" stroke-dasharray="8 5"/>';
+      // Threshold label cleanly at top-left, >= 16px above line
+      s += pill(pL + 8, Math.round(ty - 42), 186, 30, C.panel2, C.text, "内部门槛 " + thVal.toFixed(2), C.text, 16, true);
+
+      // 5 bars: slot = (874-84)/5 = 158, bw = 88
+      var bars = [
+        { x: 163, from: lo, to: 3.79, fill: C.play, ink: isLight ? "#ffffff" : "#0c0e1a", val: "3.79", sub: "当前分", mode: "in" },
+        { x: 321, from: 3.79, to: 3.90, fill: C.pass, ink: C.text, val: "+0.11", sub: "I001", mode: "below" },
+        { x: 479, from: 3.90, to: 4.03, fill: C.pass, ink: C.pass, val: "+0.13", sub: "I002", mode: "above" },
+        { x: 637, from: 4.03, to: 4.03, fill: "url(#capHatch)", ink: C.techInk, val: "Bot 封顶 +0", sub: "I004 主观", mode: "cap" },
+        { x: 795, from: lo, to: 4.03, fill: C.art, ink: isLight ? "#ffffff" : "#0c0e1a", val: "4.03", sub: "预计分", mode: "in" }
+      ];
+      var bw = 88;
+      bars.forEach(function (b, i) {
+        var y1 = Y(Math.max(b.from, b.to)), y2 = Y(Math.min(b.from, b.to));
+        var h = b.mode === "cap" ? 12 : Math.max(8, y2 - y1);
+        var ry = b.mode === "cap" ? y1 - 6 : y1;
+        s += '<rect x="' + (b.x - bw / 2) + '" y="' + ry.toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="5" fill="' + b.fill + '" stroke="' + (b.mode === "cap" ? C.tech : "none") + '" stroke-width="' + (b.mode === "cap" ? "2" : "0") + '"/>';
+        // Connector dashed line to next bar
+        if (i < 4) {
+          var cyLine = Y(b.to);
+          s += '<line x1="' + (b.x + bw / 2) + '" y1="' + cyLine.toFixed(1) + '" x2="' + (bars[i + 1].x - bw / 2) + '" y2="' + cyLine.toFixed(1) + '" stroke="' + C.muted + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+        }
+        // Value label (guaranteed zero collision and >=16px from threshold line!)
+        if (b.mode === "in") {
+          s += '<text x="' + b.x + '" y="' + ((y1 + y2) / 2 + 6).toFixed(1) + '" text-anchor="middle" fill="' + b.ink + '" font-size="18" font-weight="900" class="mono">' + b.val + '</text>';
+        } else if (b.mode === "below") {
+          s += '<text x="' + b.x + '" y="' + (y2 + 24).toFixed(1) + '" text-anchor="middle" fill="' + C.pass + '" font-size="17" font-weight="900" class="mono">' + b.val + '</text>';
+        } else if (b.mode === "above") {
+          s += '<text x="' + b.x + '" y="' + (y1 - 14).toFixed(1) + '" text-anchor="middle" fill="' + C.pass + '" font-size="17" font-weight="900" class="mono">' + b.val + '</text>';
+        } else if (b.mode === "cap") {
+          s += pill(b.x - 66, Math.round(y1 - 46), 132, 30, C.techBg, C.tech, b.val, C.techInk, 16, false);
+        }
+        // X-axis label
+        s += '<text x="' + b.x + '" y="' + (pB + 28) + '" text-anchor="middle" fill="' + C.text + '" font-size="16.5" font-weight="800">' + b.sub + '</text>';
+      });
+
+      s += '<text x="28" y="540" fill="' + C.muted + '" font-size="16">结论：I001 + I002 最短路径过闸（4.03 ≥ 4.00）；未真人校准前改主观维 I004 实际增量为 +0。</text>';
+      s += '</svg>';
+      return hd("图 9 · What-If 优先分与到门槛最短路径", "量化每条改进的加权增量与工期，提前识别被纯 Bot 封顶压住的无效投入", "What-If 路径") + s;
+    },
+
+    /* ==================== FIG 10 (全宽 ≥13px) ==================== */
+    fig10: function () {
+      var rd = R.review_delta || {};
+      var s = '<svg viewBox="0 0 908 438">';
+      // Left Panel: Anonymous Review & Min-Merge
+      s += '<rect x="6" y="8" width="436" height="422" rx="12" fill="' + C.panel + '" stroke="' + C.play + '" stroke-width="2.2"/>';
+      s += '<text x="24" y="38" fill="' + C.playInk + '" font-size="16" font-weight="900">匿名独立复评 × 逐维取低合并</text>';
+      var steps = [
+        ["① 生成匿名复评包", "仅含事实、截图与日志，隐藏主评分与等级", C.play, C.playBg],
+        ["② 先写文字理由，再打分", "理由必须附证据引证；无引证按「未测」处理", C.art, C.artBg],
+        ["③ 逐子项取低重算 D11A", "min(主评, 复评)，严禁四舍五入或取平均", C.pass, C.passBg]
+      ];
+      steps.forEach(function (st, i) {
+        var y = 54 + i * 86;
+        s += '<rect x="24" y="' + y + '" width="400" height="66" rx="9" fill="' + st[3] + '" stroke="' + st[2] + '" stroke-width="1.8"/>';
+        s += '<text x="38" y="' + (y + 26) + '" fill="' + st[2] + '" font-size="14.5" font-weight="900">' + st[0] + '</text>';
+        s += '<text x="38" y="' + (y + 50) + '" fill="' + C.text + '" font-size="13.5">' + st[1] + '</text>';
+        if (i < 2) s += arrow(224, y + 66, 224, y + 84, C.muted, 2.2);
+      });
+      // Dispute threshold callout
+      s += '<rect x="24" y="316" width="400" height="96" rx="10" fill="' + C.failBg + '" stroke="' + C.fail + '" stroke-width="2.2"/>';
+      s += '<text x="38" y="344" fill="' + C.fail + '" font-size="15" font-weight="900">分歧阻断阈值（绝不取平均）</text>';
+      s += '<text x="38" y="370" fill="' + C.text + '" font-size="14" font-weight="800">均值差 &gt; ' + fmt(rd.mean_max, 1) + '　或　任一单项差 &gt; ' + fmt(rd.item_max, 1) + '</text>';
+      s += '<text x="38" y="396" fill="' + C.muted + '" font-size="13.5">触发争议：锁定合并按钮，强制回到现场补测取证</text>';
+
+      // Right Panel: Round Delta Slope Chart + Version Guardrail
+      s += '<rect x="462" y="8" width="440" height="422" rx="12" fill="' + C.panel + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<text x="480" y="38" fill="' + C.artInk + '" font-size="16" font-weight="900">轮次 Delta 斜率图（上轮 → 本轮）</text>';
+
+      var lx = 594, rx = 758, topY = 82, botY = 276;
+      s += '<line x1="' + lx + '" y1="' + topY + '" x2="' + lx + '" y2="' + botY + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<line x1="' + rx + '" y1="' + topY + '" x2="' + rx + '" y2="' + botY + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="' + lx + '" y="68" text-anchor="middle" fill="' + C.muted + '" font-size="13.5" font-weight="800">上轮</text>';
+      s += '<text x="' + rx + '" y="68" text-anchor="middle" fill="' + C.muted + '" font-size="13.5" font-weight="800">本轮</text>';
+
+      function sy(v) { return topY + (botY - topY) * (1 - (v - 3.5) / 1.1); }
+      var slopes = [
+        { dim: "D12", a: 4.5, b: 4.5, alert: false, ly: sy(4.5), ry: sy(4.5) },
+        { dim: "D2",  a: 4.3, b: 3.7, alert: true,  ly: sy(4.3), ry: sy(3.7) },
+        { dim: "D11A",a: 3.8, b: 4.1, alert: false, ly: sy(3.8), ry: sy(4.1) },
+        { dim: "D1",  a: 3.6, b: 4.0, alert: false, ly: sy(3.6), ry: sy(4.0) + 18 }
+      ];
+      slopes.forEach(function (sl) {
+        var y1 = sy(sl.a), y2 = sy(sl.b), col = sl.alert ? C.fail : C.play;
+        if (Math.abs(sl.a - sl.b) >= 0.05) {
+          s += '<line x1="' + lx + '" y1="' + y1.toFixed(1) + '" x2="' + rx + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (sl.alert ? 3.5 : 2) + '"/>';
+        }
+        s += '<circle cx="' + lx + '" cy="' + y1.toFixed(1) + '" r="4.5" fill="' + col + '"/>';
+        s += '<circle cx="' + rx + '" cy="' + y2.toFixed(1) + '" r="4.5" fill="' + col + '"/>';
+        s += '<text x="' + (lx - 10) + '" y="' + (sl.ly + 4).toFixed(1) + '" text-anchor="end" fill="' + (sl.alert ? C.fail : C.text) + '" font-size="13.5" font-weight="' + (sl.alert ? 900 : 700) + '" class="mono">' + sl.dim + ' ' + sl.a.toFixed(1) + '</text>';
+        if (Math.abs(sl.ry - y2) > 2) {
+          s += '<line x1="' + rx + '" y1="' + y2.toFixed(1) + '" x2="' + (rx + 8) + '" y2="' + sl.ry.toFixed(1) + '" stroke="' + C.muted + '" stroke-width="1.2"/>';
+        }
+        var df = sl.b - sl.a;
+        var dfStr = Math.abs(df) >= 0.05 ? " (" + (df > 0 ? "+" : "") + df.toFixed(1) + ")" : "";
+        s += '<text x="' + (rx + 10) + '" y="' + (sl.ry + 4).toFixed(1) + '" fill="' + (sl.alert ? C.fail : C.text) + '" font-size="13.5" font-weight="' + (sl.alert ? 900 : 700) + '" class="mono">' + sl.dim + ' ' + sl.b.toFixed(1) + dfStr + '</text>';
+      });
+      s += pill(480, 290, 404, 30, C.failBg, C.fail, "任一维下降 ≥ 0.5 标红告警并定位「改 A 坏 B」改动项", C.fail, 13, false);
+
+      // Version mismatch guardrail
+      s += '<rect x="480" y="334" width="404" height="78" rx="10" fill="' + C.warnBg + '" stroke="' + C.warn + '" stroke-width="2"/>';
+      s += '<text x="494" y="362" fill="' + C.text + '" font-size="14.5" font-weight="900">口径变更「新尺复评」护栏</text>';
+      s += '<text x="494" y="388" fill="' + C.muted + '" font-size="13.5">scoring_version 不同（如 v2.0 ≠ v2.1）禁止直接相减</text>';
+      s += '</svg>';
+      return hd("图 10 · 匿名复评取低合并与轮次 Delta 防退步护栏", "左：盲评防止锚定并严控分歧阈值；右：斜率图抓退步，口径变化禁止硬减", "复评与 Delta") + s;
+    },
+
+    /* ==================== FIG 11 (全宽 ≥13px) ==================== */
+    fig11: function () {
+      var app = (R.steam && R.steam.applicability) || {};
+      var th = (R.steam && R.steam.thresholds) || {};
+      var stRows = [
+        ["ST1", "安装启动退出与覆盖层", "干净安装 ≥" + th.st1_min_clean_install_runs + " 次 · 启动 ≥" + th.st1_min_session_minutes + "m"],
+        ["ST2", "性能与帧时间", "1080p ≥" + th.st2_min_fps_avg_1080p + "fps · P95 ≤" + th.st2_max_p95_frame_ms + "ms · Deck ≥" + th.st2_min_deck_fps_800p],
+        ["ST3", "1280×800 字号可读", "建议 ≥" + th.st3_min_text_px_1280x800 + "px（官方底线 " + th.st3_official_floor_px + "px）"],
+        ["ST4", "键鼠与手柄输入", "声明即全覆盖 · 手柄文本输入核验"],
+        ["ST5", "真人 5 小时试玩", "≥" + th.st5_min_testers + " 人 · 新内容中位 ≥" + th.st5_min_median_h + "h"],
+        ["ST6", "前 2 小时留存", "≥" + th.st6_min_testers + " 人 · 零软锁 · 继续率 ≥" + Math.round((th.st6_min_rate || 0.7) * 100) + "%"],
+        ["ST7", "Demo 合规与时长", "≥" + th.st7_min_testers + " 人 · 时长 " + (th.st7_range_min || [30, 60]).join("–") + " 分钟 · 无索评"],
+        ["ST8", "胶囊与库资产", "主视觉 3840×1240 安全区 · 全龄截图 ≥" + th.st8_min_all_ages_screenshots + " 张"],
+        ["ST9", "语言与本地化", "商店列出语言 ⊆ 构建内置（英+简中）"],
+        ["ST10", "内容调查与 AI 披露", "通用+成人问卷 · 预生成/实时 AI 如实披露"],
+        ["ST11", "系统需求与构建标识", "最低配置完整 · 送审构建号一致"],
+        ["ST12", "存档与云存档同步", "本地可靠保存 · 声明云存档须实测同步"]
+      ];
+
+      var rh = 28, headH = 36, tblH = headH + stRows.length * rh;
+      var s = '<svg viewBox="0 0 908 ' + (tblH + 136) + '">';
+      s += '<rect x="4" y="4" width="900" height="' + tblH + '" rx="10" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<rect x="4" y="4" width="900" height="' + headH + '" rx="10" fill="' + C.panel2 + '"/>';
+      s += '<rect x="4" y="' + (headH - 6) + '" width="900" height="10" fill="' + C.panel2 + '"/>';
+      var cols = [62, 236, 594, 698, 802, 904];
+      s += '<text x="16" y="27" fill="' + C.muted + '" font-size="13" font-weight="900">编号</text>';
+      s += '<text x="72" y="27" fill="' + C.muted + '" font-size="13" font-weight="900">检查项</text>';
+      s += '<text x="246" y="27" fill="' + C.muted + '" font-size="13" font-weight="900">核心量化要求（读自 PLAYTEST_RULES）</text>';
+      [["S0 公开页", 646], ["S1 Demo", 750], ["S2 正式版", 853]].forEach(function (h) {
+        s += '<text x="' + h[1] + '" y="27" text-anchor="middle" fill="' + C.text + '" font-size="13" font-weight="900">' + h[0] + '</text>';
+      });
+
+      stRows.forEach(function (r, i) {
+        var y = 4 + headH + i * rh;
+        if (i % 2 === 1) s += '<rect x="5" y="' + y + '" width="898" height="' + rh + '" fill="' + C.panel2 + '" fill-opacity="0.45"/>';
+        s += '<line x1="4" y1="' + y + '" x2="904" y2="' + y + '" stroke="' + C.line + '" stroke-width="1"/>';
+        s += '<text x="16" y="' + (y + 19) + '" fill="' + C.playInk + '" font-size="13" font-weight="900" class="mono">' + r[0] + '</text>';
+        s += '<text x="72" y="' + (y + 19) + '" fill="' + C.text + '" font-size="13" font-weight="800">' + r[1] + '</text>';
+        s += '<text x="246" y="' + (y + 19) + '" fill="' + C.muted + '" font-size="13">' + r[2] + '</text>';
+        [["S0", 602], ["S1", 706], ["S2", 810]].forEach(function (st) {
+          var status = (app[st[0]] && app[st[0]][r[0]]) || "not_applicable";
+          if (status === "check") {
+            s += pill(st[1], y + 3, 88, 22, C.passBg, C.pass, "必查", C.pass, 13, false);
+          } else {
+            s += '<rect x="' + st[1] + '" y="' + (y + 3) + '" width="88" height="22" rx="6" fill="none" stroke="' + C.line + '" stroke-width="1.3" stroke-dasharray="4 3"/>';
+            s += '<text x="' + (st[1] + 44) + '" y="' + (y + 18) + '" text-anchor="middle" fill="' + C.muted + '" font-size="13">— 不适用</text>';
+          }
+        });
+      });
+
+      // Bottom Steam Release Timeline
+      var ty0 = tblH + 20;
+      s += '<rect x="4" y="' + ty0 + '" width="900" height="108" rx="12" fill="' + C.panel + '" stroke="' + C.tech + '" stroke-width="2"/>';
+      s += '<text x="20" y="' + (ty0 + 26) + '" fill="' + C.techInk + '" font-size="14.5" font-weight="900">Steam 上市关键节奏与等待窗口（工具仅做检查，严禁自动外发提审）</text>';
+      var miles = [
+        ["① 即将推出页公开", "上线展示 ≥ 2 周", C.art],
+        ["② 账号与支付等待", "新主体约 21 天窗口", C.play],
+        ["③ Next Fest Demo", "提前约 3 周备审", C.warn],
+        ["④ 商店与构建审核", "预留 3–5 个工作日", C.pass]
+      ];
+      miles.forEach(function (m, i) {
+        var mx = 20 + i * 222, my = ty0 + 40;
+        s += '<rect x="' + mx + '" y="' + my + '" width="202" height="54" rx="8" fill="' + C.panel2 + '" stroke="' + m[2] + '" stroke-width="1.8"/>';
+        s += '<text x="' + (mx + 12) + '" y="' + (my + 22) + '" fill="' + C.text + '" font-size="13.5" font-weight="900">' + m[0] + '</text>';
+        s += '<text x="' + (mx + 12) + '" y="' + (my + 43) + '" fill="' + C.muted + '" font-size="13">' + m[1] + '</text>';
+        if (i < 3) s += arrow(mx + 204, my + 27, mx + 220, my + 27, C.muted, 2);
+      });
+      s += '</svg>';
+      return hd("图 11 · Steam S0 / S1 / S2 × ST1–ST12 适用矩阵与上市节奏", "清晰区分各阶段「必查」与「— 不适用」，避免在 S0/S1 阶段误卡正式发售项", "Steam 专档") + s;
+    },
+
+    /* ==================== FIG 12 (全宽 ≥13px) ==================== */
+    fig12: function () {
+      var minRev = (R.steam && R.steam.thresholds && R.steam.thresholds.human_calibration_min_reviewers) || 3;
+      var s = '<svg viewBox="0 0 908 492">';
+      // Left: 3-Layer Human Calibration Pyramid (3 stepped centered tiers)
+      s += '<rect x="6" y="8" width="538" height="476" rx="12" fill="' + C.panel + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<text x="24" y="38" fill="' + C.artInk + '" font-size="16" font-weight="900">三层真人校准金字塔（AI 严禁代答）</text>';
+
+      // Tier 3 (Top / Apex): D11A & Subjective
+      s += '<rect x="82" y="56" width="386" height="104" rx="12" fill="' + C.artBg + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += lockIcon(98, 69, 17, C.artInk);
+      s += '<text x="122" y="84" fill="' + C.artInk + '" font-size="15" font-weight="900">第三层 · D11A 与主观四维同轮逐项校准</text>';
+      s += '<text x="98" y="112" fill="' + C.text + '" font-size="13.5" font-weight="700">负责人 1 条 或 同轮 ≥ ' + minRev + ' 位不同真人独立评分</text>';
+      s += '<text x="98" y="138" fill="' + C.muted + '" font-size="13.5">唯一可解锁 4.0 纯 Bot 封顶与 Steam S2 门槛</text>';
+
+      s += arrow(275, 178, 275, 162, C.art, 2.4);
+
+      // Tier 2 (Middle): miniPXI 11 Constructs (names only, zero item wording!)
+      s += '<rect x="46" y="180" width="458" height="150" rx="12" fill="' + C.playBg + '" stroke="' + C.play + '" stroke-width="2.2"/>';
+      s += '<text x="64" y="206" fill="' + C.playInk + '" font-size="15" font-weight="900">第二层 · miniPXI 11 构念量表（-3 .. +3）</text>';
+      var pxi = ["掌控感", "挑战", "进度反馈", "视听吸引", "目标清晰", "意义", "好奇", "精通", "自主", "沉浸", "乐趣"];
+      pxi.forEach(function (name, i) {
+        var r = Math.floor(i / 4), c = i % 4;
+        var px = 64 + c * 106, py = 218 + r * 28;
+        s += pill(px, py, 98, 22, C.panel, C.line, name, C.text, 13, false);
+      });
+      s += '<text x="275" y="318" text-anchor="middle" fill="' + C.muted + '" font-size="13">官方来源：<tspan class="mono">playerexperienceinventory.org</tspan></text>';
+
+      s += arrow(275, 348, 275, 332, C.play, 2.4);
+
+      // Tier 1 (Base): Minimal 4 Questions
+      s += '<rect x="20" y="350" width="510" height="118" rx="12" fill="' + C.passBg + '" stroke="' + C.pass + '" stroke-width="2.2"/>';
+      s += '<text x="38" y="378" fill="' + C.pass + '" font-size="15" font-weight="900">第一层 · 最小必答四问（每轮真人试玩必采）</text>';
+      var qs = ["1. 会不会不耐烦？", "2. 手累与操作失误？", "3. 想不想再来一局？", "4. 哪一刻被卡住？"];
+      qs.forEach(function (q, i) {
+        var qx = 38 + (i % 2) * 242, qy = 392 + Math.floor(i / 2) * 34;
+        s += '<rect x="' + qx + '" y="' + qy + '" width="232" height="26" rx="6" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="1.3"/>';
+        s += '<text x="' + (qx + 10) + '" y="' + (qy + 18) + '" fill="' + C.text + '" font-size="13.5" font-weight="700">' + q + '</text>';
+      });
+
+      // Right: 3 Governance Rule Cards
+      var rules = [
+        ["规则一 · 审核人规范化去重", "姓名做 NFKC + 大小写与空白归一化", "同一位审核人多次提交只计 1 人，防止刷人数凑齐 " + minRev + " 人", C.play, C.playBg, C.playInk],
+        ["规则二 · 负责人优先采信", "同轮存在项目负责人校准记录时优先采用", "无负责人记录时，须凑齐 ≥ " + minRev + " 位不同真人的同轮评分", C.art, C.artBg, C.artInk],
+        ["规则三 · 分差 > 1.0 差异留痕", "当真人分与 Bot 分差值 > 1.0 时", "直接采用真人校准分，并在 REPORT.md 记录偏差原因", C.warn, C.warnBg, C.techInk]
+      ];
+      rules.forEach(function (ru, i) {
+        var ry = 8 + i * 164;
+        s += '<rect x="562" y="' + ry + '" width="340" height="148" rx="12" fill="' + C.panel + '" stroke="' + ru[3] + '" stroke-width="2.2"/>';
+        s += '<rect x="562" y="' + ry + '" width="340" height="36" rx="12" fill="' + ru[4] + '"/>';
+        s += '<rect x="562" y="' + (ry + 24) + '" width="340" height="12" fill="' + ru[4] + '"/>';
+        s += '<text x="578" y="' + (ry + 24) + '" fill="' + ru[5] + '" font-size="14.5" font-weight="900">' + ru[0] + '</text>';
+        s += '<text x="578" y="' + (ry + 68) + '" fill="' + C.text + '" font-size="13.5" font-weight="800">' + ru[1] + '</text>';
+        s += '<text x="578" y="' + (ry + 98) + '" fill="' + C.muted + '" font-size="13">' + ru[2].slice(0, 22) + '</text>';
+        s += '<text x="578" y="' + (ry + 120) + '" fill="' + C.muted + '" font-size="13">' + ru[2].slice(22) + '</text>';
+      });
+      s += '</svg>';
+      return hd("图 12 · 三层真人校准金字塔与去重采信规则", "仅列 miniPXI 11 构念名与官方来源（不含任何题面原文）；负责人 1 条或同轮 ≥3 位不同真人解锁主观上限", "真人校准") + s;
+    }
+  };
+
+  var host = document.getElementById("fig");
+  if (TWO_COL[figId]) host.classList.add("two-col");
+  var build = builders[figId];
+  if (!build) {
+    host.textContent = "Unknown figure: " + figId;
+    throw new Error("Unknown figure: " + figId);
+  }
+  host.innerHTML = build();
+  window.FIG_READY = true;
+})();
+</script>
+</body>
+</html>

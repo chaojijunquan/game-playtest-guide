@@ -1,0 +1,119 @@
+{
+  "calibrated": true,
+  "calibration": {
+    "records": [
+      {
+        "A1": 3.5,
+        "A2": 3.5,
+        "A3": 3.5,
+        "A4": 3.5,
+        "A5": 3.5,
+        "A6": 3.5,
+        "dimensions": {
+          "D10": 4.5,
+          "D11A": 3.5,
+          "D11B": 4.5,
+          "D3": 4.5
+        },
+        "evidence": "shots/g1-calibration.png",
+        "reason": "同轮完整逐维真人校准记录",
+        "reviewer": "owner-lin",
+        "reviewer_type": "owner",
+        "round": "g1"
+      }
+    ]
+  },
+  "dims": {
+    "D1": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D10": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D11A": {
+      "evidence": "E3",
+      "score": 3.5,
+      "subanchors": {
+        "A1": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a1.png",
+          "score": 3.5
+        },
+        "A2": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a2.png",
+          "score": 3.5
+        },
+        "A3": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a3.png",
+          "score": 3.5
+        },
+        "A4": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a4.png",
+          "score": 3.5
+        },
+        "A5": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a5.png",
+          "score": 3.5
+        },
+        "A6": {
+          "evidence": "E3",
+          "reason": "金样例子锚点取证",
+          "reference": "shots/a6.png",
+          "score": 3.5
+        }
+      }
+    },
+    "D11B": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D12": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D2": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D3": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D4": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D5": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D6": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D7": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D8": {
+      "evidence": "E3",
+      "score": 4.5
+    },
+    "D9": {
+      "evidence": "E3",
+      "score": 4.5
+    }
+  },
+  "platform": "poki"
+}

@@ -1,0 +1,2432 @@
+{
+  "bot_only_ceiling": 4.51,
+  "calibrated": true,
+  "calibration": {
+    "has_owner": true,
+    "human_reviewers": [],
+    "min_reviewers": 3,
+    "owner_reviewers": [
+      "owner-lin"
+    ],
+    "qualifying_round": "g4",
+    "reason": "已通过同轮 owner 校准（owner-lin；解锁：D3, D10, D11A, D11B）",
+    "records": [
+      {
+        "A1": 5,
+        "A2": 5,
+        "A3": 5,
+        "A4": 5,
+        "A5": 5,
+        "A6": 5,
+        "dimensions": {
+          "D10": 5,
+          "D11A": 5,
+          "D11B": 5,
+          "D3": 5
+        },
+        "evidence": "shots/g4-calibration.png",
+        "reason": "同轮完整逐维真人校准记录",
+        "reviewer": "owner-lin",
+        "reviewer_type": "owner",
+        "round": "g4"
+      }
+    ],
+    "subanchor_scores": {
+      "A1": 5.0,
+      "A2": 5.0,
+      "A3": 5.0,
+      "A4": 5.0,
+      "A5": 5.0,
+      "A6": 5.0
+    },
+    "subjective_dim_unlocks": {
+      "D10": true,
+      "D11A": true,
+      "D11B": true,
+      "D3": true
+    },
+    "valid": true
+  },
+  "d11a": {
+    "calibration_divergences": [],
+    "cap_reasons": [],
+    "effective_score": 5.0,
+    "lookalike_p0": false,
+    "lookalike_veto": false,
+    "measured_weight": 100,
+    "missing_subanchors": [],
+    "p0_drafts": [],
+    "raw_score": 5.0,
+    "sample_insufficient": false,
+    "subanchors": {
+      "A1": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 20
+      },
+      "A2": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 20
+      },
+      "A3": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 20
+      },
+      "A4": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 15
+      },
+      "A5": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 10
+      },
+      "A6": {
+        "cap_reasons": [],
+        "deduction_note": "",
+        "effective_score": 5.0,
+        "evidence_level": "E3",
+        "raw_score": 5.0,
+        "weight": 15
+      }
+    }
+  },
+  "dims": {
+    "D1": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D10": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D11A": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.3,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "subanchors": {
+        "A1": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 20
+        },
+        "A2": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 20
+        },
+        "A3": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 20
+        },
+        "A4": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 15
+        },
+        "A5": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 10
+        },
+        "A6": {
+          "cap_reasons": [],
+          "deduction_note": "",
+          "effective_score": 5.0,
+          "evidence_level": "E3",
+          "raw_score": 5.0,
+          "weight": 15
+        }
+      },
+      "weight": 30
+    },
+    "D11B": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D12": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.1,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 10
+    },
+    "D2": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D3": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.08,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 8
+    },
+    "D4": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D5": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D6": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.06,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 6
+    },
+    "D7": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.05,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 5
+    },
+    "D8": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.04,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 4
+    },
+    "D9": {
+      "cap_reasons": [],
+      "deduction_note": "",
+      "effective_score": 5.0,
+      "effective_weight": 0.03,
+      "evidence_level": "E3",
+      "not_applicable": false,
+      "raw_score": 5.0,
+      "sample_insufficient": false,
+      "weight": 3
+    }
+  },
+  "gate": {
+    "blocking_reasons": [
+      "否决项 lookalike_majority 未测（未测不放行）",
+      "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+      "否决项 chinese_only_ui 未测（未测不放行）",
+      "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+      "否决项 capsule_disallowed_content 未测（未测不放行）",
+      "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+      "否决项 store_build_mismatch 未测（未测不放行）",
+      "否决项 install_launch_exit_fail 未测（未测不放行）",
+      "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+      "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+      "否决项 input_incomplete 未测（未测不放行）",
+      "否决项 first_2h_softlock_or_retention_fail 未测（未测不放行）",
+      "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+      "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+      "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+      "ST3 1280x800 最小字高未测",
+      "S2 必填项 input.gamepad_text_input_ok 未测",
+      "input.kbm_full 未测；input.kbm_rebinding 未测；input.controller_full 未测；input.controller_default_config_all_content 未测；input.glyphs_match_device 未测；S2 必填项 input.gamepad_text_input_ok 未测",
+      "ST5 真人 5 小时去重有效证据仅 0 人，要求 >= 3 人",
+      "ST6 前 2 小时留存去重有效样本 0 人，要求 >= 4 人且每条须含录像路径",
+      "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+      "ST9 languages_listed / languages_in_build 未测",
+      "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+      "build.min_spec 未填；build.build_id 未填",
+      "build.local_save_ok 未测；build.steam_cloud_declared 未测"
+    ],
+    "bot_only_ceiling": 4.51,
+    "change_log": [],
+    "checks": [
+      {
+        "detail": "加权总分 5.00 >= 4.50",
+        "id": "weighted_score",
+        "label": "加权总分",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D11A=5.00 >= 底线 4.2",
+        "id": "d11a_min",
+        "label": "D11A 美术品质底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "A1–A6 全部达标",
+        "id": "d11a_subanchors",
+        "label": "D11A 子锚点 A1–A6 底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D3=5.00 >= 4.0",
+        "id": "d3_min",
+        "label": "D3 打击感底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "玩法组小计 5.00 >= 4.4",
+        "id": "gameplay_group_min",
+        "label": "玩法组小计",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "全部适用维度 >= 4.0",
+        "id": "all_dims_min",
+        "label": "全维底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D12=5.00 >= 4.5",
+        "id": "d12_min",
+        "label": "D12 稳定与技术底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "D2=5.00 >= 4.5",
+        "id": "d2_min",
+        "label": "D2 操控响应底线",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "全部适用维度达到平台逐维目标",
+        "id": "dimension_targets",
+        "label": "平台逐维目标",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+        "id": "core_dims_tested",
+        "label": "核心维度完整取证",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "已通过同轮 owner 校准（owner-lin；解锁：D3, D10, D11A, D11B）",
+        "id": "human_calibration",
+        "label": "真人评分校准",
+        "section": "score",
+        "status": "pass"
+      },
+      {
+        "detail": "正常负载 0 报错",
+        "id": "normal_load_errors",
+        "label": "正常负载 0 报错",
+        "section": "quality",
+        "status": "pass"
+      },
+      {
+        "detail": "无活跃已确认 P0 或阻断 B",
+        "id": "active_p0_or_blocking_bug",
+        "label": "活跃确认 P0/阻断故障",
+        "section": "quality",
+        "status": "pass"
+      },
+      {
+        "detail": "否决项 error_or_crash 已查无问题",
+        "id": "veto_error_or_crash",
+        "label": "否决项 error_or_crash",
+        "section": "veto",
+        "status": "pass"
+      },
+      {
+        "detail": "否决项 lookalike_majority 未测（未测不放行）",
+        "id": "veto_lookalike_majority",
+        "label": "否决项 lookalike_majority",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "id": "veto_ai_watermark_or_garbled_text",
+        "label": "否决项 ai_watermark_or_garbled_text",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 chinese_only_ui 未测（未测不放行）",
+        "id": "veto_chinese_only_ui",
+        "label": "否决项 chinese_only_ui",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+        "id": "veto_d11a_below_floor_or_core_untested",
+        "label": "否决项 d11a_below_floor_or_core_untested",
+        "section": "veto",
+        "status": "pass"
+      },
+      {
+        "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+        "id": "veto_active_p0_or_blocking_bug",
+        "label": "否决项 active_p0_or_blocking_bug",
+        "section": "veto",
+        "status": "pass"
+      },
+      {
+        "detail": "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+        "id": "veto_ai_disclosure_missing_or_false",
+        "label": "否决项 ai_disclosure_missing_or_false",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 capsule_disallowed_content 未测（未测不放行）",
+        "id": "veto_capsule_disallowed_content",
+        "label": "否决项 capsule_disallowed_content",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+        "id": "veto_screenshots_or_trailer_invalid",
+        "label": "否决项 screenshots_or_trailer_invalid",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 store_build_mismatch 未测（未测不放行）",
+        "id": "veto_store_build_mismatch",
+        "label": "否决项 store_build_mismatch",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 install_launch_exit_fail 未测（未测不放行）",
+        "id": "veto_install_launch_exit_fail",
+        "label": "否决项 install_launch_exit_fail",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+        "id": "veto_review_prompt_ads_paid_demo",
+        "label": "否决项 review_prompt_ads_paid_demo",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+        "id": "veto_blockchain_or_unlicensed_assets",
+        "label": "否决项 blockchain_or_unlicensed_assets",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 input_incomplete 未测（未测不放行）",
+        "id": "veto_input_incomplete",
+        "label": "否决项 input_incomplete",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "否决项 first_2h_softlock_or_retention_fail 未测（未测不放行）",
+        "id": "veto_first_2h_softlock_or_retention_fail",
+        "label": "否决项 first_2h_softlock_or_retention_fail",
+        "section": "veto",
+        "status": "untested"
+      },
+      {
+        "detail": "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "id": "steam_st1_overlay",
+        "label": "Steam ST1 覆盖层（Shift+Tab）",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "id": "steam_st1",
+        "label": "Steam ST1 安装启动退出",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+        "id": "steam_st2",
+        "label": "Steam ST2 性能与帧时间",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "ST3 1280x800 最小字高未测",
+        "id": "steam_st3",
+        "label": "Steam ST3 字号可读性",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "S2 必填项 input.gamepad_text_input_ok 未测",
+        "id": "steam_st4_gamepad_text",
+        "label": "Steam ST4 手柄文字输入",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "input.kbm_full 未测；input.kbm_rebinding 未测；input.controller_full 未测；input.controller_default_config_all_content 未测；input.glyphs_match_device 未测；S2 必填项 input.gamepad_text_input_ok 未测",
+        "id": "steam_st4",
+        "label": "Steam ST4 输入完整性",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "ST5 真人 5 小时去重有效证据仅 0 人，要求 >= 3 人",
+        "id": "steam_st5",
+        "label": "Steam ST5 真人 5 小时试玩",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "ST6 前 2 小时留存去重有效样本 0 人，要求 >= 4 人且每条须含录像路径",
+        "id": "steam_st6",
+        "label": "Steam ST6 前 2 小时留存",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "S2 档不适用 ST7",
+        "id": "steam_st7",
+        "label": "Steam ST7 Demo 合规与体验时长",
+        "section": "steam",
+        "status": "not_applicable"
+      },
+      {
+        "detail": "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+        "id": "steam_st8",
+        "label": "Steam ST8 商店素材与预告片",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "ST9 languages_listed / languages_in_build 未测",
+        "id": "steam_st9",
+        "label": "Steam ST9 语言核验",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+        "id": "steam_st10",
+        "label": "Steam ST10 内容调查与 AI 披露",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "build.min_spec 未填；build.build_id 未填",
+        "id": "steam_st11",
+        "label": "Steam ST11 最低配置与构建标识",
+        "section": "steam",
+        "status": "untested"
+      },
+      {
+        "detail": "build.local_save_ok 未测；build.steam_cloud_declared 未测",
+        "id": "steam_st12",
+        "label": "Steam ST12 存档与云同步",
+        "section": "steam",
+        "status": "untested"
+      }
+    ],
+    "external_action_notice": "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，均须「制作人 / 项目负责人（Owner）」逐次批准。",
+    "group_scores": {
+      "art": 5.0,
+      "gameplay": 5.0,
+      "uxtech": 5.0
+    },
+    "incomplete": false,
+    "legacy_equal_avg": 5.0,
+    "measured_avg": 5.0,
+    "platform_profile": "steam_release",
+    "scoring_version": "v2.1-scheme-a",
+    "stage": "S2",
+    "status": "untested",
+    "weighted_score": 5.0,
+    "weighted_score_display": 5.0
+  },
+  "gates": {
+    "internal": {
+      "blocking_reasons": [],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.00",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 3.5",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 3.5",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 5.00 >= 3.8",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.0",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.0",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "internal 档不启用逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（内部档仅警告）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "warning"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（内部档仅警告）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "warning"
+        },
+        {
+          "detail": "否决项 chinese_only_ui 未测（内部档仅警告）",
+          "id": "veto_chinese_only_ui",
+          "label": "否决项 chinese_only_ui",
+          "section": "veto",
+          "status": "warning"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        }
+      ],
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "internal",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "pass",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "ios": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 chinese_only_ui 未测（未测不放行）",
+        "否决项 placeholder_content 未测（未测不放行）",
+        "否决项 remote_resources 未测（未测不放行）",
+        "否决项 privacy_policy_missing 未测（未测不放行）",
+        "否决项 att_tracking 未测（未测不放行）",
+        "否决项 non_iap_unlock 未测（未测不放行）",
+        "否决项 metadata_other_platform 未测（未测不放行）",
+        "否决项 china_storefront_without_license 未测（未测不放行）",
+        "否决项 duplicate_bundle_id 未测（未测不放行）"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.30",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 5.00 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 chinese_only_ui 未测（未测不放行）",
+          "id": "veto_chinese_only_ui",
+          "label": "否决项 chinese_only_ui",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 placeholder_content 未测（未测不放行）",
+          "id": "veto_placeholder_content",
+          "label": "否决项 placeholder_content",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 remote_resources 未测（未测不放行）",
+          "id": "veto_remote_resources",
+          "label": "否决项 remote_resources",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 privacy_policy_missing 未测（未测不放行）",
+          "id": "veto_privacy_policy_missing",
+          "label": "否决项 privacy_policy_missing",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 att_tracking 未测（未测不放行）",
+          "id": "veto_att_tracking",
+          "label": "否决项 att_tracking",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 non_iap_unlock 未测（未测不放行）",
+          "id": "veto_non_iap_unlock",
+          "label": "否决项 non_iap_unlock",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 metadata_other_platform 未测（未测不放行）",
+          "id": "veto_metadata_other_platform",
+          "label": "否决项 metadata_other_platform",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 china_storefront_without_license 未测（未测不放行）",
+          "id": "veto_china_storefront_without_license",
+          "label": "否决项 china_storefront_without_license",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 duplicate_bundle_id 未测（未测不放行）",
+          "id": "veto_duplicate_bundle_id",
+          "label": "否决项 duplicate_bundle_id",
+          "section": "veto",
+          "status": "untested"
+        }
+      ],
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "ios",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "poki": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 chinese_only_ui 未测（未测不放行）",
+        "否决项 external_requests 未测（未测不放行）",
+        "否决项 sdk_event_violation 未测（未测不放行）",
+        "否决项 desktop_16_9_not_filled 未测（未测不放行）",
+        "否决项 adblock_or_incognito_unplayable 未测（未测不放行）",
+        "否决项 iap_or_third_party_ads 未测（未测不放行）",
+        "否决项 reward_ad_ui 未测（未测不放行）",
+        "否决项 splash_brand 未测（未测不放行）",
+        "否决项 no_static_thumbnail 未测（未测不放行）"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 5.00 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 chinese_only_ui 未测（未测不放行）",
+          "id": "veto_chinese_only_ui",
+          "label": "否决项 chinese_only_ui",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 external_requests 未测（未测不放行）",
+          "id": "veto_external_requests",
+          "label": "否决项 external_requests",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 sdk_event_violation 未测（未测不放行）",
+          "id": "veto_sdk_event_violation",
+          "label": "否决项 sdk_event_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 desktop_16_9_not_filled 未测（未测不放行）",
+          "id": "veto_desktop_16_9_not_filled",
+          "label": "否决项 desktop_16_9_not_filled",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 adblock_or_incognito_unplayable 未测（未测不放行）",
+          "id": "veto_adblock_or_incognito_unplayable",
+          "label": "否决项 adblock_or_incognito_unplayable",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 iap_or_third_party_ads 未测（未测不放行）",
+          "id": "veto_iap_or_third_party_ads",
+          "label": "否决项 iap_or_third_party_ads",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 reward_ad_ui 未测（未测不放行）",
+          "id": "veto_reward_ad_ui",
+          "label": "否决项 reward_ad_ui",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 splash_brand 未测（未测不放行）",
+          "id": "veto_splash_brand",
+          "label": "否决项 splash_brand",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 no_static_thumbnail 未测（未测不放行）",
+          "id": "veto_no_static_thumbnail",
+          "label": "否决项 no_static_thumbnail",
+          "section": "veto",
+          "status": "untested"
+        }
+      ],
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "poki",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "steam_demo": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 chinese_only_ui 未测（未测不放行）",
+        "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+        "否决项 capsule_disallowed_content 未测（未测不放行）",
+        "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+        "否决项 store_build_mismatch 未测（未测不放行）",
+        "否决项 install_launch_exit_fail 未测（未测不放行）",
+        "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+        "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+        "否决项 input_incomplete 未测（未测不放行）",
+        "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+        "ST3 1280x800 最小字高未测",
+        "input.kbm_full 未测；input.kbm_rebinding 未测",
+        "demo.is_free 未测；demo.has_iap 未测；demo.has_ads 未测；demo.asks_for_review 未测；demo.capsule_marked_demo 未测；demo.is_part_of_full_game 未测；demo.ends_with_hook 未测；ST7 Demo 真人样本 0 人，要求 >= 3 人；demo.median_playtime_min 未测",
+        "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+        "ST9 languages_listed / languages_in_build 未测",
+        "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+        "build.min_spec 未填；build.build_id 未填"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 5.00 >= 4.0",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 chinese_only_ui 未测（未测不放行）",
+          "id": "veto_chinese_only_ui",
+          "label": "否决项 chinese_only_ui",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+          "id": "veto_ai_disclosure_missing_or_false",
+          "label": "否决项 ai_disclosure_missing_or_false",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 capsule_disallowed_content 未测（未测不放行）",
+          "id": "veto_capsule_disallowed_content",
+          "label": "否决项 capsule_disallowed_content",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+          "id": "veto_screenshots_or_trailer_invalid",
+          "label": "否决项 screenshots_or_trailer_invalid",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 store_build_mismatch 未测（未测不放行）",
+          "id": "veto_store_build_mismatch",
+          "label": "否决项 store_build_mismatch",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 install_launch_exit_fail 未测（未测不放行）",
+          "id": "veto_install_launch_exit_fail",
+          "label": "否决项 install_launch_exit_fail",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+          "id": "veto_review_prompt_ads_paid_demo",
+          "label": "否决项 review_prompt_ads_paid_demo",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+          "id": "veto_blockchain_or_unlicensed_assets",
+          "label": "否决项 blockchain_or_unlicensed_assets",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 input_incomplete 未测（未测不放行）",
+          "id": "veto_input_incomplete",
+          "label": "否决项 input_incomplete",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "S1 档不适用否决项 first_2h_softlock_or_retention_fail",
+          "id": "veto_first_2h_softlock_or_retention_fail",
+          "label": "否决项 first_2h_softlock_or_retention_fail",
+          "section": "veto",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+          "id": "steam_st1_overlay",
+          "label": "Steam ST1 覆盖层（Shift+Tab）",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+          "id": "steam_st1",
+          "label": "Steam ST1 安装启动退出",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+          "id": "steam_st2",
+          "label": "Steam ST2 性能与帧时间",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST3 1280x800 最小字高未测",
+          "id": "steam_st3",
+          "label": "Steam ST3 字号可读性",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "S1 档 gamepad_text_input_ok 选填",
+          "id": "steam_st4_gamepad_text",
+          "label": "Steam ST4 手柄文字输入",
+          "section": "steam",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "input.kbm_full 未测；input.kbm_rebinding 未测",
+          "id": "steam_st4",
+          "label": "Steam ST4 输入完整性",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "S1 档不适用 ST5",
+          "id": "steam_st5",
+          "label": "Steam ST5 真人 5 小时试玩证据",
+          "section": "steam",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "S1 档不适用 ST6",
+          "id": "steam_st6",
+          "label": "Steam ST6 前 2 小时留存",
+          "section": "steam",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "demo.is_free 未测；demo.has_iap 未测；demo.has_ads 未测；demo.asks_for_review 未测；demo.capsule_marked_demo 未测；demo.is_part_of_full_game 未测；demo.ends_with_hook 未测；ST7 Demo 真人样本 0 人，要求 >= 3 人；demo.median_playtime_min 未测",
+          "id": "steam_st7",
+          "label": "Steam ST7 Demo 试玩检查",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+          "id": "steam_st8",
+          "label": "Steam ST8 商店素材与预告片",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST9 languages_listed / languages_in_build 未测",
+          "id": "steam_st9",
+          "label": "Steam ST9 语言核验",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+          "id": "steam_st10",
+          "label": "Steam ST10 内容调查与 AI 披露",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "build.min_spec 未填；build.build_id 未填",
+          "id": "steam_st11",
+          "label": "Steam ST11 最低配置与构建标识",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "S1 档不适用 ST12",
+          "id": "steam_st12",
+          "label": "Steam ST12 本地存档与云存档",
+          "section": "steam",
+          "status": "not_applicable"
+        }
+      ],
+      "external_action_notice": "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，均须「制作人 / 项目负责人（Owner）」逐次批准。",
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "steam_demo",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": "S1",
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "steam_release": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 chinese_only_ui 未测（未测不放行）",
+        "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+        "否决项 capsule_disallowed_content 未测（未测不放行）",
+        "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+        "否决项 store_build_mismatch 未测（未测不放行）",
+        "否决项 install_launch_exit_fail 未测（未测不放行）",
+        "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+        "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+        "否决项 input_incomplete 未测（未测不放行）",
+        "否决项 first_2h_softlock_or_retention_fail 未测（未测不放行）",
+        "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+        "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+        "ST3 1280x800 最小字高未测",
+        "S2 必填项 input.gamepad_text_input_ok 未测",
+        "input.kbm_full 未测；input.kbm_rebinding 未测；input.controller_full 未测；input.controller_default_config_all_content 未测；input.glyphs_match_device 未测；S2 必填项 input.gamepad_text_input_ok 未测",
+        "ST5 真人 5 小时去重有效证据仅 0 人，要求 >= 3 人",
+        "ST6 前 2 小时留存去重有效样本 0 人，要求 >= 4 人且每条须含录像路径",
+        "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+        "ST9 languages_listed / languages_in_build 未测",
+        "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+        "build.min_spec 未填；build.build_id 未填",
+        "build.local_save_ok 未测；build.steam_cloud_declared 未测"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.50",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 4.2",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "玩法组小计 5.00 >= 4.4",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度 >= 4.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "已通过同轮 owner 校准（owner-lin；解锁：D3, D10, D11A, D11B）",
+          "id": "human_calibration",
+          "label": "真人评分校准",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 chinese_only_ui 未测（未测不放行）",
+          "id": "veto_chinese_only_ui",
+          "label": "否决项 chinese_only_ui",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 ai_disclosure_missing_or_false 未测（未测不放行）",
+          "id": "veto_ai_disclosure_missing_or_false",
+          "label": "否决项 ai_disclosure_missing_or_false",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 capsule_disallowed_content 未测（未测不放行）",
+          "id": "veto_capsule_disallowed_content",
+          "label": "否决项 capsule_disallowed_content",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 screenshots_or_trailer_invalid 未测（未测不放行）",
+          "id": "veto_screenshots_or_trailer_invalid",
+          "label": "否决项 screenshots_or_trailer_invalid",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 store_build_mismatch 未测（未测不放行）",
+          "id": "veto_store_build_mismatch",
+          "label": "否决项 store_build_mismatch",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 install_launch_exit_fail 未测（未测不放行）",
+          "id": "veto_install_launch_exit_fail",
+          "label": "否决项 install_launch_exit_fail",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 review_prompt_ads_paid_demo 未测（未测不放行）",
+          "id": "veto_review_prompt_ads_paid_demo",
+          "label": "否决项 review_prompt_ads_paid_demo",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 blockchain_or_unlicensed_assets 未测（未测不放行）",
+          "id": "veto_blockchain_or_unlicensed_assets",
+          "label": "否决项 blockchain_or_unlicensed_assets",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 input_incomplete 未测（未测不放行）",
+          "id": "veto_input_incomplete",
+          "label": "否决项 input_incomplete",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 first_2h_softlock_or_retention_fail 未测（未测不放行）",
+          "id": "veto_first_2h_softlock_or_retention_fail",
+          "label": "否决项 first_2h_softlock_or_retention_fail",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+          "id": "steam_st1_overlay",
+          "label": "Steam ST1 覆盖层（Shift+Tab）",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "clean_install_runs 未测；launched_via_steam_5min 未测；menu_exit_ok 未测；third_party_installer 未测；redistributables_ok 未测；clean_install_win64_ok 未测；crash_count 未测；error_count 未测；build.platforms 未测；ST1 Steam 覆盖层未测（steam_overlay_ok 为 null）",
+          "id": "steam_st1",
+          "label": "Steam ST1 安装启动退出",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "min_spec_fps_avg_1080p 未测；min_spec_p95_frame_ms 未测",
+          "id": "steam_st2",
+          "label": "Steam ST2 性能与帧时间",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST3 1280x800 最小字高未测",
+          "id": "steam_st3",
+          "label": "Steam ST3 字号可读性",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "S2 必填项 input.gamepad_text_input_ok 未测",
+          "id": "steam_st4_gamepad_text",
+          "label": "Steam ST4 手柄文字输入",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "input.kbm_full 未测；input.kbm_rebinding 未测；input.controller_full 未测；input.controller_default_config_all_content 未测；input.glyphs_match_device 未测；S2 必填项 input.gamepad_text_input_ok 未测",
+          "id": "steam_st4",
+          "label": "Steam ST4 输入完整性",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST5 真人 5 小时去重有效证据仅 0 人，要求 >= 3 人",
+          "id": "steam_st5",
+          "label": "Steam ST5 真人 5 小时试玩",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST6 前 2 小时留存去重有效样本 0 人，要求 >= 4 人且每条须含录像路径",
+          "id": "steam_st6",
+          "label": "Steam ST6 前 2 小时留存",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "S2 档不适用 ST7",
+          "id": "steam_st7",
+          "label": "Steam ST7 Demo 合规与体验时长",
+          "section": "steam",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "store_assets.header_capsule 未测；store_assets.small_capsule 未测；store_assets.main_capsule 未测；store_assets.vertical_capsule 未测；store_assets.library_capsule 未测；store_assets.library_header 未测；store_assets.library_hero 未测；store_assets.library_logo 未测；store_assets.screenshots 未测；store_assets.trailer 未测；store_assets.tags_count 未测；store_assets.english_text_filled 未测；store_assets.description_matches_build 未测",
+          "id": "steam_st8",
+          "label": "Steam ST8 商店素材与预告片",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "ST9 languages_listed / languages_in_build 未测",
+          "id": "steam_st9",
+          "label": "Steam ST9 语言核验",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "content_survey.general_done 未测；content_survey.mature_done 未测；content_survey.has_mature_content 为 null（未测）；ai_disclosure.uses_pregenerated_ai 未测；ai_disclosure.uses_live_generated_ai 未测；ai_disclosure.ledger_path 未填；ai_disclosure.ledger_matches_survey 未测；ai_disclosure.watermark_or_prompt_residue 未测；ai_disclosure.rights_cleared 未测",
+          "id": "steam_st10",
+          "label": "Steam ST10 内容调查与 AI 披露",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "build.min_spec 未填；build.build_id 未填",
+          "id": "steam_st11",
+          "label": "Steam ST11 最低配置与构建标识",
+          "section": "steam",
+          "status": "untested"
+        },
+        {
+          "detail": "build.local_save_ok 未测；build.steam_cloud_declared 未测",
+          "id": "steam_st12",
+          "label": "Steam ST12 存档与云同步",
+          "section": "steam",
+          "status": "untested"
+        }
+      ],
+      "external_action_notice": "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，均须「制作人 / 项目负责人（Owner）」逐次批准。",
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "steam_release",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": "S2",
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "wechat": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 similar_code 未测（未测不放行）",
+        "否决项 no_designed_ui_or_sfx 未测（未测不放行）",
+        "否决项 main_package_over_4mb_or_remote_cdn 未测（未测不放行）",
+        "否决项 iap_entry 未测（未测不放行）",
+        "否决项 induced_share 未测（未测不放行）",
+        "否决项 ad_violation 未测（未测不放行）",
+        "否决项 name_violation 未测（未测不放行）",
+        "否决项 category_violation 未测（未测不放行）",
+        "否决项 no_age_tip_or_privacy 未测（未测不放行）",
+        "否决项 gambling_elements 未测（未测不放行）",
+        "evidence.wechat.perf_score 未测（要求 >= 80）",
+        "evidence.wechat.main_package_mb 未测（要求 <= 4.0MB）"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.00",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 3.5",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 3.5",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "wechat 不单独设玩法组小计线",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "全部适用维度 >= 3.0",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 similar_code 未测（未测不放行）",
+          "id": "veto_similar_code",
+          "label": "否决项 similar_code",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 no_designed_ui_or_sfx 未测（未测不放行）",
+          "id": "veto_no_designed_ui_or_sfx",
+          "label": "否决项 no_designed_ui_or_sfx",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 main_package_over_4mb_or_remote_cdn 未测（未测不放行）",
+          "id": "veto_main_package_over_4mb_or_remote_cdn",
+          "label": "否决项 main_package_over_4mb_or_remote_cdn",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 iap_entry 未测（未测不放行）",
+          "id": "veto_iap_entry",
+          "label": "否决项 iap_entry",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 induced_share 未测（未测不放行）",
+          "id": "veto_induced_share",
+          "label": "否决项 induced_share",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ad_violation 未测（未测不放行）",
+          "id": "veto_ad_violation",
+          "label": "否决项 ad_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 name_violation 未测（未测不放行）",
+          "id": "veto_name_violation",
+          "label": "否决项 name_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 category_violation 未测（未测不放行）",
+          "id": "veto_category_violation",
+          "label": "否决项 category_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 no_age_tip_or_privacy 未测（未测不放行）",
+          "id": "veto_no_age_tip_or_privacy",
+          "label": "否决项 no_age_tip_or_privacy",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 gambling_elements 未测（未测不放行）",
+          "id": "veto_gambling_elements",
+          "label": "否决项 gambling_elements",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "evidence.wechat.perf_score 未测（要求 >= 80）",
+          "id": "wechat_perf_score",
+          "label": "微信性能分",
+          "section": "wechat",
+          "status": "untested"
+        },
+        {
+          "detail": "evidence.wechat.main_package_mb 未测（要求 <= 4.0MB）",
+          "id": "wechat_main_package_mb",
+          "label": "微信主包体积",
+          "section": "wechat",
+          "status": "untested"
+        }
+      ],
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "wechat",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    },
+    "wechat_ua": {
+      "blocking_reasons": [
+        "否决项 lookalike_majority 未测（未测不放行）",
+        "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+        "否决项 similar_code 未测（未测不放行）",
+        "否决项 no_designed_ui_or_sfx 未测（未测不放行）",
+        "否决项 main_package_over_4mb_or_remote_cdn 未测（未测不放行）",
+        "否决项 iap_entry 未测（未测不放行）",
+        "否决项 induced_share 未测（未测不放行）",
+        "否决项 ad_violation 未测（未测不放行）",
+        "否决项 name_violation 未测（未测不放行）",
+        "否决项 category_violation 未测（未测不放行）",
+        "否决项 no_age_tip_or_privacy 未测（未测不放行）",
+        "否决项 gambling_elements 未测（未测不放行）",
+        "evidence.wechat.perf_score 未测（要求 >= 80）",
+        "evidence.wechat.main_package_mb 未测（要求 <= 4.0MB）"
+      ],
+      "bot_only_ceiling": 4.51,
+      "change_log": [],
+      "checks": [
+        {
+          "detail": "加权总分 5.00 >= 4.20",
+          "id": "weighted_score",
+          "label": "加权总分",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D11A=5.00 >= 底线 4.0",
+          "id": "d11a_min",
+          "label": "D11A 美术品质底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "A1–A6 全部达标",
+          "id": "d11a_subanchors",
+          "label": "D11A 子锚点 A1–A6 底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D3=5.00 >= 4.0",
+          "id": "d3_min",
+          "label": "D3 打击感底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "wechat_ua 不单独设玩法组小计线",
+          "id": "gameplay_group_min",
+          "label": "玩法组小计",
+          "section": "score",
+          "status": "not_applicable"
+        },
+        {
+          "detail": "全部适用维度 >= 3.5",
+          "id": "all_dims_min",
+          "label": "全维底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D12=5.00 >= 4.5",
+          "id": "d12_min",
+          "label": "D12 稳定与技术底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "D2=5.00 >= 4.5",
+          "id": "d2_min",
+          "label": "D2 操控响应底线",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "全部适用维度达到平台逐维目标",
+          "id": "dimension_targets",
+          "label": "平台逐维目标",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "核心维 (D1, D2, D11A, D12) 均已取证",
+          "id": "core_dims_tested",
+          "label": "核心维度完整取证",
+          "section": "score",
+          "status": "pass"
+        },
+        {
+          "detail": "正常负载 0 报错",
+          "id": "normal_load_errors",
+          "label": "正常负载 0 报错",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "无活跃已确认 P0 或阻断 B",
+          "id": "active_p0_or_blocking_bug",
+          "label": "活跃确认 P0/阻断故障",
+          "section": "quality",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 error_or_crash 已查无问题",
+          "id": "veto_error_or_crash",
+          "label": "否决项 error_or_crash",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 lookalike_majority 未测（未测不放行）",
+          "id": "veto_lookalike_majority",
+          "label": "否决项 lookalike_majority",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ai_watermark_or_garbled_text 未测（未测不放行）",
+          "id": "veto_ai_watermark_or_garbled_text",
+          "label": "否决项 ai_watermark_or_garbled_text",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 d11a_below_floor_or_core_untested 已查无问题",
+          "id": "veto_d11a_below_floor_or_core_untested",
+          "label": "否决项 d11a_below_floor_or_core_untested",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 active_p0_or_blocking_bug 已查无问题",
+          "id": "veto_active_p0_or_blocking_bug",
+          "label": "否决项 active_p0_or_blocking_bug",
+          "section": "veto",
+          "status": "pass"
+        },
+        {
+          "detail": "否决项 similar_code 未测（未测不放行）",
+          "id": "veto_similar_code",
+          "label": "否决项 similar_code",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 no_designed_ui_or_sfx 未测（未测不放行）",
+          "id": "veto_no_designed_ui_or_sfx",
+          "label": "否决项 no_designed_ui_or_sfx",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 main_package_over_4mb_or_remote_cdn 未测（未测不放行）",
+          "id": "veto_main_package_over_4mb_or_remote_cdn",
+          "label": "否决项 main_package_over_4mb_or_remote_cdn",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 iap_entry 未测（未测不放行）",
+          "id": "veto_iap_entry",
+          "label": "否决项 iap_entry",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 induced_share 未测（未测不放行）",
+          "id": "veto_induced_share",
+          "label": "否决项 induced_share",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 ad_violation 未测（未测不放行）",
+          "id": "veto_ad_violation",
+          "label": "否决项 ad_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 name_violation 未测（未测不放行）",
+          "id": "veto_name_violation",
+          "label": "否决项 name_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 category_violation 未测（未测不放行）",
+          "id": "veto_category_violation",
+          "label": "否决项 category_violation",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 no_age_tip_or_privacy 未测（未测不放行）",
+          "id": "veto_no_age_tip_or_privacy",
+          "label": "否决项 no_age_tip_or_privacy",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "否决项 gambling_elements 未测（未测不放行）",
+          "id": "veto_gambling_elements",
+          "label": "否决项 gambling_elements",
+          "section": "veto",
+          "status": "untested"
+        },
+        {
+          "detail": "evidence.wechat.perf_score 未测（要求 >= 80）",
+          "id": "wechat_perf_score",
+          "label": "微信性能分",
+          "section": "wechat",
+          "status": "untested"
+        },
+        {
+          "detail": "evidence.wechat.main_package_mb 未测（要求 <= 4.0MB）",
+          "id": "wechat_main_package_mb",
+          "label": "微信主包体积",
+          "section": "wechat",
+          "status": "untested"
+        }
+      ],
+      "group_scores": {
+        "art": 5.0,
+        "gameplay": 5.0,
+        "uxtech": 5.0
+      },
+      "incomplete": false,
+      "legacy_equal_avg": 5.0,
+      "measured_avg": 5.0,
+      "platform_profile": "wechat_ua",
+      "scoring_version": "v2.1-scheme-a",
+      "stage": null,
+      "status": "untested",
+      "weighted_score": 5.0,
+      "weighted_score_display": 5.0
+    }
+  },
+  "group_scores": {
+    "art": 5.0,
+    "gameplay": 5.0,
+    "uxtech": 5.0
+  },
+  "legacy_equal_avg": 5.0,
+  "scoring_version": "v2.1-scheme-a",
+  "weighted": {
+    "applicable_weight": 100,
+    "complete_total": 5.0,
+    "effective_weights": {
+      "D1": 0.06,
+      "D10": 0.06,
+      "D11A": 0.3,
+      "D11B": 0.05,
+      "D12": 0.1,
+      "D2": 0.06,
+      "D3": 0.08,
+      "D4": 0.05,
+      "D5": 0.06,
+      "D6": 0.06,
+      "D7": 0.05,
+      "D8": 0.04,
+      "D9": 0.03
+    },
+    "group_incomplete": {
+      "art": false,
+      "gameplay": false,
+      "uxtech": false
+    },
+    "groups": {
+      "art": 5.0,
+      "gameplay": 5.0,
+      "uxtech": 5.0
+    },
+    "groups_display": {
+      "art": 5.0,
+      "gameplay": 5.0,
+      "uxtech": 5.0
+    },
+    "incomplete": false,
+    "legacy_equal_avg": 5.0,
+    "legacy_equal_avg_display": 5.0,
+    "measured_avg": 5.0,
+    "measured_avg_display": 5.0,
+    "measured_weight": 100,
+    "not_applicable": [],
+    "rejected_not_applicable": [],
+    "scoring_version": "v2.1-scheme-a",
+    "total": 5.0,
+    "total_display": 5.0,
+    "untested_dims": []
+  }
+}

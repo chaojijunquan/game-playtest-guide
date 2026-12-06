@@ -1,0 +1,27 @@
+{
+  "game": "示例回合卡牌",
+  "round": "r1",
+  "tier": "L1",
+  "build": {
+    "commit": "0000000",
+    "url": "http://127.0.0.1:4173/",
+    "platform": "web-desktop"
+  },
+  "genre_profile": "card-rpg",
+  "core_experience": "每一场战斗都要在出招顺序上做选择。",
+  "target_feel": [
+    "利落",
+    "有分量"
+  ],
+  "target_player": "喜欢构筑对局的玩家",
+  "session_target_min": 15,
+  "first_success_target_s": 30,
+  "hypotheses": [
+    "H1: 新手 30 秒内完成第一次有意义的选择"
+  ],
+  "carried_over": [],
+  "locked_at": "2026-11-30T00:00:00Z",
+  "verdict": "",
+  "core_experience_result": "",
+  "recommendation": ""
+}

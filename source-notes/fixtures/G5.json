@@ -1,0 +1,84 @@
+{
+  "calibrated": true,
+  "calibration": {
+    "records": [
+      {
+        "A1": 4.0,
+        "A2": 4.0,
+        "A3": 4.0,
+        "A4": 4.0,
+        "A5": 4.0,
+        "A6": 4.0,
+        "dimensions": {
+          "D10": 4.0,
+          "D11A": 4.0,
+          "D11B": 4.0,
+          "D3": 4.0
+        },
+        "evidence": "shots/g5-calibration.png",
+        "reason": "同轮完整逐维真人校准记录",
+        "reviewer": "owner-lin",
+        "reviewer_type": "owner",
+        "round": "g5"
+      }
+    ]
+  },
+  "dims": {
+    "D1": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D10": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D11A": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D11B": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D12": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D2": {
+      "evidence": "E3",
+      "score": 5.0
+    },
+    "D3": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D4": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D5": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D6": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D7": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D8": {
+      "evidence": "E3",
+      "score": 4.0
+    },
+    "D9": {
+      "evidence": "E3",
+      "score": 4.0
+    }
+  },
+  "not_applicable": [
+    "D4"
+  ],
+  "platform": "internal"
+}

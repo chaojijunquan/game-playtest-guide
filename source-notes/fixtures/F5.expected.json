@@ -1,0 +1,10 @@
+{
+  "disputed": true,
+  "disputeDims": ["D2"],
+  "mergedScores": {
+    "D1": 4.0,
+    "D2": 3.0,
+    "D3": null
+  },
+  "citationMissingDims": ["D3"]
+}

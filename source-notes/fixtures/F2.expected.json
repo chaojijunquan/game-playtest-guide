@@ -1,0 +1,10 @@
+{
+  "straddling": {
+    "canStop": false,
+    "decision": "continue_straddling"
+  },
+  "outside": {
+    "canStop": true,
+    "decision": "stop_outside_band"
+  }
+}

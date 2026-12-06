@@ -1,0 +1,13 @@
+{
+  "mismatch": {
+    "blocked": "version-mismatch",
+    "comparable": false
+  },
+  "regression": {
+    "blocked": null,
+    "comparable": true,
+    "alert": true,
+    "d1Alert": true,
+    "d1Diff": -0.5
+  }
+}

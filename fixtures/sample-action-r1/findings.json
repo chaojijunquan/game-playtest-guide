@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "confidence": "高",
+      "dimensions": [
+        "D1"
+      ],
+      "evidence_status": "confirmed",
+      "id": "F-P0-01",
+      "reason": "run-novice-01 在首个成果前没有目标提示",
+      "route_bucket": "design",
+      "status": "active",
+      "title": "开局 30 秒没有可理解的目标",
+      "type": "P0"
+    },
+    {
+      "confidence": "中",
+      "dimensions": [
+        "D11A"
+      ],
+      "evidence_status": "confirmed",
+      "id": "F-P1-01",
+      "reason": "概念 4.6 实机 3.8，掉分 0.8",
+      "route_bucket": "polish",
+      "status": "active",
+      "submetrics": [
+        "A6"
+      ],
+      "title": "缩略图实机掉色",
+      "type": "P1"
+    },
+    {
+      "blocking": true,
+      "confidence": "高",
+      "dimensions": [
+        "D12"
+      ],
+      "evidence_status": "confirmed",
+      "id": "F-B-01",
+      "reason": "run-mid-01 暂停菜单无法关闭，已确认",
+      "route_bucket": "bug",
+      "status": "active",
+      "title": "暂停菜单偶发无法关闭",
+      "type": "B"
+    },
+    {
+      "confidence": "高",
+      "dimensions": [
+        "D5"
+      ],
+      "evidence_status": "confirmed",
+      "id": "F-L-01",
+      "reason": "高手局无伤通过第二波",
+      "route_bucket": "balance",
+      "status": "active",
+      "title": "连击节奏清晰",
+      "type": "L"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "F001",
+      "type": "P1",
+      "status": "active",
+      "confidence": "高",
+      "evidence_status": "confirmed",
+      "route_bucket": "bug",
+      "title": "敌方蓄力没有意图图标",
+      "location": "示例关卡 / 第二战",
+      "fact": "蓄力回合意图栏仍显示普通攻击。",
+      "evidence": {
+        "runs": [
+          "medium-a-03"
+        ],
+        "media": [
+          "shots/medium-a-03_t118.png"
+        ],
+        "repro": "新存档进入第二战"
+      },
+      "dimensions": [
+        "D4",
+        "D5"
+      ]
+    },
+    {
+      "id": "L001",
+      "type": "L",
+      "status": "active",
+      "confidence": "中",
+      "evidence_status": "assumed",
+      "route_bucket": "polish",
+      "title": "结算飘字辨识度高",
+      "evidence": {
+        "media": [
+          "shots/highlight.png"
+        ]
+      },
+      "protect": true
+    }
+  ]
+}
