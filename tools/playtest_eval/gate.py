@@ -1280,6 +1280,7 @@ def evaluate_gate(
     steam_evidence: Optional[Mapping[str, Any]] = None,
     rules: Optional[Mapping[str, Any]] = None,
     strict_evidence: bool = True,
+    video_eval: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Evaluate 7-profile release gate and return standardized gate-result dictionary."""
     cfg = config if isinstance(config, Mapping) else {}
@@ -1901,7 +1902,77 @@ def evaluate_gate(
             "quality",
         )
 
-    active_blockers = _find_active_blocking_findings(findings)
+    merged_video_eval = merged.get("video_eval") if isinstance(merged.get("video_eval"), Mapping) else None
+    effective_video = video_eval if isinstance(video_eval, Mapping) else merged_video_eval
+    effective_findings = findings
+
+    # B1: Aggregate unresolved video blocking findings from BOTH merged/primary AND explicit --video
+    # so appending a clean --video NEVER overwrites or silently closes an earlier confirmed P0/B!
+    v_blocking_items: List[Dict[str, Any]] = []
+    seen_v_keys = set()
+
+    def _draft_has_explicit_resolution(draft: Mapping[str, Any]) -> bool:
+        if str(draft.get("verification") or "").strip().lower() == "resolved":
+            return True
+        resolved_by = str(draft.get("resolved_by") or "").strip()
+        resolution_evidence = str(draft.get("resolution_evidence") or "").strip()
+        return bool(resolved_by and resolution_evidence)
+
+    def _collect_blocking_from_drafts(drafts_seq: Any, src_video: str) -> None:
+        if not isinstance(drafts_seq, Sequence) or isinstance(drafts_seq, (str, bytes)):
+            return
+        for draft in drafts_seq:
+            if not isinstance(draft, Mapping):
+                continue
+            status_val = str(draft.get("status") or "active").strip().lower()
+            # B1/R2: a closed mark is only honored with a traceable explicit resolution record;
+            # closed-without-evidence (or any conflict with an active mention) stays blocking.
+            if status_val in ("closed", "resolved", "fixed") and _draft_has_explicit_resolution(draft):
+                continue
+            sev = str(draft.get("severity") or draft.get("type") or "").upper()
+            if draft.get("blocking") or sev in ("P0", "B"):
+                code = str(draft.get("code") or draft.get("id") or "VF-REDLINE")
+                ref = str(draft.get("evidence_ref") or draft.get("reference") or "")
+                origin = str(draft.get("source_video") or src_video or ref)
+                v_type = sev if sev in ("P0", "B") else "P0"
+                dedup_key = (origin, code, v_type)
+                if dedup_key in seen_v_keys:
+                    continue
+                seen_v_keys.add(dedup_key)
+                v_blocking_items.append(
+                    {
+                        "id": code,
+                        "type": v_type,
+                        "status": "active",
+                        "evidence_status": "confirmed",
+                        "title": str(draft.get("title") or ""),
+                        "reference": ref,
+                        "source_video": origin,
+                        "source": "video-eval-v1.1",
+                    }
+                )
+
+    _collect_blocking_from_drafts(merged.get("video_findings"), str((merged_video_eval or {}).get("source_video") or ""))
+    if isinstance(merged_video_eval, Mapping):
+        _collect_blocking_from_drafts(
+            merged_video_eval.get("findings_drafts"),
+            str(merged_video_eval.get("source_video") or ""),
+        )
+    if isinstance(video_eval, Mapping):
+        _collect_blocking_from_drafts(
+            video_eval.get("findings_drafts"),
+            str(video_eval.get("source_video") or ""),
+        )
+
+    if v_blocking_items:
+        if isinstance(findings, Mapping) and isinstance(findings.get("items"), list):
+            effective_findings = {"items": list(findings["items"]) + v_blocking_items}
+        elif isinstance(findings, list):
+            effective_findings = list(findings) + v_blocking_items
+        else:
+            effective_findings = {"items": v_blocking_items}
+
+    active_blockers = _find_active_blocking_findings(effective_findings)
     if active_blockers:
         ids = ", ".join(str(b.get("id") or b.get("type")) for b in active_blockers)
         _add_check(
@@ -2200,4 +2271,31 @@ def evaluate_gate(
     }
     if is_steam:
         result["external_action_notice"] = STEAM_EXTERNAL_ACTION_NOTICE
+    if isinstance(effective_video, Mapping) or v_blocking_items:
+        combined_blocking_codes = list(
+            dict.fromkeys(
+                [str(item.get("id") or "") for item in v_blocking_items if item.get("id")]
+                + [
+                    str(d.get("code") or "")
+                    for d in ((effective_video or {}).get("blocking_redlines") or [])
+                    if isinstance(d, Mapping) and d.get("code")
+                ]
+            )
+        )
+        result["video_eval_summary"] = {
+            "source_video": (effective_video or {}).get("source_video", ""),
+            "genre": (effective_video or {}).get("genre"),
+            "passed": (len(combined_blocking_codes) == 0) and bool((effective_video or {}).get("passed", True)),
+            "blocking_redlines": combined_blocking_codes,
+            "dynamic_weighted_score": (
+                ((effective_video or {}).get("dynamic_scorecard") or {}).get("weighted_score")
+                if isinstance((effective_video or {}).get("dynamic_scorecard"), Mapping)
+                else None
+            ),
+            "hit_feel_composite": (
+                ((effective_video or {}).get("hit_feel_scorecard") or {}).get("composite")
+                if isinstance((effective_video or {}).get("hit_feel_scorecard"), Mapping)
+                else None
+            ),
+        }
     return result

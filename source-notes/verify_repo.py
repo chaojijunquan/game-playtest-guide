@@ -57,6 +57,7 @@ DIAGRAMS = (
     "fig10-review-merge-and-delta.png",
     "fig11-steam-s0-s1-s2-st-matrix.png",
     "fig12-human-calibration-layers.png",
+    "fig13-video-dynamic-hitfeel-pipeline.png",
 )
 GIFS = (
     ("gif00-hero-playtest-lab.gif", 3072 * 1024),
@@ -68,16 +69,25 @@ GIFS = (
     ("gif06-whatif-path-to-gate.gif", 1536 * 1024),
     ("gif07-round-delta-regression.gif", 1536 * 1024),
     ("gif08-steam-st-readiness.gif", 1536 * 1024),
+    ("gif09-video-dynamic-hitfeel.gif", 1536 * 1024),
 )
 TRACKED_PIPELINE = (
     "demo/playtest-lab.html",
     "demo/engine/rules_data.js",
+    "demo/engine/tab_video.js",
+    "demo/engine/video_charts.js",
     "source-notes/build_lab_data.py",
     "source-notes/scenes.html",
     "source-notes/diagrams.html",
     "source-notes/record_gifs.py",
     "source-notes/render_diagrams.py",
     "source-notes/lab_selftest.py",
+)
+LAB_SIZE_LIMITS = (
+    ("demo/engine/lab_ui.js", 40960),
+    ("demo/engine/charts.js", 35840),
+    ("demo/engine/tab_video.js", 30720),
+    ("demo/engine/video_charts.js", 20480),
 )
 LINK_RE = re.compile(
     r"(?:\[[^\]]*\]\(|!\[[^\]]*\]\()([^)\s]+)|(?:src|href)=\"([^\"]+)\"|srcset=\"([^\"]+)\"",
@@ -443,6 +453,18 @@ def check_sync(errors: list[str]) -> None:
 
 def check_python(errors: list[str]) -> None:
     py_files = [path for path in iter_text_files() if path.suffix.lower() == ".py"]
+    utf8_targets = [ROOT / "tools" / "playtest_eval_cli.py"] + sorted(
+        (ROOT / "tools" / "playtest_eval").glob("video_*.py")
+    )
+    if len(utf8_targets) < 5:
+        errors.append(f"[PY] expected playtest_eval_cli.py + 4 video_*.py modules, got {len(utf8_targets)}")
+    for path in utf8_targets:
+        if not path.is_file():
+            errors.append(f"[PY] missing UTF-8 header target: {rel(path)}")
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if len(lines) < 2 or lines[1].strip() != "# -*- coding: utf-8 -*-":
+            errors.append(f"[PY] {rel(path)} line 2 must be '# -*- coding: utf-8 -*-'")
     with tempfile.TemporaryDirectory() as tmp:
         for path in py_files:
             source = path.read_text(encoding="utf-8")
@@ -588,6 +610,14 @@ def check_visuals(errors: list[str]) -> None:
                 continue
             if width < 1800:
                 errors.append(f"[VISUAL] {rel(path)} width {width} < 1800")
+            if path.stat().st_size > 250 * 1024:
+                errors.append(f"[VISUAL] {rel(path)} exceeds 250 KB")
+    for name, limit in LAB_SIZE_LIMITS:
+        path = ROOT / name
+        if not path.is_file():
+            errors.append(f"[VISUAL] missing {name}")
+        elif path.stat().st_size > limit:
+            errors.append(f"[VISUAL] {name} size {path.stat().st_size} B > {limit} B")
     for name, limit in GIFS:
         path = ROOT / "images" / name
         if not path.is_file():
@@ -627,10 +657,10 @@ def check_visuals(errors: list[str]) -> None:
         errors.append("[VISUAL] missing source-notes/README.md")
         return
     text = readme.read_text(encoding="utf-8")
-    gif_counts = {int(item) for item in re.findall(r"(\d+)\s*张[^\n]{0,40}GIF", text, re.I)}
-    gif_counts.update(int(item) for item in re.findall(r"GIF[^\n]{0,40}(\d+)\s*张", text, re.I))
-    diagram_counts = {int(item) for item in re.findall(r"(\d+)\s*张[^\n]{0,40}图解", text)}
-    diagram_counts.update(int(item) for item in re.findall(r"图解[^\n]{0,40}(\d+)\s*张", text))
+    gif_counts = {int(item) for item in re.findall(r"(?<!\d)(\d+)\s*张[^\n]{0,40}?GIF", text, re.I)}
+    gif_counts.update(int(item) for item in re.findall(r"(?<![A-Za-z])GIF(?![A-Za-z])[^\n]{0,40}?(?<!\d)(\d+)\s*张", text, re.I))
+    diagram_counts = {int(item) for item in re.findall(r"(?<!\d)(\d+)\s*张[^\n]{0,40}?图解", text)}
+    diagram_counts.update(int(item) for item in re.findall(r"图解[^\n]{0,40}?(?<!\d)(\d+)\s*张", text))
     if gif_counts != {len(GIFS)}:
         errors.append(f"[VISUAL] README GIF count {sorted(gif_counts) or 'missing'} != {len(GIFS)}")
     if not diagram_counts or not diagram_counts <= {len(DIAGRAMS), len(DIAGRAMS) * 2}:

@@ -7,7 +7,7 @@
 <title>试玩评测 · GIF 场景舞台</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c0e1a'/%3E%3Crect x='3' y='9' width='2' height='4' fill='%235ce1e6'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23f5cc6a'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%237ef29d'/%3E%3C/svg%3E" />
 <style>
-/* GIF 场景舞台：9 个确定性场景，与实验室同款深色令牌与五态三重编码。零网络资源，file:// 可用。 */
+/* GIF 场景舞台：10 个确定性场景，与实验室同款深色令牌与五态三重编码。零网络资源，file:// 可用。 */
 :root {
   --bg: #0c0e1a; --panel: #151a2e; --panel2: #1d2340; --line: #303a60;
   --text: #f3f6ff; --muted: #9eb2d4;
@@ -174,6 +174,7 @@ html.rec #nav { display: none; }
 <script src="../demo/engine/charts.js"></script>
 <script src="../demo/engine/sample_game.js"></script>
 <script src="../demo/engine/personas.js"></script>
+<script src="../demo/engine/video_charts.js"></script>
 </head>
 <body>
 <div id="stage" data-kind="gallery"></div>
@@ -1178,6 +1179,205 @@ html.rec #nav { display: none; }
     } };
   } };
 
+  /* ---------- video：v1.1 视频动态（M1–M6）× 打击感（E1–E8）× 防误杀与校准解锁 ---------- */
+  SC.video = { kind: "gallery", frames: 240, build: function (root) {
+    head(root, "视频动态 × 打击感", "v1.1 双轨逐帧取证");
+    var VC = window.VideoCharts;
+    var vde = R.video_dynamic_eval || {}, gp = vde.genre_profiles || {};
+    var actLim = Math.round(((gp.action && gp.action.static_area_ratio_max) || 0.4) * 100);
+    var puzLim = Math.round(((gp.puzzle && gp.puzzle.static_area_ratio_max) || 0.75) * 100);
+
+    var body = el("div", { class: "row", style: "align-items:flex-start;gap:16px" });
+    var left = el("div", { class: "col", style: "width:568px;gap:12px" });
+
+    var waveCard = el("div", { class: "panel", style: "padding:10px 12px" });
+    var waveHead = el("div", { class: "row", style: "justify-content:space-between;margin-bottom:6px" }, [
+      el("span", { style: "font-weight:800;font-size:17px", text: "四轨逐帧同步波形（运动 / 闪白 / 震屏 / 音强）" }),
+      el("span", { class: "num muted", style: "font-size:15px", text: "60fps" })
+    ]);
+    var waveFps = waveHead.lastChild;
+    var waveCv = el("canvas", { width: 540, height: 224, style: "width:540px;height:224px;display:block;border-radius:6px" });
+    waveCard.appendChild(waveHead); waveCard.appendChild(waveCv);
+
+    var heatCard = el("div", { class: "panel", style: "padding:10px 12px" });
+    var heatHead = el("div", { class: "row", style: "justify-content:space-between;margin-bottom:6px" }, [
+      el("span", { style: "font-weight:800;font-size:17px", text: "16×9 动静活跃热图（M4 · 144 格）" }),
+      el("span", { class: "num", style: "font-size:16px;color:#5ce1e6", text: "静止 11.1%" })
+    ]);
+    var heatTxt = heatHead.lastChild;
+    var heatCv = el("canvas", { width: 540, height: 184, style: "width:540px;height:184px;display:block;border-radius:6px" });
+    heatCard.appendChild(heatHead); heatCard.appendChild(heatCv);
+
+    left.appendChild(waveCard); left.appendChild(heatCard);
+
+    var right = el("div", { class: "col", style: "flex:1;min-width:0;gap:8px" });
+    var phaseChip = el("span", { class: "chip", "data-tone": "play", style: "font-size:17px;padding:6px 10px", text: "阶段 1 · 三档打击感" });
+    var genreRow = el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" });
+    var gAct = el("span", { class: "chip", "data-tone": "play", style: "font-size:14px;padding:4px 8px", text: "动作" });
+    var gPuz = el("span", { class: "chip", style: "font-size:14px;padding:4px 8px", text: "解谜" });
+    var calChip = el("span", { class: "chip", "data-tone": "dash", style: "font-size:14px;padding:4px 8px", text: "校准 · 关" });
+    genreRow.appendChild(gAct); genreRow.appendChild(gPuz); genreRow.appendChild(calChip);
+
+    var dynNum = el("span", { class: "num big", style: "color:#5ce1e6", text: "4.70" });
+    var hfNum = el("span", { class: "num big", style: "color:#b794ff", text: "4.5" });
+    var hfBd = badge("pass", "full");
+    var scCard = el("div", { class: "card", style: "padding:9px 12px;gap:6px" }, [
+      el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { class: "muted", text: "M1–M6 动态加权" }), dynNum]),
+      el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { class: "muted", text: "E1–E8 打击感" }), el("div", { class: "row", style: "gap:8px" }, [hfNum, hfBd])])
+    ]);
+
+    var a4Num = el("span", { class: "num big", text: "5.0" });
+    var a4Bd = badge("pass", "活跃达标");
+    var a4Card = el("div", { class: "card", style: "padding:9px 12px;gap:5px" }, [
+      el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { style: "font-weight:800;white-space:nowrap", text: "回填 ③ A4" }), a4Bd]),
+      el("div", { class: "kv" }, [el("span", { class: "muted", text: "建议分" }), a4Num])
+    ]);
+
+    var d3Num = el("span", { class: "num big", text: "4.0" });
+    var d3Bd = badge("warning", "Bot 封顶 ≤4.0");
+    var d3Card = el("div", { class: "card", style: "padding:9px 12px;gap:5px" }, [
+      el("div", { class: "row", style: "justify-content:space-between" }, [el("span", { style: "font-weight:800;white-space:nowrap", text: "回填 ④ D3" }), d3Bd]),
+      el("div", { class: "kv" }, [el("span", { class: "muted", text: "建议分" }), d3Num])
+    ]);
+
+    var noteCard = el("div", { class: "card", "data-tone": "pass", style: "padding:8px 12px;gap:3px" }, [
+      el("span", { style: "font-weight:800;font-size:15px", text: "score / gate --video 平滑回填" }),
+      el("span", { class: "muted", style: "font-size:14px", text: "不传 --video 时 G1–G6 零回归" })
+    ]);
+
+    right.appendChild(phaseChip); right.appendChild(genreRow); right.appendChild(scCard);
+    right.appendChild(a4Card); right.appendChild(d3Card); right.appendChild(noteCard);
+    body.appendChild(left); body.appendChild(right);
+    root.appendChild(body);
+
+    var wg = waveCv.getContext("2d"), hg = heatCv.getContext("2d");
+    var grids = {
+      hit: VC ? VC.makeGrid("hitfeel_combat") : [],
+      stat: VC ? VC.makeGrid("static_card_board") : []
+    };
+    var tls = {
+      hit: VC ? VC.makeTimeline("hitfeel_combat") : { motion: [0], flash: [0], shake: [0], audio: [0] },
+      stat: VC ? VC.makeTimeline("static_card_board") : { motion: [0], flash: [0], shake: [0], audio: [0] }
+    };
+
+    function drawWave(mode, sweepIdx) {
+      var tl = tls[mode];
+      wg.fillStyle = "#0c0e1a"; wg.fillRect(0, 0, 540, 224);
+      var leftX = 76, plotW = 450, rowH = 52, plotH = 34, n = tl.motion.length;
+      if (mode === "hit") {
+        wg.fillStyle = "rgba(245, 204, 106, 0.16)";
+        [[10, 11], [28, 30], [46, 49]].forEach(function (b) {
+          var bx = leftX + (b[0] / (n - 1)) * plotW;
+          var bw = Math.max(6, ((b[1] - b[0]) / (n - 1)) * plotW);
+          wg.fillRect(bx, 6, bw, 208);
+        });
+      }
+      var tracks = [
+        { lbl: "① 运动", arr: tl.motion, col: "#5ce1e6", max: 1 },
+        { lbl: "② 闪白", arr: tl.flash, col: "#f5cc6a", max: 1 },
+        { lbl: "③ 震屏", arr: tl.shake, col: "#b794ff", max: 22 },
+        { lbl: "④ 音强", arr: tl.audio, col: "#7ef29d", max: 1 }
+      ];
+      tracks.forEach(function (tr, idx) {
+        var yt = 8 + idx * rowH, yb = yt + plotH + 6;
+        wg.fillStyle = "#151a2e"; wg.strokeStyle = "#303a60"; wg.lineWidth = 1;
+        wg.fillRect(leftX, yt, plotW, plotH + 10); wg.strokeRect(leftX, yt, plotW, plotH + 10);
+        wg.fillStyle = "#f3f6ff"; wg.font = '700 13px "Microsoft YaHei", sans-serif';
+        wg.fillText(tr.lbl, 10, yt + 26);
+        wg.strokeStyle = tr.col; wg.lineWidth = 2.2; wg.beginPath();
+        for (var i = 0; i < n; i += 1) {
+          var px = leftX + 2 + (i / (n - 1)) * (plotW - 4);
+          var v = clamp((tr.arr[i] || 0) / tr.max, 0, 1);
+          var py = yb - v * plotH;
+          if (i === 0) wg.moveTo(px, py); else wg.lineTo(px, py);
+        }
+        wg.stroke();
+      });
+      var cx = leftX + (clamp(sweepIdx, 0, n - 1) / (n - 1)) * plotW;
+      wg.strokeStyle = "#f3f6ff"; wg.lineWidth = 2; wg.beginPath(); wg.moveTo(cx, 6); wg.lineTo(cx, 214); wg.stroke();
+      if (mode === "hit") {
+        wg.fillStyle = "#f5cc6a"; wg.font = '700 12px "Microsoft YaHei", sans-serif';
+        [[10, "H1 轻2f"], [28, "H2 中4f"], [46, "H3 重6f"]].forEach(function (m) {
+          var mx = leftX + (m[0] / (n - 1)) * plotW + 3;
+          wg.fillText(m[1], Math.min(476, mx), 20);
+        });
+      }
+    }
+
+    function drawHeat(mode, ratio, limPct, capped, exempt) {
+      var g = grids[mode];
+      hg.fillStyle = "#0c0e1a"; hg.fillRect(0, 0, 540, 184);
+      var ox = 14, oy = 8, cw = 31, ch = 14, gap = 1;
+      for (var r = 0; r < 9; r += 1) {
+        var row = g[r] || [];
+        for (var c = 0; c < 16; c += 1) {
+          var v = row[c] || 0;
+          hg.fillStyle = v < 0.08 ? "#202744" : (v < 0.35 ? "#23536d" : (v < 0.68 ? "#3aa7b8" : "#b794ff"));
+          hg.fillRect(ox + c * (cw + gap), oy + r * (ch + gap), cw, ch);
+        }
+      }
+      var by = 148, bw = 511;
+      hg.fillStyle = "#262d50"; hg.fillRect(ox, by, bw, 10);
+      hg.fillStyle = capped ? "#ff6b7a" : "#5ce1e6";
+      hg.fillRect(ox, by, Math.round(bw * clamp(ratio, 0, 1)), 10);
+      var lx = ox + Math.round(bw * (limPct / 100));
+      hg.strokeStyle = "#f5cc6a"; hg.lineWidth = 3; hg.beginPath(); hg.moveTo(lx, by - 4); hg.lineTo(lx, by + 14); hg.stroke();
+      hg.fillStyle = "#9eb2d4"; hg.font = '700 12px "Microsoft YaHei", sans-serif';
+      hg.fillText("阈值参考线 ≤" + limPct + "%", ox, 176);
+      hg.fillStyle = capped ? "#ff6b7a" : "#7ef29d";
+      hg.fillText(capped ? "超限触发 A4 3.0 封顶" : (exempt ? "解谜品类豁免防误杀" : "活跃度达标"), 356, 176);
+    }
+
+    var lastKey = "";
+    return { render: function (f) {
+      var ph = f < 90 ? 0 : (f < 130 ? 1 : (f < 170 ? 2 : 3));
+      var mode = (ph === 1 || ph === 2) ? "stat" : "hit";
+      var sweep = ph === 0 ? Math.floor((f / 89) * 59) : (ph === 3 ? Math.floor(((f - 170) / 69) * 59) : Math.floor(((f - 90) / 79) * 59));
+      drawWave(mode, sweep);
+
+      var ratio = mode === "stat" ? 0.74 : 0.111;
+      var limPct = ph === 2 ? puzLim : actLim;
+      var capped = ph === 1;
+      var exempt = ph === 2;
+      var hKey = mode + "|" + limPct + "|" + (capped ? 1 : 0) + "|" + (exempt ? 1 : 0);
+      if (hKey !== lastKey) {
+        lastKey = hKey;
+        drawHeat(mode, ratio, limPct, capped, exempt);
+      }
+      txt(waveFps, mode === "stat" ? "30fps" : "60fps");
+      txt(heatTxt, "静止 " + (ratio * 100).toFixed(1) + "% · 上限 ≤" + limPct + "%");
+      css(heatTxt, "color", capped ? "#ff6b7a" : "#5ce1e6");
+
+      if (ph === 0) {
+        txt(phaseChip, "阶段 1 · 三档打击感取证"); attr(phaseChip, "data-tone", "play");
+        attr(gAct, "data-tone", "play"); attr(gPuz, "data-tone", ""); attr(calChip, "data-tone", "dash"); txt(calChip, "校准 · 关");
+        txt(dynNum, "4.70"); txt(hfNum, "4.5"); setBadge(hfBd, "pass", "full");
+        txt(a4Num, "5.0"); setBadge(a4Bd, "pass", "活跃达标"); attr(a4Card, "data-tone", "pass");
+        txt(d3Num, "4.0"); setBadge(d3Bd, "warning", "Bot 封顶 ≤4.0"); attr(d3Card, "data-tone", "warn");
+      } else if (ph === 1) {
+        txt(phaseChip, "阶段 2A · 静态棋盘 (动作)"); attr(phaseChip, "data-tone", "fail");
+        attr(gAct, "data-tone", "fail"); attr(gPuz, "data-tone", ""); attr(calChip, "data-tone", "dash"); txt(calChip, "校准 · 关");
+        txt(dynNum, "3.85"); txt(hfNum, "2.5"); setBadge(hfBd, "warning", "full");
+        txt(a4Num, "2.0"); setBadge(a4Bd, "fail", "触发 A4 封顶"); attr(a4Card, "data-tone", "fail");
+        txt(d3Num, "2.5"); setBadge(d3Bd, "warning", "需补打击感"); attr(d3Card, "data-tone", "warn");
+      } else if (ph === 2) {
+        txt(phaseChip, "阶段 2B · 切解谜防误杀"); attr(phaseChip, "data-tone", "pass");
+        attr(gAct, "data-tone", ""); attr(gPuz, "data-tone", "pass"); attr(calChip, "data-tone", "dash"); txt(calChip, "校准 · 关");
+        txt(dynNum, "4.30"); txt(hfNum, "—"); setBadge(hfBd, "not_applicable", "不适用");
+        txt(a4Num, "4.0"); setBadge(a4Bd, "pass", "品类豁免"); attr(a4Card, "data-tone", "pass");
+        txt(d3Num, "4.0"); setBadge(d3Bd, "pass", "按通用 M3"); attr(d3Card, "data-tone", "pass");
+      } else {
+        txt(phaseChip, "阶段 3 · 真人校准解锁"); attr(phaseChip, "data-tone", "pass");
+        attr(gAct, "data-tone", "play"); attr(gPuz, "data-tone", ""); attr(calChip, "data-tone", "pass"); txt(calChip, "校准 · 开");
+        txt(dynNum, "4.85"); txt(hfNum, "5.0"); setBadge(hfBd, "pass", "已校准");
+        txt(a4Num, "5.0"); setBadge(a4Bd, "pass", "活跃达标"); attr(a4Card, "data-tone", "pass");
+        txt(d3Num, "5.0"); setBadge(d3Bd, "pass", "解锁 4.0→5.0"); attr(d3Card, "data-tone", "pass");
+      }
+      pop(d3Card, ph === 3 ? pr(f, 170, 184) : 1);
+      pop(a4Card, ph === 2 ? pr(f, 130, 144) : 1);
+    } };
+  } };
+
   /* ---------- hero：8 页签巡游（1200×675 · 12s） ---------- */
   SC.hero = { kind: "hero", frames: 360, build: function (root) {
     var TABS = ["沙盘", "七红线", "美术闸门", "判闸矩阵", "What-If", "Delta", "Steam", "真人校准"];
@@ -1383,7 +1583,7 @@ html.rec #nav { display: none; }
   } };
 
   /* ========== 舞台与确定性契约 ========== */
-  var ORDER = ["hero", "fakegreen", "ceiling", "artgate", "arena", "redlines", "whatif", "delta", "steam"];
+  var ORDER = ["hero", "fakegreen", "ceiling", "artgate", "arena", "redlines", "whatif", "delta", "steam", "video"];
   var id = Q.get("scene");
   if (!SC[id]) id = "hero";
   var def = SC[id];

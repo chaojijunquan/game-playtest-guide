@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render the 12 dual-theme (light/dark) 2x PNG diagrams from source-notes/diagrams.html.
+"""Render the 13 dual-theme (light/dark) 2x PNG diagrams from source-notes/diagrams.html.
 
 Usage:
-    python -B source-notes/render_diagrams.py              # all 12 figures x 2 themes = 24 PNGs
-    python -B source-notes/render_diagrams.py fig01 fig09  # selected figure(s)
+    python -B source-notes/render_diagrams.py              # all 13 figures x 2 themes = 26 PNGs
+    python -B source-notes/render_diagrams.py fig01 fig13  # selected figure(s)
 
 Output: images/diagrams/{light,dark}/figNN-*.png (width >= 1800px, size <= 250 KB).
 """
@@ -37,6 +37,7 @@ FIGS: Dict[str, str] = {
     "fig10": "fig10-review-merge-and-delta",
     "fig11": "fig11-steam-s0-s1-s2-st-matrix",
     "fig12": "fig12-human-calibration-layers",
+    "fig13": "fig13-video-dynamic-hitfeel-pipeline",
 }
 
 

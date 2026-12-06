@@ -15,7 +15,7 @@ from .art_gate import evaluate_art_gate
 from .calibration import analyze_calibration, write_calibration_csv
 from .config_loader import load_config, load_json_or_yaml, load_rules
 from .gate import evaluate_gate
-from .metrics import compute_metrics, render_metrics_svg, validate_runs
+from .metrics import compute_metrics, load_runs, render_metrics_svg, validate_runs
 from .report import generate_report
 from .review import merge_review, pack_review
 from .runtime_ops import guard_memory, probe_target, sequential_check
@@ -27,6 +27,10 @@ from .schema import (
 )
 from .scorer import evaluate_payload, score_evaluation
 from .tasks import generate_task_cards
+from . import video_io
+from . import video_probe
+from . import video_recorder
+from . import video_scorer
 from .whatif import parse_set_expr, run_whatif_batch, run_whatif_single
 
 
@@ -147,6 +151,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sc.add_argument("--evidence", default=None, help="Evidence YAML/JSON file.")
     p_sc.add_argument("--platform", default=None, help="Platform check JSON file.")
     p_sc.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
+    p_sc.add_argument("--video", default=None, help="Optional video-score.json for v1.1 dynamic/hit-feel backfill.")
 
     # 5. pack-review
     p_pr = sub.add_parser("pack-review", help="Build anonymous blind review pack.")
@@ -182,6 +187,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gt.add_argument("--findings", default=None, help="Findings JSON file.")
     p_gt.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
     p_gt.add_argument("--steam-evidence", default=None, help="Optional Steam evidence JSON/YAML.")
+    p_gt.add_argument("--video", default=None, help="Optional video-score.json to merge video redline blockers.")
     p_gt.add_argument("--require-pass", action="store_true", help="Exit code 2 if gate status != pass.")
 
     # 8. whatif
@@ -224,6 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rp.add_argument("--calibration", default=None, help="Analyzed or raw calibration JSON/YAML.")
     p_rp.add_argument("--notes", default=None, help="Optional notes YAML/JSON.")
     p_rp.add_argument("--tier", default=None, help="Override evaluation tier (L0/L1/L2).")
+    p_rp.add_argument("--video", default=None, help="Optional video-score.json for M1-M6 & E1-E8 report section.")
 
     # 11. calibration
     p_cal = sub.add_parser("calibration", help="Analyze 3-layer human calibration and export CSV.")
@@ -255,6 +262,69 @@ def build_parser() -> argparse.ArgumentParser:
     p_pb.add_argument("--platform", default=None, help="Optional platform profile (poki/ios/wechat/steam).")
     p_pb.add_argument("--repo-health", action="store_true", help="Enable static test/source flakiness scan.")
     p_pb.add_argument("--out", default=None, help="Output JSON path.")
+
+    # 15. record
+    p_rc = sub.add_parser("record", help="Record desktop/window gameplay video via native ffmpeg.")
+    p_rc.add_argument("--out", required=True, help="Output video path (.mp4 or .mpg).")
+    p_rc.add_argument("--duration", type=float, default=30.0, help="Recording duration in seconds (default 30).")
+    p_rc.add_argument("--fps", type=int, default=None, help="Capture frame rate (default 60 action / 30 general).")
+    p_rc.add_argument("--genre", default=None, help="Optional genre hint for default FPS (action/card-rpg/management/puzzle).")
+    p_rc.add_argument("--source", choices=("auto", "desktop", "window"), default="auto", help="Capture source mode.")
+    p_rc.add_argument("--window", "--window-title", dest="window_title", default=None, help="Target window title.")
+    p_rc.add_argument(
+        "--format",
+        dest="fmt",
+        choices=("mp4", "h264", "mpeg4", "mpeg2"),
+        default="mp4",
+        help="Encoding format profile (default mp4/h264).",
+    )
+    p_rc.add_argument("--audio", choices=("none", "auto"), default="none", help="Audio capture mode.")
+    p_rc.add_argument("--audio-device", default=None, help="Optional platform audio device name.")
+    p_rc.add_argument("--max-size-mb", "--max-mb", dest="max_size_mb", type=float, default=1024.0, help="Max output size MB.")
+    p_rc.add_argument("--min-available-mb", type=float, default=3000.0, help="Minimum available RAM MB.")
+    p_rc.add_argument("--platform", dest="platform_name", default=None, help="Optional OS override for --dry-run.")
+    p_rc.add_argument("--ffmpeg", dest="ffmpeg_bin", default=None, help="Optional explicit ffmpeg binary path.")
+    p_rc.add_argument("--dry-run", action="store_true", help="Print planned command JSON without launching ffmpeg.")
+
+    # 16. video-probe
+    p_vp = sub.add_parser("video-probe", help="Single-pass O(1)-memory dual-track video forensic probe.")
+    p_vp.add_argument("video", nargs="?", default=None, help="Input video file (.mp4/.mpg/.mkv/.webm/.mov/.gif).")
+    p_vp.add_argument(
+        "--synthetic",
+        default=None,
+        choices=video_io.SyntheticVideoFactory.PRESETS,
+        help="Offline synthetic clip preset (zero external video required).",
+    )
+    p_vp.add_argument("--out-dir", default=None, help="Output directory for video-probe.json, timeline.csv, events, sheets.")
+    p_vp.add_argument("--out", default=None, help="Optional single JSON output path when --out-dir is omitted.")
+    p_vp.add_argument("--genre", default="action", help="Game genre (action/card-rpg/management/puzzle/simulation).")
+    p_vp.add_argument("--mode", choices=("auto", "general", "hitfeel"), default="auto", help="Analysis track mode.")
+    p_vp.add_argument("--hit-feel", dest="hit_feel", choices=("auto", "on", "off"), default=None, help="Hit-feel track toggle.")
+    p_vp.add_argument("--fps", type=float, default=None, help="Optional decode FPS override.")
+    p_vp.add_argument("--width", type=int, default=160, help="Analysis width (default 160).")
+    p_vp.add_argument("--roi", default=None, help="Optional analysis ROI: x,y,w,h in source coordinates.")
+    p_vp.add_argument("--around", type=float, action="append", default=[], help="Anchor timestamp(s) for contact sheets.")
+    p_vp.add_argument("--span", type=int, default=24, help="Frames per contact sheet (default 24).")
+    p_vp.add_argument("--max-sheets", type=int, default=6, help="Maximum contact sheets to render (default 6).")
+    p_vp.add_argument("--contact-sheet", action="store_true", help="Explicitly enable contact sheet rendering.")
+    p_vp.add_argument("--no-sheets", action="store_true", help="Disable contact sheet rendering.")
+    p_vp.add_argument("--exclude-hud-border", action="store_true", help="Exclude top HUD row from static_area_ratio.")
+    p_vp.add_argument("--input-log", default=None, help="Optional runs.jsonl input telemetry reference path.")
+    p_vp.add_argument("--ffmpeg", dest="ffmpeg_bin", default=None, help="Optional explicit ffmpeg binary path.")
+
+    # 17. video-score
+    p_vs = sub.add_parser("video-score", help="Compute M1-M6 dynamic + E1-E8 hit-feel scorecards & Scheme A patch.")
+    p_vs.add_argument("probe_pos", nargs="?", default=None, help="Input video-probe.json file.")
+    p_vs.add_argument("out_pos", nargs="?", default=None, help="Optional output video-score.json path.")
+    p_vs.add_argument("--probe", dest="probe_opt", default=None, help="Input video-probe.json file (named alias).")
+    p_vs.add_argument("--out", dest="out_opt", default=None, help="Output video-score.json path (named alias).")
+    p_vs.add_argument("--genre", default=None, help="Genre profile (action/card-rpg/management/puzzle/simulation).")
+    p_vs.add_argument("--hit-feel", dest="hit_feel", choices=("auto", "on", "off"), default=None, help="Hit-feel mode toggle.")
+    p_vs.add_argument("--runs", default=None, help="Optional runs.jsonl for input drop/latency correlation.")
+    p_vs.add_argument("--manual", default=None, help="Optional manual overrides JSON/YAML file.")
+    p_vs.add_argument("--reference", default=None, help="Optional custom evidence reference tag.")
+    p_vs.add_argument("--calibrated", action="store_true", help="Mark scorecard as human-calibrated.")
+    p_vs.add_argument("--require-pass", action="store_true", help="Exit code 2 if blocking video redlines exist.")
 
     return parser
 
@@ -317,7 +387,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ev = _load_optional_doc(args.evidence)
         plat = _load_optional_doc(args.platform)
         cal = _load_optional_doc(args.calibration)
-        res = score_evaluation(met, cfg, anc, evidence=ev, platform=plat, calibration=cal)
+        vid = _load_optional_doc(args.video)
+        res = score_evaluation(met, cfg, anc, evidence=ev, platform=plat, calibration=cal, video_eval=vid)
         _write_json(res, args.out)
         return 0
 
@@ -356,6 +427,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         fnd = _load_optional_doc(args.findings)
         cal = _load_optional_doc(args.calibration)
         sev = _load_optional_doc(args.steam_evidence)
+        vid = _load_optional_doc(args.video)
         res = evaluate_gate(
             met,
             mrg,
@@ -364,6 +436,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             findings=fnd,
             calibration=cal,
             steam_evidence=sev,
+            video_eval=vid,
         )
         _write_json(res, args.out)
         if args.require_pass and res["status"] != "pass":
@@ -442,6 +515,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if isinstance(cal_doc, dict) and "layer1_four_questions" not in cal_doc:
             cal_doc = analyze_calibration(cal_doc, bot_scores=mrg)
         notes_doc = _load_optional_doc(args.notes)
+        vid_doc = _load_optional_doc(args.video)
         md = generate_report(
             metrics=met,
             primary=prim,
@@ -457,6 +531,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             calibration=cal_doc,
             notes=notes_doc,
             tier=args.tier,
+            video_eval=vid_doc,
         )
         _write_text(md, args.out)
         return 0
@@ -503,6 +578,117 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             repo_health=args.repo_health,
         )
         _write_json(res, args.out)
+        return 0
+
+    if cmd == "record":
+        fmt_norm = "mp4" if args.fmt == "h264" else args.fmt
+        try:
+            res = video_recorder.record_screen(
+                out_path=args.out,
+                duration=args.duration,
+                fps=args.fps,
+                genre=args.genre,
+                source=args.source,
+                window_title=args.window_title,
+                fmt=fmt_norm,
+                audio=args.audio,
+                audio_device=args.audio_device,
+                max_size_mb=args.max_size_mb,
+                min_available_mb=args.min_available_mb,
+                platform_name=args.platform_name,
+                ffmpeg_bin=args.ffmpeg_bin,
+                dry_run=args.dry_run,
+            )
+        except video_io.VideoIOError as exc:
+            _write_json({"error": str(exc), "exit_code": exc.exit_code}, None)
+            return int(exc.exit_code)
+        _write_json(res, None)
+        return 0
+
+    if cmd == "video-probe":
+        if not args.video and not args.synthetic:
+            _write_json({"error": "Provide a <video> path or --synthetic <preset>.", "exit_code": 2}, None)
+            return 2
+        hf_flag = args.hit_feel
+        if hf_flag is None:
+            if args.mode == "general":
+                hf_flag = "off"
+            elif args.mode == "hitfeel":
+                hf_flag = "on"
+            else:
+                hf_flag = "auto"
+        gen_sheets = (not args.no_sheets) and (args.out_dir is not None or args.contact_sheet)
+        genre_norm = "management" if str(args.genre).strip().lower() == "simulation" else args.genre
+        try:
+            source_obj: Any = (
+                video_io.SyntheticVideoFactory.build_memory_adapter(args.synthetic, width=args.width)
+                if args.synthetic
+                else args.video
+            )
+            res = video_probe.probe_video(
+                source_obj,
+                out_dir=args.out_dir,
+                genre=genre_norm,
+                hit_feel=hf_flag,
+                fps=args.fps,
+                width=args.width,
+                roi=args.roi,
+                around=args.around,
+                span=args.span,
+                max_sheets=args.max_sheets,
+                generate_sheets=gen_sheets,
+                exclude_hud_border=args.exclude_hud_border,
+                ffmpeg_bin=args.ffmpeg_bin,
+            )
+            if args.input_log:
+                res["config"]["input_log"] = str(args.input_log)
+        except video_io.VideoIOError as exc:
+            _write_json({"error": str(exc), "exit_code": exc.exit_code}, None)
+            return int(exc.exit_code)
+        if args.out_dir and not args.out:
+            _write_json(
+                {
+                    "schema_version": res["schema_version"],
+                    "frame_count": res["frame_count"],
+                    "fps": res["fps"],
+                    "artifacts": res.get("artifacts", {}),
+                    "sheets_count": len(res.get("sheets") or []),
+                },
+                None,
+            )
+        else:
+            _write_json(res, args.out)
+        return 0
+
+    if cmd == "video-score":
+        probe_path = args.probe_opt or args.probe_pos
+        if not probe_path:
+            _write_json({"error": "Provide <video-probe.json> or --probe <path>.", "exit_code": 2}, None)
+            return 2
+        out_path = args.out_opt or args.out_pos
+        probe_doc = load_json_or_yaml(probe_path)
+        runs_recs = load_runs(args.runs) if args.runs else None
+        manual_doc = _load_optional_doc(args.manual)
+        genre_arg = args.genre
+        if genre_arg and str(genre_arg).strip().lower() == "simulation":
+            genre_arg = "management"
+        try:
+            res = video_scorer.score_video_probe(
+                probe_doc,
+                genre=genre_arg,
+                hit_feel=args.hit_feel,
+                runs_records=runs_recs,
+                manual_overrides=manual_doc if isinstance(manual_doc, dict) else None,
+                calibrated=bool(args.calibrated),
+            )
+        except video_io.VideoIOError as exc:
+            _write_json({"error": str(exc), "exit_code": exc.exit_code}, None)
+            return int(exc.exit_code)
+        if args.reference:
+            res["evidence_patch"]["reference"] = str(args.reference)
+        _write_json(res, out_path)
+        if args.require_pass and not res.get("passed", True):
+            return 2
         return 0
 
     parser.print_help()

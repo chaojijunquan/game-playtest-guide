@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic headless recorder for the 9 showcase GIFs and 2 lab screenshots.
+"""Deterministic headless recorder for the 10 showcase GIFs and 2 lab screenshots.
 
 Usage:
-    python -B source-notes/record_gifs.py                              # record all 9 GIFs + 2 lab screenshots
-    python -B source-notes/record_gifs.py hero whatif lab              # record selected target(s)
-    python -B source-notes/record_gifs.py --check-budget               # verify existing 9 GIFs + 2 PNGs offline
+    python -B source-notes/record_gifs.py                              # record all 10 GIFs + 2 lab screenshots
+    python -B source-notes/record_gifs.py hero video lab               # record selected target(s)
+    python -B source-notes/record_gifs.py --check-budget               # verify existing 10 GIFs + 2 PNGs offline
     python -B source-notes/record_gifs.py --check-determinism --check-budget
                                                                        # verify 30-frame determinism + budget gates
 
@@ -45,6 +45,7 @@ TARGETS: Dict[str, Tuple[str, int]] = {
     "whatif": ("gif06-whatif-path-to-gate.gif", 1536 * 1024),
     "delta": ("gif07-round-delta-regression.gif", 1536 * 1024),
     "steam": ("gif08-steam-st-readiness.gif", 1536 * 1024),
+    "video": ("gif09-video-dynamic-hitfeel.gif", 1536 * 1024),
 }
 
 LAB_SHOTS: Dict[str, str] = {
@@ -446,7 +447,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Record deterministic showcase GIFs and lab screenshots.")
     parser.add_argument("targets", nargs="*", help="Scene ID(s) from TARGETS and/or 'lab'. Default: all.")
     parser.add_argument("--check-determinism", action="store_true", help="Verify first 30 frames match across two runs.")
-    parser.add_argument("--check-budget", action="store_true", help="Verify existing 9 GIFs and 2 lab PNGs offline.")
+    parser.add_argument("--check-budget", action="store_true", help="Verify existing 10 GIFs and 2 lab PNGs offline.")
     return parser.parse_args(argv)
 
 
@@ -487,7 +488,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     print(f"[FAIL] {e}", file=sys.stderr)
                 exit_code = 1
             else:
-                print(f"[PASS] budget check passed ({len(b_rep)}/11 assets within limits)")
+                print(f"[PASS] budget check passed ({len(b_rep)}/{len(TARGETS) + len(LAB_SHOTS)} assets within limits)")
         return exit_code
 
     full_run = len(args.targets) == 0

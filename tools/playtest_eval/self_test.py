@@ -1684,6 +1684,109 @@ def _assert_cli_utf8_cookie(repo: Path) -> None:
             raise AssertionError(f"Gate2-P1-Py39: {path.name} detected encoding {enc!r} != 'utf-8'")
 
 
+def _exercise_video_v11_pipeline(tmp: Path) -> None:
+    """Lightweight offline v1.1 video pipeline check (zero network / zero ffprobe)."""
+    from .cli import build_parser
+
+    parser = build_parser()
+    sub_actions = [a for a in parser._actions if getattr(a, "choices", None) and isinstance(a.choices, dict)]
+    if not sub_actions or len(sub_actions[0].choices) != 17:
+        raise AssertionError(
+            "v1.1 CLI must expose 17 subcommands, got "
+            + str(len(sub_actions[0].choices) if sub_actions else 0)
+        )
+
+    probe_dir = tmp / "v11_probe"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc_p = main(
+            [
+                "video-probe",
+                "--synthetic",
+                "hitfeel_combat",
+                "--out-dir",
+                str(probe_dir),
+                "--genre",
+                "action",
+                "--no-sheets",
+            ]
+        )
+    if rc_p != 0 or not (probe_dir / "video-probe.json").is_file():
+        raise AssertionError(f"v1.1 self-test video-probe failed: rc={rc_p}")
+
+    vscore_path = tmp / "v11_score.json"
+    buf2 = io.StringIO()
+    with contextlib.redirect_stdout(buf2):
+        rc_s = main(
+            [
+                "video-score",
+                str(probe_dir / "video-probe.json"),
+                str(vscore_path),
+                "--genre",
+                "action",
+            ]
+        )
+    if rc_s != 0 or not vscore_path.is_file():
+        raise AssertionError(f"v1.1 self-test video-score failed: rc={rc_s}")
+    vscore = json.loads(vscore_path.read_text(encoding="utf-8"))
+    if vscore["evidence_patch"]["dimension_evidence"]["D3"]["suggested_score"] > 4.0:
+        raise AssertionError("v1.1 self-test uncalibrated D3 exceeded 4.0 Bot cap")
+
+    # Verify score --video, gate --video, and report --video smooth integration
+    fixtures_dir = tmp / "fixtures"
+    sample_dir = fixtures_dir / "sample-action-r1"
+    v_metrics = tmp / "v11_metrics.json"
+    v_primary = tmp / "v11_primary.json"
+    v_gate = tmp / "v11_gate.json"
+    v_report = tmp / "v11_report.md"
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc_mt = main(["metrics", str(sample_dir / "runs.jsonl"), str(v_metrics)])
+        rc_sc = main(
+            [
+                "score",
+                str(v_metrics),
+                str(v_primary),
+                "--config",
+                str(fixtures_dir / "config-internal.json"),
+                "--evidence",
+                str(sample_dir / "evidence.json"),
+                "--video",
+                str(vscore_path),
+            ]
+        )
+        rc_gt = main(
+            [
+                "gate",
+                str(v_metrics),
+                str(v_primary),
+                str(v_gate),
+                "--config",
+                str(fixtures_dir / "config-internal.json"),
+                "--evidence",
+                str(sample_dir / "evidence.json"),
+                "--video",
+                str(vscore_path),
+            ]
+        )
+        rc_rp = main(
+            [
+                "report",
+                str(v_metrics),
+                str(v_primary),
+                str(v_primary),
+                str(v_gate),
+                str(v_report),
+                "--video",
+                str(vscore_path),
+            ]
+        )
+    if rc_mt != 0 or rc_sc != 0 or rc_gt != 0 or rc_rp != 0:
+        raise AssertionError(f"v1.1 metrics/score/gate/report --video failed: {(rc_mt, rc_sc, rc_gt, rc_rp)}")
+    rep_txt = v_report.read_text(encoding="utf-8")
+    if "M1" not in rep_txt or "E1" not in rep_txt:
+        raise AssertionError("v1.1 report --video missing M1-M6 / E1-E8 section")
+
+
 def run_self_test(repo_root: Optional[Path] = None) -> int:
     """Return 0 when every red line passes. Called with no args by cli --self-test."""
     try:
@@ -1704,6 +1807,7 @@ def run_self_test(repo_root: Optional[Path] = None) -> int:
                 _assert_fixture_bytes(repo, tmp_path)
             _exercise_commands(tmp_path)
             _exercise_r01_adversarial_regressions(tmp_path, rules)
+            _exercise_video_v11_pipeline(tmp_path)
         print("SELF-TEST OK")
         for line in lines:
             print(line)

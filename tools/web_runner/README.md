@@ -4,10 +4,56 @@ Python 版 `playtest_eval` CLI 可以完全脱离 Node 与 Playwright 独立打�
 
 `web_runner` 只是可选增强：
 
-- `playtest_driver.mjs` 吸收动作序列 JSON（`steps[].buttons` / `frames` / `mouse_x` / `mouse_y`）、移动端视口与触控，以及动态遮罩截图。它只发送真实键鼠或触屏，只读采集 `render_game_to_text()` 与 `window.__PLAYTEST_TELEMETRY__`，监听 `console.error` 与 `pageerror`。`try/finally` 会关掉浏览器和录屏进程。产物是 `runs.jsonl` 与 `shots/<run_id>_t<sec>.png`。
+- `playtest_driver.mjs` 吸收动作序列 JSON（`steps[].buttons` / `frames` / `mouse_x` / `mouse_y`）、移动端视口与触控，以及动态遮罩截图。它只发送真实键鼠或触屏，只读采集 `render_game_to_text()` 与 `window.__PLAYTEST_TELEMETRY__`，监听 `console.error` 与 `pageerror`。`try/finally` 会关掉浏览器和全部录屏子进程。产物是 `runs.jsonl` 与 `shots/<run_id>_t<sec>.png`。
 - `invariants_template.spec.mjs` 给出 7 条玩法不变量模板：计分、无操作必败、结算按钮可见文字、`render_game_to_text()` 合法、设计意图压迫、实体交互不对称的 `QA FLAG`、静音切换。
 
 `page.clock` 仅限 Layer ① 确定性回归单测，严禁用于 L1/L2 真实性能与手感采样轮。
+
+## 一键录制 MP4 / MPEG 试玩视频（v1.1）
+
+`playtest_driver.mjs` 原生集成录屏，无需外部 OBS 钩子（旧 `--record-cmd` 仍然保留兼容）：
+
+```bash
+# 通用试玩：H.264 .mp4，30fps（默认）
+node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.example.json \
+  --url http://127.0.0.1:8000/demo/playtest-lab.html --out-dir output/playtest \
+  --record-video auto --record-format h264 --record-fps 30 --record-mode playwright --max-video-mb 1024
+
+# 动作 / 打击感精测：60fps
+node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.example.json \
+  --record-video auto --record-fps 60
+
+# 经典 MPEG-2 .mpg 容器
+node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.example.json \
+  --record-video clips/demo.mpg --record-format mpeg2
+```
+
+| 参数 | 默认 | 说明 |
+| --- | --- | --- |
+| `--record-video <path\|auto>` | 关闭 | 开启内置录屏。`auto` 输出 `<out-dir>/videos/<run_id>.<ext>`；显式路径在多局时自动追加 `-<run_id>` 后缀 |
+| `--record-format mp4\|h264\|mpeg4\|mpeg2` | `h264` | `mp4` 是 `h264` 的规范别名；`h264` 输出 `.mp4`（libx264 / yuv420p / +faststart，全平台兼容）；`mpeg4` / `mpeg2` 输出 `.mpg` |
+| `--record-fps <int>` | `30` | 通用试玩 30fps；动作 / 打击感精测用 `60`（16.7ms/帧，顿帧与闪白帧级可辨） |
+| `--record-mode playwright\|cdp` | `playwright` | `playwright`：context `recordVideo` 录 `.webm` 后用 ffmpeg 转封装为目标格式与帧率，稳定零侵入；`cdp`：CDP `Page.startScreencast` JPEG 帧流按到达帧的挂钟时间戳定步重采样后直管 `ffmpeg -f image2pipe`（导出时长与真实物理录屏时长严格对齐，绝不压缩时间轴），适合精准 60fps 动作精测 |
+| `--max-video-mb <MB>` | `1024` | 体积硬熔断：录制中与转码中均挂载定时轮询守卫（支持小数 MB），超限立即中止捕获/转码、删除超限产物并报错；0 字节空录同样判失败 |
+
+**ffmpeg 多级离线定位**（与 Python 侧同口径，找不到时报清晰错误而非堆栈）：
+
+1. 环境变量 `PLAYTEST_FFMPEG` / `FFMPEG_BIN`；
+2. `PATH` 中的 `ffmpeg`；
+3. 本机 Python `imageio_ffmpeg`（`pip install imageio-ffmpeg`）自动探测；
+4. Playwright 缓存 `ms-playwright/ffmpeg-*`（Windows / macOS / Linux 各自缓存目录）。
+
+**防孤儿守卫**：正常结束、异常报错或收到 SIGINT/SIGTERM，全部收敛进同一个幂等异步清理函数——先向录制 ffmpeg 发 `q` 优雅收尾（≤3 秒，保证 MP4 `moov` 原子落盘可播）后超时强杀，再清理 `--record-cmd` 外部命令整棵进程树（Windows `taskkill /T /F`，POSIX 进程组），最后 `browser.close()`；信号路径在清理全部完成后才退出，绝不绕过收尾。
+
+**元数据回写**：录制成功后每局 `runs.jsonl` 行追加 `video_path` / `video_format` / `video_fps` / `video_bytes` / `video_mode` 五个字段，直接衔接 Python 侧逐帧取证：
+
+```bash
+python -B tools/playtest_eval_cli.py video-probe output/playtest/videos/r1.mp4 --genre action --out-dir output/video-r1
+```
+
+配置样例见 [`templates/video-record.example.json`](../../templates/video-record.example.json)。单元与集成测试见 `tests/test_web_runner_video.mjs`（未安装 Playwright 时端到端用例自动优雅跳过，核心单元照常全跑）。
+
+## 基础用法
 
 在仓库根目录、并且已经安装 Playwright 时：
 

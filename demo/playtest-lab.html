@@ -377,7 +377,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 </header>
 
 <nav class="tabbar" aria-label="实验室页签">
-  <div class="tabs" role="tablist" aria-label="八个页签（快捷键 1–8）">
+  <div class="tabs" role="tablist" aria-label="九个页签（快捷键 1–9）">
     <button type="button" class="tab" role="tab" id="tab-arena" data-tab-btn="arena" aria-controls="panel-arena" aria-selected="true" tabindex="0"><kbd>1</kbd>全景沙盘</button>
     <button type="button" class="tab" role="tab" id="tab-ladder" data-tab-btn="ladder" aria-controls="panel-ladder" aria-selected="false" tabindex="-1"><kbd>2</kbd>三层与七红线</button>
     <button type="button" class="tab" role="tab" id="tab-art" data-tab-btn="art" aria-controls="panel-art" aria-selected="false" tabindex="-1"><kbd>3</kbd>美术闸门</button>
@@ -386,6 +386,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
     <button type="button" class="tab" role="tab" id="tab-delta" data-tab-btn="delta" aria-controls="panel-delta" aria-selected="false" tabindex="-1"><kbd>6</kbd>复评与 Delta</button>
     <button type="button" class="tab" role="tab" id="tab-steam" data-tab-btn="steam" aria-controls="panel-steam" aria-selected="false" tabindex="-1"><kbd>7</kbd>Steam ST1–12</button>
     <button type="button" class="tab" role="tab" id="tab-human" data-tab-btn="human" aria-controls="panel-human" aria-selected="false" tabindex="-1"><kbd>8</kbd>真人校准</button>
+    <button type="button" class="tab" role="tab" id="tab-video" data-tab-btn="video" aria-controls="panel-video" aria-selected="false" tabindex="-1"><kbd>9</kbd>视频动态</button>
   </div>
   <div class="tabbar-meta">
     <span class="rec-dot" data-test="rec-indicator"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-flag"/></svg>录制模式</span>
@@ -446,6 +447,9 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
       </div>
       <div data-controls="human" hidden>
         <section class="card"><h2>真人校准 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的滑杆、开关与注入项显示在这里。</p></section>
+      </div>
+      <div data-controls="video" hidden>
+        <section class="card"><h2>视频动态 · 控件</h2><p class="card-sub">页签模块挂载后，本页签的样例、品类、校准与导入控件显示在这里。</p></section>
       </div>
     </div>
   </aside>
@@ -604,6 +608,18 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
         <p class="ph-note"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>交互模块 engine/tab_human.js 尚未挂载；外壳、判定栏、快捷键与确定性钩子已就绪。</p>
       </section>
     </section>
+    <section class="tabpanel" role="tabpanel" id="panel-video" aria-labelledby="tab-video" data-tab="video" tabindex="0" data-placeholder="1" hidden>
+      <div class="tabpanel-head"><h2>⑨ 视频动态评测 × 打击感逐帧取证</h2><p>16×9 动静热图、四轨逐帧波形、M1–M6 与 E1–E8 双分卡，支持导入 JSON 并一键回写页签 ③ A4 与页签 ④ D3。</p></div>
+      <section class="card" data-test="placeholder-video">
+        <h2>本页签提供</h2>
+        <div class="ph-grid">
+          <div class="ph-item"><b>16×9 动静热图</b><span>144 网格实测静止占比，四大品类防误杀</span></div>
+          <div class="ph-item"><b>四轨逐帧波形</b><span>运动、闪白/顿帧、震屏位移与音频瞬态同步可视化</span></div>
+          <div class="ph-item"><b>M1–M6 + E1–E8</b><span>单次取证出双分卡，E6 独立单列，无声轨诚实未测</span></div>
+          <div class="ph-item"><b>一键回写</b><span>直写页签 ③ A4 与页签 ④ D3（未校准严守 4.0 封顶）</span></div>
+        </div>
+      </section>
+    </section>
   </div>
 
   <aside class="col-verdict" id="verdict" aria-label="判定栏">
@@ -662,7 +678,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 <footer class="footer">
   <span>全绿 ≠ 好玩；未测 ≠ 通过。AI 主观分封顶 4.0，纯 Bot 加权天花板 4.51。</span>
   <span>规则包 v1.2 · 方案 A（美术 38% / 玩法 30% / 体验技术 32%）</span>
-  <span>快捷键 1–8 切换页签</span>
+  <span>快捷键 1–9 切换页签</span>
 </footer>
 
 <script src="engine/rules_data.js"></script>
@@ -682,5 +698,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 <script src="engine/tab_delta.js"></script>
 <script src="engine/tab_steam.js"></script>
 <script src="engine/tab_human.js"></script>
+<script src="engine/video_charts.js"></script>
+<script src="engine/tab_video.js"></script>
 </body>
 </html>

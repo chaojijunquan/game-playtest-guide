@@ -595,6 +595,102 @@ def merge_review(
         "findings_opinion": copy.deepcopy(review.get("findings_opinion") or {}),
         "pairwise": copy.deepcopy(review.get("pairwise") or {}),
     }
+    # Preserve & aggregate unresolved video redline findings across primary and review (B1)
+    def _extract_video_findings(doc: Mapping[str, Any], default_round: Optional[str]) -> List[Dict[str, Any]]:
+        collected: List[Dict[str, Any]] = []
+        raw_list = doc.get("video_findings")
+        if isinstance(raw_list, Sequence) and not isinstance(raw_list, (str, bytes)):
+            for item in raw_list:
+                if isinstance(item, Mapping):
+                    collected.append(copy.deepcopy(dict(item)))
+        ve = doc.get("video_eval")
+        if isinstance(ve, Mapping):
+            src_vid = str(ve.get("source_video") or "")
+            for draft in (ve.get("findings_drafts") or []):
+                if not isinstance(draft, Mapping):
+                    continue
+                entry = copy.deepcopy(dict(draft))
+                if src_vid and not entry.get("source_video"):
+                    entry["source_video"] = src_vid
+                if default_round and not entry.get("round"):
+                    entry["round"] = default_round
+                collected.append(entry)
+        return collected
+
+    _VF_CLOSED_STATUSES = frozenset({"closed", "resolved", "fixed"})
+
+    def _vf_status(entry: Mapping[str, Any]) -> str:
+        return str(entry.get("status") or "active").strip().lower()
+
+    def _vf_has_explicit_resolution(entry: Mapping[str, Any]) -> bool:
+        if str(entry.get("verification") or "").strip().lower() == "resolved":
+            return True
+        resolved_by = str(entry.get("resolved_by") or "").strip()
+        resolution_evidence = str(entry.get("resolution_evidence") or "").strip()
+        return bool(resolved_by and resolution_evidence)
+
+    def _merge_vf_status_conflict(existing: Dict[str, Any], incoming: Dict[str, Any]) -> Dict[str, Any]:
+        """Order-independent conservative merge: any active mention wins; closure requires explicit resolution on every mention."""
+        ex_closed = _vf_status(existing) in _VF_CLOSED_STATUSES
+        in_closed = _vf_status(incoming) in _VF_CLOSED_STATUSES
+        if not (ex_closed and in_closed):
+            merged = copy.deepcopy(incoming if ex_closed else existing)
+            merged["status"] = "active"
+            if ex_closed != in_closed:
+                merged["status_conflict"] = True
+            return merged
+        if _vf_has_explicit_resolution(existing) and _vf_has_explicit_resolution(incoming):
+            merged = copy.deepcopy(existing)
+            for res_key in ("resolved_by", "resolution_evidence"):
+                if not str(merged.get(res_key) or "").strip() and str(incoming.get(res_key) or "").strip():
+                    merged[res_key] = incoming[res_key]
+            return merged
+        merged = copy.deepcopy(existing)
+        merged["status"] = "active"
+        merged["closure_unverified"] = True
+        return merged
+
+    combined_video_findings: List[Dict[str, Any]] = []
+    vf_index_by_key: Dict[Any, int] = {}
+    for doc_src in (primary, review):
+        if not isinstance(doc_src, Mapping):
+            continue
+        doc_round = str(doc_src.get("round") or target_round or "") or None
+        for vf in _extract_video_findings(doc_src, doc_round):
+            code = str(vf.get("code") or vf.get("id") or "VF-REDLINE")
+            sev = str(vf.get("severity") or vf.get("type") or "").upper()
+            src_key = str(vf.get("source_video") or vf.get("evidence_ref") or vf.get("round") or "")
+            dedup_key = (src_key, code, sev)
+            if dedup_key not in vf_index_by_key:
+                vf_index_by_key[dedup_key] = len(combined_video_findings)
+                combined_video_findings.append(vf)
+            else:
+                slot = vf_index_by_key[dedup_key]
+                combined_video_findings[slot] = _merge_vf_status_conflict(combined_video_findings[slot], vf)
+
+    preserved_video_eval = (
+        copy.deepcopy(dict(primary["video_eval"]))
+        if isinstance(primary.get("video_eval"), Mapping)
+        else (
+            copy.deepcopy(dict(review["video_eval"]))
+            if isinstance(review.get("video_eval"), Mapping)
+            else None
+        )
+    )
+    if preserved_video_eval is not None:
+        if combined_video_findings:
+            preserved_video_eval["findings_drafts"] = copy.deepcopy(combined_video_findings)
+            preserved_video_eval["blocking_redlines"] = [
+                d
+                for d in combined_video_findings
+                if (d.get("blocking") or str(d.get("severity") or d.get("type") or "").upper() in ("P0", "B"))
+                and not (_vf_status(d) in _VF_CLOSED_STATUSES and _vf_has_explicit_resolution(d))
+            ]
+            preserved_video_eval["passed"] = len(preserved_video_eval["blocking_redlines"]) == 0
+        out_doc["video_eval"] = preserved_video_eval
+    if combined_video_findings:
+        out_doc["video_findings"] = combined_video_findings
+
     if target_round:
         out_doc["round"] = target_round
     return out_doc

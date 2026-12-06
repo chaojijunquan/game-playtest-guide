@@ -8,7 +8,7 @@ Modes:
   --core-only                  core_harness.html G1-G6 + F1-F6 parity.
   --tab shell [--theme dark|light]
                                demo/playtest-lab.html shell: offline load, zero console/page errors,
-                               __PLAYTEST_LAB__.ready, 8 tabs via API and keys 1-8, URL params, token text
+                               __PLAYTEST_LAB__.ready, 9 tabs via API and keys 1-9, URL params, token text
                                contrast >= 4.5:1, five-state badge text contrast >= 4.5:1, badge fill relative
                                luminance pairwise gap >= 0.04, charts / sample game / personas smoke.
                                Without --theme both themes run.
@@ -38,7 +38,7 @@ FIXTURES_DIR = ROOT / "source-notes" / "fixtures"
 LAB_PATH = ROOT / "demo" / "playtest-lab.html"
 INDEX_PATH = ROOT / "index.html"
 
-TAB_IDS = ["arena", "ladder", "art", "score", "findings", "delta", "steam", "human"]
+TAB_IDS = ["arena", "ladder", "art", "score", "findings", "delta", "steam", "human", "video"]
 PLATFORM_KEYS = ["internal", "poki", "ios", "wechat", "wechat_ua", "steam_demo", "steam_release"]
 STATUS_KEYS = ["pass", "fail", "warning", "untested", "not_applicable"]
 STATUS_LABELS = {
@@ -55,6 +55,7 @@ SCRIPT_ORDER = [
 TAB_SCRIPT_ORDER = [
     "engine/tab_score.js", "engine/tab_arena.js", "engine/tab_ladder.js", "engine/tab_art.js",
     "engine/tab_findings.js", "engine/tab_delta.js", "engine/tab_steam.js", "engine/tab_human.js",
+    "engine/video_charts.js", "engine/tab_video.js",
 ]
 SHELL_SOURCES = [
     ROOT / "demo" / "playtest-lab.html",
@@ -62,7 +63,15 @@ SHELL_SOURCES = [
     ROOT / "demo" / "engine" / "charts.js",
     ROOT / "demo" / "engine" / "sample_game.js",
     ROOT / "demo" / "engine" / "personas.js",
+    ROOT / "demo" / "engine" / "video_charts.js",
+    ROOT / "demo" / "engine" / "tab_video.js",
 ]
+SIZE_LIMITS = {
+    "lab_ui.js": 40960,
+    "charts.js": 35840,
+    "tab_video.js": 30720,
+    "video_charts.js": 20480,
+}
 TEXT_TOKENS = ["--text", "--muted", "--art-ink", "--play-ink", "--tech-ink", "--na-ink"]
 GRAPHIC_TOKENS = ["--art", "--play", "--tech"]
 SURFACE_TOKENS = ["--bg", "--panel", "--panel2"]
@@ -509,10 +518,20 @@ _JS_GAME = """() => {
 
 def _static_shell_checks(rep: ShellReport) -> None:
     for path in SHELL_SOURCES:
+        if not path.is_file():
+            rep.check(False, f"missing required lab source: {path.name}")
+            continue
         text = path.read_text(encoding="utf-8")
         rep.check('type="module"' not in text, f"{path.name}: contains type=\"module\"")
         rep.check(re.search(r"\bfetch\s*\(", text) is None, f"{path.name}: calls fetch()")
         rep.check("XMLHttpRequest" not in text, f"{path.name}: uses XMLHttpRequest")
+    for fname, limit in SIZE_LIMITS.items():
+        fpath = ROOT / "demo" / "engine" / fname
+        if not fpath.is_file():
+            rep.check(False, f"size check missing {fname}")
+        else:
+            sz = fpath.stat().st_size
+            rep.check(sz <= limit, f"{fname} size {sz} > {limit} bytes")
     html = LAB_PATH.read_text(encoding="utf-8")
     rep.check(re.search(r"<script[^>]+src=\"https?:", html) is None, "lab html loads a remote script")
     rep.check(re.search(r"<link[^>]+rel=\"stylesheet\"", html) is None, "lab html loads an external stylesheet")
@@ -634,7 +653,7 @@ def _check_tabs(page: Page, rep: ShellReport) -> None:
         key_ok += 1 if good else 0
     page.focus("#ctl-seed")
     page.keyboard.press("3")
-    rep.check(page.evaluate(f"() => {lab}.getState().tab") == "human", "digit typed in seed input switched tabs")
+    rep.check(page.evaluate(f"() => {lab}.getState().tab") == TAB_IDS[-1], "digit typed in seed input switched tabs")
     page.evaluate("() => { const s = document.querySelector('#ctl-seed'); s.value = String(window.__PLAYTEST_LAB__.getState().seed); s.blur(); }")
     page.keyboard.press("Tab")
     page.focus('[data-tab-btn="ladder"]')
@@ -833,7 +852,7 @@ def run_shell(browser: Browser, themes: Sequence[str]) -> int:
                 print(f"[FAIL] shell theme={theme}: {f}", file=sys.stderr)
             continue
         print(
-            f"[PASS] shell theme={theme}: tabs {n.get('tabs_api')}/8 api + {n.get('tabs_keys')}/8 keys, "
+            f"[PASS] shell theme={theme}: tabs {n.get('tabs_api')}/9 api + {n.get('tabs_keys')}/9 keys, "
             f"{n.get('text_pairs')} text pairs >= {TEXT_MIN} (min {n.get('min_text')}), graphic min {n.get('min_graphic')}, "
             f"badges 5/5 (text min {n.get('min_badge_text')}, lum gap min {n.get('min_lum_gap')}), "
             f"charts {n.get('charts')}/9, game+personas ok, "
@@ -1798,7 +1817,7 @@ def run_sweep(browser: Browser) -> int:
             print(f"[FAIL] sweep: {f}", file=sys.stderr)
         return 1
     print(f"[PASS] sweep: {combos} tab x theme x width combos (390/1020/1340) without root horizontal scroll, "
-          f"390px bottom bar + keys 1-8 + controls-first ok, {tbl_ok} views at 1340/1020 and {presets_ok} preset deep links with zero table overflow, "
+          f"390px bottom bar + keys 1-9 + controls-first ok, {tbl_ok} views at 1340/1020 and {presets_ok} preset deep links with zero table overflow, "
           f"0 external requests, 0 console errors")
     return 0
 
@@ -1819,6 +1838,468 @@ def run_determinism(browser: Browser) -> int:
         return 1
     print(f"[PASS] determinism: record=1 seed=777 step(600) x2 -> stateHash {hashes[0][0]} == {hashes[1][0]}")
     return 0
+
+
+def _video_python_parity(page: Page, rep: "ShellReport") -> None:
+    """P1-5: import real Python video-probe / video-score JSON and require identical M1-M6 / E1-E8."""
+    tools_dir = str(ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    tests_dir = str(ROOT / "tests")
+    if tests_dir not in sys.path:
+        sys.path.insert(0, tests_dir)
+    try:
+        from playtest_eval import video_io as vio
+        from playtest_eval import video_probe as vprobe
+        from playtest_eval import video_scorer as vscorer
+        from test_video_r01_fixes import _StillPuzzleAdapter
+    except Exception as exc:
+        rep.check(False, f"P1-5 parity: cannot import playtest_eval video modules: {exc}")
+        return
+    cases = [
+        ("hitfeel_combat", vio.SyntheticVideoFactory.build_memory_adapter("hitfeel_combat"), "action"),
+        ("smooth_action", vio.SyntheticVideoFactory.build_memory_adapter("smooth_action"), "action"),
+        ("still_puzzle_2s", _StillPuzzleAdapter(frames=60, fps=30.0), "puzzle"),
+    ]
+    for label, adapter, genre in cases:
+        probe = json.loads(json.dumps(vprobe.probe_video(adapter, genre=genre, generate_sheets=False)))
+        py = vscorer.score_video_probe(probe, genre=genre, calibrated=False)
+        js = page.evaluate(
+            "(payload) => { const T = globalThis.__PLAYTEST_VIDEO_TAB__; if (!T) return null;"
+            " const norm = T.normalize(payload.probe); if (!norm || norm.kind !== 'probe') return null;"
+            " return T.score(norm.probe, { genre: payload.genre, calibrated: false }); }",
+            {"probe": probe, "genre": genre},
+        )
+        rep.check(js is not None, f"P1-5: tab_video hook rejected probe for {label}")
+        if js is None:
+            continue
+        mism: List[Any] = []
+        for key in ("M1", "M2", "M3", "M4", "M5", "M6"):
+            a = py["dynamic_scorecard"]["metrics"][key]
+            b = ((js.get("dynamic_scorecard") or {}).get("metrics") or {}).get(key) or {}
+            if a["score"] != b.get("score") or a["status"] != b.get("status"):
+                mism.append((key, a["score"], b.get("score"), a["status"], b.get("status")))
+        for key in ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"):
+            a = py["hit_feel_scorecard"]["items"][key]
+            b = ((js.get("hit_feel_scorecard") or {}).get("items") or {}).get(key) or {}
+            if a["score"] != b.get("score") or a["status"] != b.get("status"):
+                mism.append((key, a["score"], b.get("score"), a["status"], b.get("status")))
+        if py["dynamic_scorecard"]["weighted_score"] != (js.get("dynamic_scorecard") or {}).get("weighted_score"):
+            mism.append(("weighted", py["dynamic_scorecard"]["weighted_score"], (js.get("dynamic_scorecard") or {}).get("weighted_score")))
+        if py["hit_feel_scorecard"]["composite"] != (js.get("hit_feel_scorecard") or {}).get("composite"):
+            mism.append(("composite", py["hit_feel_scorecard"]["composite"], (js.get("hit_feel_scorecard") or {}).get("composite")))
+        rep.check(not mism, f"P1-5: JS/Python parity mismatch on {label}: {mism[:6]}")
+        if label == "still_puzzle_2s":
+            py_codes = [str(d.get("code")) for d in py.get("findings_drafts") or []]
+            js_codes = [str(d.get("code")) for d in js.get("findings_drafts") or []]
+            rep.check(py["dynamic_scorecard"]["metrics"]["M1"]["score"] == 4.0 and js["dynamic_scorecard"]["metrics"]["M1"]["score"] == 4.0,
+                      f"P1-5 tail: still puzzle M1 must be 4.0 in both engines: py={py['dynamic_scorecard']['metrics']['M1']['score']} js={js['dynamic_scorecard']['metrics']['M1']['score']}")
+            rep.check("VF-FREEZE-BLACK" not in py_codes and "VF-FREEZE-BLACK" not in js_codes,
+                      f"P1-5 tail: still puzzle must never emit blocking VF-FREEZE-BLACK: py={py_codes} js={js_codes}")
+            rep.check("VF-STILL-SCREEN-CANDIDATE" in py_codes and "VF-STILL-SCREEN-CANDIDATE" in js_codes,
+                      f"P1-5 tail: both engines must record non-blocking VF-STILL-SCREEN-CANDIDATE: py={py_codes} js={js_codes}")
+            rep.check(not (py.get("blocking_redlines") or []), f"P1-5 tail: python blocking_redlines must be empty: {py.get('blocking_redlines')}")
+        view = page.evaluate(
+            "(payload) => { const T = globalThis.__PLAYTEST_VIDEO_TAB__; if (!T) return null;"
+            " const norm = T.normalize(payload); return norm && norm.kind === 'score' ? norm.view : null; }",
+            py,
+        )
+        ok_view = (
+            view is not None
+            and (view.get("dynamic_scorecard") or {}).get("weighted_score") == py["dynamic_scorecard"]["weighted_score"]
+            and (view.get("hit_feel_scorecard") or {}).get("composite") == py["hit_feel_scorecard"]["composite"]
+            and view.get("grid") is None
+            and view.get("timeline") is None
+        )
+        rep.check(ok_view, f"P1-5/P1-6: imported video-score.json must display Python-authoritative scorecard verbatim with honest empty charts for {label}")
+
+
+def _video_a4_null_backfill(page: Page, rep: "ShellReport") -> None:
+    """R4: backfill must never overwrite existing A4 with 0.0/E3 when static_area_ratio is null/untested."""
+    tools_dir = str(ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        from playtest_eval import video_io as vio
+        from playtest_eval import video_probe as vprobe
+        from playtest_eval import video_scorer as vscorer
+    except Exception as exc:
+        rep.check(False, f"R4 A4-null: cannot import playtest_eval video modules: {exc}")
+        return
+
+    def _score_with(static_val):
+        adapter = vio.SyntheticVideoFactory.build_memory_adapter("smooth_action")
+        probe = json.loads(json.dumps(vprobe.probe_video(adapter, genre="action", generate_sheets=False)))
+        probe["track_a"]["static_area_ratio"] = static_val
+        return json.loads(json.dumps(vscorer.score_video_probe(probe, genre="action", calibrated=False)))
+
+    def _seed_and_apply(score_doc):
+        page.evaluate("""() => {
+            const LS = window.LabState;
+            const p = JSON.parse(JSON.stringify(LS.get('payload') || LS.defaultPayload()));
+            p.art_metrics = p.art_metrics || {};
+            p.art_metrics.art_static_area_ratio = 0.27;
+            p.dims = p.dims || {};
+            p.dims.D11A = p.dims.D11A || { evidence: 'E2', subanchors: {} };
+            p.dims.D11A.subanchors = p.dims.D11A.subanchors || {};
+            p.dims.D11A.subanchors.A4 = { score: 4.5, evidence: 'E2', reference: 'seed#a4', reason: '既有实测' };
+            LS.set({ payload: p });
+        }""")
+        page.set_input_files(
+            '[data-test="video-import-file"]',
+            {"name": "video-score.json", "mimeType": "application/json", "buffer": json.dumps(score_doc).encode("utf-8")},
+        )
+        page.wait_for_timeout(80)
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        return page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const a4 = p.dims && p.dims.D11A && p.dims.D11A.subanchors && p.dims.D11A.subanchors.A4;
+            const sar = p.art_metrics ? p.art_metrics.art_static_area_ratio : undefined;
+            return {{ sar: sar !== undefined ? sar : null, a4score: a4 ? a4.score : null, a4ev: a4 ? a4.evidence : null }};
+        }}""")
+
+    null_state = _seed_and_apply(_score_with(None))
+    rep.check(null_state["sar"] == 0.27 and null_state["a4ev"] == "E2" and null_state["a4score"] == 4.5,
+              f"R4: null static_area_ratio backfill must preserve existing A4 0.27/E2/4.5 (never 0.0/E3): {null_state}")
+
+    zero_state = _seed_and_apply(_score_with(0.0))
+    rep.check(zero_state["sar"] == 0.0 and zero_state["a4ev"] == "E3" and zero_state["a4score"] == 5.0,
+              f"R4: genuine 0.0 static_area_ratio backfill must update A4 to 5.0/E3 with sar 0.0: {zero_state}")
+
+
+def _video_probe_null_backfill(page: Page, rep: "ShellReport") -> None:
+    """R5: raw video-probe.json import with missing/null/0.0 static_area_ratio drives honest A4 backfill."""
+    tools_dir = str(ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        from playtest_eval import video_io as vio
+        from playtest_eval import video_probe as vprobe
+    except Exception as exc:
+        rep.check(False, f"R5 probe-null: cannot import playtest_eval video modules: {exc}")
+        return
+
+    def _probe_with(mode):
+        adapter = vio.SyntheticVideoFactory.build_memory_adapter("smooth_action")
+        probe = json.loads(json.dumps(vprobe.probe_video(adapter, genre="action", generate_sheets=False)))
+        if mode == "omit":
+            probe["track_a"].pop("static_area_ratio", None)
+        else:
+            probe["track_a"]["static_area_ratio"] = None if mode == "null" else 0.0
+        return probe
+
+    def _seed_import_apply(probe_doc):
+        page.evaluate("""() => {
+            const LS = window.LabState;
+            const p = JSON.parse(JSON.stringify(LS.get('payload') || LS.defaultPayload()));
+            p.art_metrics = p.art_metrics || {};
+            p.art_metrics.art_static_area_ratio = 0.37;
+            p.dims = p.dims || {};
+            p.dims.D11A = p.dims.D11A || { evidence: 'E2', subanchors: {} };
+            p.dims.D11A.subanchors = p.dims.D11A.subanchors || {};
+            p.dims.D11A.subanchors.A4 = { score: 3.5, evidence: 'E2', reference: 'seed#r5', reason: '既有实测' };
+            LS.set({ payload: p });
+        }""")
+        page.set_input_files(
+            '[data-test="video-import-file"]',
+            {"name": "video-probe.json", "mimeType": "application/json", "buffer": json.dumps(probe_doc).encode("utf-8")},
+        )
+        page.wait_for_timeout(80)
+        m4_state = page.evaluate("""() => {
+            const T = globalThis.__PLAYTEST_VIDEO_TAB__;
+            const rows = document.querySelectorAll('[data-test="video-m-table"] tbody tr');
+            return rows.length >= 4 ? rows[3].textContent : '';
+        }""")
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        st = page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const a4 = p.dims && p.dims.D11A && p.dims.D11A.subanchors && p.dims.D11A.subanchors.A4;
+            const sar = p.art_metrics ? p.art_metrics.art_static_area_ratio : undefined;
+            return {{ sar: sar !== undefined ? sar : null, a4score: a4 ? a4.score : null,
+                     a4ev: a4 ? a4.evidence : null, a4ref: a4 ? a4.reference : null, a4reason: a4 ? a4.reason : null }};
+        }}""")
+        return m4_state, st
+
+    for mode in ("omit", "null"):
+        m4_txt, st = _seed_import_apply(_probe_with(mode))
+        rep.check("未测" in m4_txt,
+                  f"R5: raw probe ({mode} static_area_ratio) must mark M4 untested in the M-table: {m4_txt[:80]!r}")
+        rep.check(st["sar"] == 0.37 and st["a4score"] == 3.5 and st["a4ev"] == "E2"
+                  and st["a4ref"] == "seed#r5" and st["a4reason"] == "既有实测",
+                  f"R5: raw probe ({mode}) backfill must preserve existing A4 0.37/3.5/E2/ref/reason verbatim: {st}")
+
+    m4_txt, st = _seed_import_apply(_probe_with("zero"))
+    rep.check(st["sar"] == 0.0 and st["a4score"] == 5.0 and st["a4ev"] == "E3",
+              f"R5: raw probe (genuine 0.0) backfill must update A4 to 0.0/5.0/E3: {st}")
+
+
+def run_video_theme(browser: Browser, theme: str) -> ShellReport:
+    """Tab 9: video dynamic (M1-M6) & hit-feel (E1-E8) lab branch."""
+    rep = ShellReport(theme)
+    _static_shell_checks(rep)
+    context, page, external, errors = _open_lab(browser, theme, "tab=arena")
+    try:
+        # 1) Keyboard shortcut '9' switches to tab 9 (video)
+        page.evaluate("() => { if (document.activeElement) document.activeElement.blur(); }")
+        page.keyboard.press("9")
+        rep.check(page.evaluate(f"() => {LAB}.getState().tab") == "video", "key 9 did not open video tab")
+
+        # 2) Direct ?tab=video URL param load + token contrast
+        page.goto(f"{LAB_PATH.resolve().as_uri()}?theme={theme}&record=1&tab=video", wait_until="load")
+        page.wait_for_function(f"() => {LAB} && {LAB}.ready === true", timeout=15000)
+        rep.check(page.evaluate(f"() => {LAB}.getState().tab") == "video", "URL ?tab=video did not open video tab")
+        _check_tokens(page, rep)
+
+        # 3) Verify 16x9 heatmap (144 cells) & 4-track synchronized waveforms render
+        charts = page.evaluate("""() => ({
+            cells: document.querySelectorAll('[data-test="video-heatmap"] svg rect[data-cell]').length,
+            tracks: document.querySelectorAll('[data-test="video-waveforms"] svg path[data-track]').length,
+            hmBox: (() => { const s = document.querySelector('[data-test="video-heatmap"] svg'); return s ? [s.getBoundingClientRect().width, s.getBoundingClientRect().height] : [0, 0]; })(),
+            wfBox: (() => { const s = document.querySelector('[data-test="video-waveforms"] svg'); return s ? [s.getBoundingClientRect().width, s.getBoundingClientRect().height] : [0, 0]; })()
+        })""")
+        rep.check(charts["cells"] == 144, f"16x9 heatmap expected 144 cells, got {charts['cells']}")
+        rep.check(charts["tracks"] == 4, f"waveforms expected 4 tracks, got {charts['tracks']}")
+        rep.check(charts["hmBox"][0] > 100 and charts["hmBox"][1] > 60, f"heatmap svg collapsed: {charts['hmBox']}")
+        rep.check(charts["wfBox"][0] > 100 and charts["wfBox"][1] > 60, f"waveforms svg collapsed: {charts['wfBox']}")
+
+        # 4) Verify all 5 built-in presets + action vs puzzle anti-false-positive & calibration unlock
+        for pid in ("hitfeel_combat", "static_card_board", "flash_overexpose", "freeze_stutter", "puppet_2fps_silent"):
+            ok_p = page.evaluate(f"(id) => {LAB}.applyPreset(id)", pid)
+            rep.check(bool(ok_p), f"preset {pid} failed to apply")
+
+        # 4a) static_card_board under action vs puzzle
+        page.evaluate(f"() => {LAB}.applyPreset('static_card_board')")
+        page.click('[data-test="video-genre-seg"] button[data-value="action"]')
+        act_st = page.evaluate("""() => ({
+            a4Cap: document.querySelector('[data-test="video-a4-cap"]').getAttribute('data-capped'),
+            hfStatus: document.querySelector('[data-test="video-hf-status"]').getAttribute('data-status')
+        })""")
+        rep.check(act_st["a4Cap"] == "true", f"static_card_board/action should trigger A4 3.0 cap: {act_st}")
+        rep.check(act_st["hfStatus"] != "not_applicable", f"action should enable hit-feel: {act_st}")
+
+        page.click('[data-test="video-genre-seg"] button[data-value="puzzle"]')
+        puz_st = page.evaluate("""() => ({
+            a4Cap: document.querySelector('[data-test="video-a4-cap"]').getAttribute('data-capped'),
+            hfStatus: document.querySelector('[data-test="video-hf-status"]').getAttribute('data-status')
+        })""")
+        rep.check(puz_st["a4Cap"] == "false", f"static_card_board/puzzle must exempt A4 3.0 cap: {puz_st}")
+        rep.check(puz_st["hfStatus"] == "not_applicable", f"puzzle hit-feel must be not_applicable: {puz_st}")
+
+        # 4b) flash_overexpose WCAG P0 & freeze_stutter B redlines
+        page.evaluate(f"() => {LAB}.applyPreset('flash_overexpose')")
+        flash_txt = page.evaluate("() => (document.querySelector('[data-test=\"video-drafts\"]') || {}).textContent || ''")
+        rep.check("VF-WCAG-FLASH" in flash_txt, f"flash_overexpose missing VF-WCAG-FLASH draft: {flash_txt[:120]}")
+
+        page.evaluate(f"() => {LAB}.applyPreset('freeze_stutter')")
+        frz_txt = page.evaluate("() => (document.querySelector('[data-test=\"video-drafts\"]') || {}).textContent || ''")
+        rep.check("VF-FREEZE-BLACK" in frz_txt, f"freeze_stutter missing VF-FREEZE-BLACK draft: {frz_txt[:120]}")
+
+        # 4c) puppet_2fps_silent marks M6 & E5 untested
+        page.evaluate(f"() => {LAB}.applyPreset('puppet_2fps_silent')")
+        sil_st = page.evaluate("""() => ({
+            m6: document.querySelector('[data-test="video-m6-status"]').getAttribute('data-status'),
+            e5: document.querySelector('[data-test="video-e5-status"]').getAttribute('data-status'),
+            wf: (document.querySelector('[data-test="video-waveforms"]') || {}).textContent || ''
+        })""")
+        rep.check(sil_st["m6"] == "untested" and sil_st["e5"] == "untested", f"silent clip must mark M6/E5 untested: {sil_st}")
+
+        # 4d) hitfeel_combat calibration toggle unlocks D3 4.0 -> 5.0
+        page.evaluate(f"() => {LAB}.applyPreset('hitfeel_combat')")
+        d3_ai = float(page.evaluate("() => document.querySelector('[data-test=\"video-d3-suggested\"]').getAttribute('data-value')"))
+        rep.check(d3_ai <= 4.0 + 1e-6, f"uncalibrated D3 suggested {d3_ai} > 4.0")
+        page.click('[data-test="video-cal-toggle"]')
+        d3_cal = float(page.evaluate("() => document.querySelector('[data-test=\"video-d3-suggested\"]').getAttribute('data-value')"))
+        rep.check(d3_cal > 4.0, f"calibrated D3 suggested {d3_cal} did not unlock > 4.0")
+        page.click('[data-test="video-cal-toggle"]')
+
+        # 5) Simulate importing video-score.json & apply backfill into Tab 3 (A4) & Tab 4 (D3)
+        mock_vscore = {
+            "schema_version": "1.1",
+            "source_video": "imported_demo.mp4",
+            "genre": "action",
+            "calibrated": False,
+            "passed": True,
+            "dynamic_scorecard": {
+                "genre": "action",
+                "weighted_score": 4.15,
+                "metrics": {
+                    "M1": {"name": "帧率流畅与冻帧卡顿", "weight": 25, "score": 5.0, "status": "measured", "note": "导入实测流畅"},
+                    "M2": {"name": "动作连贯与动画步进", "weight": 20, "score": 4.5, "status": "measured", "note": "60fps"},
+                    "M3": {"name": "特效（VFX）表现与光敏安全", "weight": 20, "score": 4.0, "status": "measured", "note": "光敏安全"},
+                    "M4": {"name": "画面动静活跃度（static_area_ratio）", "weight": 15, "score": 2.5, "status": "measured", "note": "静止 46%"},
+                    "M5": {"name": "镜头 / 转场与 HUD 稳定性", "weight": 10, "score": 4.5, "status": "measured", "note": "HUD 稳固"},
+                    "M6": {"name": "音频伴随与声画清晰度", "weight": 10, "score": 4.0, "status": "measured", "note": "无削波"},
+                },
+            },
+            "hit_feel_scorecard": {
+                "applicable": True,
+                "mode": "full",
+                "status": "measured",
+                "composite": 4.5,
+                "items": {
+                    "E1": {"name": "命中确认", "in_composite": True, "score": 4.5, "status": "measured", "note": "3 档闪白"},
+                    "E2": {"name": "顿帧", "in_composite": True, "score": 4.5, "status": "measured", "note": "2/4/6 帧"},
+                    "E3": {"name": "震屏", "in_composite": True, "score": 4.5, "status": "measured", "note": "衰减震屏"},
+                    "E4": {"name": "击退 / 硬直", "in_composite": True, "score": 4.0, "status": "measured", "note": "分层位移"},
+                    "E5": {"name": "音频分层与同步", "in_composite": True, "score": 4.5, "status": "measured", "note": "0 帧偏差"},
+                    "E6": {"name": "输入响应", "in_composite": False, "score": None, "status": "untested", "note": "独立未测"},
+                    "E7": {"name": "力度分级", "in_composite": True, "score": 4.5, "status": "measured", "note": "4 通道拉开"},
+                    "E8": {"name": "克制与可访问性", "in_composite": True, "score": 4.5, "status": "measured", "note": "光敏安全"},
+                },
+            },
+            "evidence_patch": {
+                "source": "video-eval-v1.1",
+                "genre": "action",
+                "metrics": {"art_static_area_ratio": {"value": 0.46, "reference": "imported_demo.mp4#f0-f179", "a4_cap_triggered": True, "genre_exemption": False}},
+                "dimension_evidence": {
+                    "D11A": {"A4": {"suggested_score": 2.5, "static_area_ratio": 0.46, "a4_cap_triggered": True, "a4_cap_value": 3.0, "genre_exemption": False, "reference": "imported_demo.mp4#f0-f179"}},
+                    "D3": {"suggested_score": 4.0, "raw_hit_feel_composite": 4.5, "bot_cap_applied": True, "bot_cap_value": 4.0, "reference": "imported_demo.mp4#f0-f179"},
+                },
+            },
+            "findings_drafts": [],
+            "bridge_hints": [],
+        }
+        page.set_input_files(
+            '[data-test="video-import-file"]',
+            {"name": "video-score.json", "mimeType": "application/json", "buffer": json.dumps(mock_vscore).encode("utf-8")},
+        )
+        page.wait_for_timeout(80)
+        imp_src = page.evaluate("() => (document.querySelector('[data-test=\"video-source-label\"]') || {}).textContent || ''")
+        rep.check("imported_demo.mp4" in imp_src, f"import video-score.json did not update source label: {imp_src!r}")
+
+        # 5a) P1-6: score-only JSON must render honest empty states, never fabricated charts
+        empty_st = page.evaluate("""() => ({
+            cells: document.querySelectorAll('[data-test="video-heatmap"] svg rect[data-cell]').length,
+            tracks: document.querySelectorAll('[data-test="video-waveforms"] svg path[data-track]').length,
+            hmEmpty: !!document.querySelector('[data-test="video-heatmap-empty"]'),
+            wfEmpty: !!document.querySelector('[data-test="video-waveforms-empty"]'),
+            hmTxt: (document.querySelector('[data-test="video-heatmap"]') || {textContent:''}).textContent || '',
+            wfTxt: (document.querySelector('[data-test="video-waveforms"]') || {textContent:''}).textContent || ''
+        })""")
+        rep.check(empty_st["cells"] == 0 and empty_st["hmEmpty"] and "未提供" in empty_st["hmTxt"],
+                  f"P1-6: score-only import must show honest empty heatmap (no fake 144 cells): {empty_st}")
+        rep.check(empty_st["tracks"] == 0 and empty_st["wfEmpty"] and "未提供" in empty_st["wfTxt"],
+                  f"P1-6: score-only import must show honest empty waveforms (no fake 60fps tracks): {empty_st}")
+
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        after_apply = page.evaluate(f"""() => {{
+            const st = {LAB}.getState();
+            const d3 = st.payload && st.payload.dims && st.payload.dims.D3;
+            const a4 = st.payload && st.payload.dims && st.payload.dims.D11A && st.payload.dims.D11A.subanchors && st.payload.dims.D11A.subanchors.A4;
+            const sar = st.payload && st.payload.art_metrics && st.payload.art_metrics.art_static_area_ratio;
+            return {{ d3: d3 ? d3.score : null, a4: a4 ? a4.score : null, sar: sar !== undefined ? sar : null }};
+        }}""")
+        rep.check(after_apply["a4"] == 2.5 and after_apply["sar"] == 0.46, f"backfill into Tab 3 A4 failed: {after_apply}")
+        rep.check(after_apply["d3"] == 4.0, f"backfill into Tab 4 D3 failed (expected 4.0): {after_apply}")
+
+        # 5b) B2: preview calibration toggle + backfill must never fabricate calibration records
+        page.click('[data-test="video-cal-toggle"]')
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        b2 = page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const r = p.calibration && p.calibration.records;
+            const d3 = p.dims && p.dims.D3 ? p.dims.D3.score : null;
+            return {{
+                n: Array.isArray(r) ? r.length : 0,
+                owner: Array.isArray(r) && r.some(x => x && x.reviewer === 'owner-video-cal'),
+                d3: d3, calibrated: !!p.calibrated
+            }};
+        }}""")
+        rep.check(b2["n"] == 0 and not b2["owner"],
+                  f"B2: preview toggle + backfill must keep calibration ledger empty (no owner-video-cal fabrication): {b2}")
+        rep.check(b2["d3"] is not None and b2["d3"] <= 4.0 + 1e-6,
+                  f"B2: backfilled D3 must stay <= 4.0 without a real calibration ledger: {b2}")
+        page.click('[data-test="video-cal-toggle"]')
+
+        # 5c) B2: an existing real calibration record must be preserved verbatim (and unlocks D3)
+        page.evaluate("""() => {
+            const LS = window.LabState;
+            const p = JSON.parse(JSON.stringify(LS.get('payload') || LS.defaultPayload()));
+            p.calibration = { records: [{ reviewer: 'tester-real-01', reviewer_type: 'owner', round: 'r1', evidence: 'human-log.md', reason: '真人确认', dimensions: { D3: 4.5 } }] };
+            p.calibrated = true;
+            LS.set({ payload: p });
+        }""")
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        keep = page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const r = p.calibration && p.calibration.records;
+            const d3 = p.dims && p.dims.D3 ? p.dims.D3.score : null;
+            return {{ n: Array.isArray(r) ? r.length : 0, who: Array.isArray(r) && r[0] ? r[0].reviewer : null, d3: d3 }};
+        }}""")
+        rep.check(keep["n"] == 1 and keep["who"] == "tester-real-01",
+                  f"B2: existing real calibration record must be preserved verbatim: {keep}")
+        rep.check(keep["d3"] == 4.5,
+                  f"B2: with a real calibration ledger present, D3 backfill unlocks to raw composite 4.5: {keep}")
+
+        # 5c-2) B2 tail: a PREVIOUS-round owner record must NOT unlock the current round's D3
+        page.evaluate("""() => {
+            const LS = window.LabState;
+            const p = JSON.parse(JSON.stringify(LS.get('payload') || LS.defaultPayload()));
+            p.round = 'r02';
+            p.calibration = { records: [{ reviewer: 'old-owner', reviewer_type: 'owner', round: 'r01', evidence: 'old-log.md', reason: '上一轮确认', dimensions: { D3: 4.5 } }] };
+            p.calibrated = true;
+            LS.set({ payload: p });
+        }""")
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        stale = page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const r = p.calibration && p.calibration.records;
+            const d3 = p.dims && p.dims.D3 ? p.dims.D3 : null;
+            return {{ n: Array.isArray(r) ? r.length : 0, who: Array.isArray(r) && r[0] ? r[0].reviewer : null,
+                     d3: d3 ? d3.score : null, ev: d3 ? d3.evidence : null }};
+        }}""")
+        rep.check(stale["d3"] is not None and stale["d3"] <= 4.0 + 1e-6 and stale["ev"] == "E2",
+                  f"B2 tail: previous-round (r01) owner record must keep current-round (r02) D3 capped at 4.0/E2, never 4.5/E3: {stale}")
+        rep.check(stale["n"] == 1 and stale["who"] == "old-owner",
+                  f"B2 tail: previous-round record must be preserved verbatim (zero ledger mutation): {stale}")
+
+        # 5c-3) B2 tail control: a SAME-round (r02) owner record unlocking D3 backfills 4.5 / E3
+        page.evaluate("""() => {
+            const LS = window.LabState;
+            const p = JSON.parse(JSON.stringify(LS.get('payload') || LS.defaultPayload()));
+            p.round = 'r02';
+            p.calibration = { records: [{ reviewer: 'cur-owner', reviewer_type: 'owner', round: 'r02', evidence: 'cur-log.md', reason: '本轮确认', dimensions: { D3: 4.5 } }] };
+            p.calibrated = true;
+            LS.set({ payload: p });
+        }""")
+        page.click('[data-test="video-apply-score"]')
+        page.wait_for_timeout(50)
+        same = page.evaluate(f"""() => {{
+            const p = {LAB}.getState().payload || {{}};
+            const d3 = p.dims && p.dims.D3 ? p.dims.D3 : null;
+            return {{ d3: d3 ? d3.score : null, ev: d3 ? d3.evidence : null }};
+        }}""")
+        rep.check(same["d3"] == 4.5 and same["ev"] == "E3",
+                  f"B2 tail: same-round (r02) owner record unlocking D3 must backfill 4.5/E3: {same}")
+
+        # 5d) P1-5: JS/Python scoring parity on real probe & score JSON
+        _video_python_parity(page, rep)
+
+        # 5e) R4: A4 backfill must skip null/untested static_area_ratio, accept genuine 0.0
+        _video_a4_null_backfill(page, rep)
+
+        # 5f) R5: raw video-probe.json imports (omit / null / 0.0) drive honest A4 backfill
+        _video_probe_null_backfill(page, rep)
+
+        # 6) Width sweep 390 / 1020 / 1340 zero horizontal overflow
+        for w in SWEEP_WIDTHS:
+            page.set_viewport_size({"width": w, "height": 900})
+            page.wait_for_timeout(40)
+            ok_w = page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
+            rep.check(ok_w, f"video tab horizontal overflow at width={w}")
+
+        rep.check(not external, f"external requests: {external[:3]}")
+        rep.check(not errors, f"browser errors: {errors[:3]}")
+        rep.notes = {"external": len(external), "errors": len(errors), "cells": charts["cells"], "tracks": charts["tracks"]}
+    finally:
+        context.close()
+    return rep
 
 
 def run_screens(browser: Browser, out_dir: Path) -> int:
@@ -1846,10 +2327,11 @@ def run_screens(browser: Browser, out_dir: Path) -> int:
                 context.close()
     sizes = [p.stat().st_size for p in written if p.exists()]
     bad = [p.name for p in written if not p.exists() or p.stat().st_size < 2048]
-    if len(written) != 48 or bad or problems:
-        print(f"[FAIL] screens: {len(written)} files, small/missing {bad[:5]}, {problems[:3]}", file=sys.stderr)
+    expected_pngs = len(TAB_IDS) * 2 * len(SWEEP_WIDTHS)
+    if len(written) != expected_pngs or bad or problems:
+        print(f"[FAIL] screens: {len(written)} files (expected {expected_pngs}), small/missing {bad[:5]}, {problems[:3]}", file=sys.stderr)
         return 1
-    print(f"[PASS] screens: 48/48 PNG ({min(sizes)}-{max(sizes)} bytes) -> {out_dir}")
+    print(f"[PASS] screens: {expected_pngs}/{expected_pngs} PNG ({min(sizes)}-{max(sizes)} bytes) -> {out_dir}")
     return 0
 
 
@@ -1872,7 +2354,7 @@ def run_core(browser: Browser) -> int:
         context.close()
 
 
-ALL_TAB_BRANCHES = ("score", "arena", "ladder", "art", "findings", "delta", "steam", "human")
+ALL_TAB_BRANCHES = ("score", "arena", "ladder", "art", "findings", "delta", "steam", "human", "video")
 
 
 def run_full(browser: Browser) -> int:
@@ -1887,13 +2369,15 @@ def run_full(browser: Browser) -> int:
     if failed:
         print(f"[FAIL] full self-test: failed branches {failed}", file=sys.stderr)
         return 1
-    print(f"[PASS] full self-test: core + shell x2 + {len(ALL_TAB_BRANCHES)} tabs x2 themes + 48-combo width sweep + presets deep links + determinism")
+    combos = len(TAB_IDS) * 2 * len(SWEEP_WIDTHS)
+    print(f"[PASS] full self-test: core + shell x2 + {len(ALL_TAB_BRANCHES)} tabs x2 themes + {combos}-combo width sweep + presets deep links + determinism")
     return 0
 
 
 def run_tab(browser: Browser, tab: str, themes: Sequence[str]) -> int:
     runner = {"score": run_score_theme, "arena": run_arena_theme, "ladder": run_ladder_theme, "art": run_art_theme,
-              "findings": run_findings_theme, "delta": run_delta_theme, "steam": run_steam_theme, "human": run_human_theme}[tab]
+              "findings": run_findings_theme, "delta": run_delta_theme, "steam": run_steam_theme, "human": run_human_theme,
+              "video": run_video_theme}[tab]
     code = 0
     for theme in themes:
         rep = runner(browser, theme)
@@ -1917,6 +2401,8 @@ def run_tab(browser: Browser, tab: str, themes: Sequence[str]) -> int:
             detail = "regression-alert D2 row alert, version-mismatch blocked, review-dispute banner (\u5148\u8865\u6d4b), merge apply linked"
         elif tab == "steam":
             detail = "s1-demo-overlay-warn ST1 warning / ST5 n/a, s2-untested ST5 + overall untested, s2-ready overall pass, vetoes block, ST8 previews"
+        elif tab == "video":
+            detail = f"key 9 + ?tab=video, 5 presets, action vs puzzle exemption, {n.get('cells')}-cell 16x9 heatmap, {n.get('tracks')}-track waveforms, JSON import & A4/D3 backfill, 390/1020/1340 ok"
         else:
             detail = f"four questions locked, miniPXI 11 constructs (no item text), owner-unlock {n.get('shift')}, dup-reviewer 1 person, three-humans unlock"
         print(f"[PASS] {tab} theme={theme}: {detail}, {n.get('external')} external requests, {n.get('errors')} console errors")

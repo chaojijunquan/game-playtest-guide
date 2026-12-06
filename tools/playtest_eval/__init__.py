@@ -55,6 +55,16 @@ from .scorer import (
     synthesize_d11a,
 )
 from .tasks import detect_bridge_hints, generate_task_cards, render_task_card
+from .video_io import (
+    FfmpegSubprocessAdapter,
+    SyntheticFrameStreamAdapter,
+    SyntheticVideoFactory,
+    probe_video_metadata,
+    resolve_ffmpeg,
+)
+from .video_probe import probe_video
+from .video_recorder import build_record_command, record_screen
+from .video_scorer import score_video_probe
 from .whatif import (
     parse_set_expr,
     run_whatif_batch,
@@ -123,6 +133,15 @@ __all__ = [
     "solve_path_to_gate",
     "sort_improvements",
     "synthesize_d11a",
+    "FfmpegSubprocessAdapter",
+    "SyntheticFrameStreamAdapter",
+    "SyntheticVideoFactory",
+    "build_record_command",
+    "probe_video",
+    "probe_video_metadata",
+    "record_screen",
+    "resolve_ffmpeg",
+    "score_video_probe",
     "validate_runs",
     "wilson_interval",
     "write_calibration_csv",

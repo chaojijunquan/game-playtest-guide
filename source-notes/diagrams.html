@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>游戏试玩评测指南 · 12 组双主题高清信息图</title>
+<title>游戏试玩评测指南 · 13 组双主题高清信息图</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c0e1a'/%3E%3Crect x='3' y='9' width='2' height='4' fill='%235ce1e6'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23f5cc6a'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%237ef29d'/%3E%3C/svg%3E" />
 <style>
   * { box-sizing: border-box; }
@@ -949,6 +949,118 @@
       });
       s += '</svg>';
       return hd("图 12 · 三层真人校准金字塔与去重采信规则", "仅列 miniPXI 11 构念名与官方来源（不含任何题面原文）；负责人 1 条或同轮 ≥3 位不同真人解锁主观上限", "真人校准") + s;
+    },
+
+    /* ==================== FIG 13 (v1.1 视频动态与打击感双轨管线) ==================== */
+    fig13: function () {
+      var vde = R.video_dynamic_eval || {};
+      var hfe = R.hit_feel_eval || {};
+      var mw = vde.metric_weights || { M1: 25, M2: 20, M3: 20, M4: 15, M5: 10, M6: 10 };
+      var gp = vde.genre_profiles || {};
+      var caps = hfe.caps || { single_sample_max: 3.5, ai_scorecard_max: 4.5, scheme_a_d3_bot_max: 4.0 };
+      var s = '<svg viewBox="0 0 908 498">';
+
+      // Stage 1: Capture (x=6..186, w=180)
+      s += '<rect x="6" y="10" width="180" height="282" rx="12" fill="' + C.panel + '" stroke="' + C.play + '" stroke-width="2.2"/>';
+      s += '<rect x="6" y="10" width="180" height="36" rx="12" fill="' + C.playBg + '"/>';
+      s += '<rect x="6" y="34" width="180" height="12" fill="' + C.playBg + '"/>';
+      s += '<text x="96" y="33" text-anchor="middle" fill="' + C.playInk + '" font-size="14" font-weight="900">① 跨平台离线录制</text>';
+      s += pill(16, 58, 160, 26, C.panel2, C.line, "Web: --record-video", C.text, 12, true);
+      s += pill(16, 92, 160, 26, C.panel2, C.line, "桌面: record 子命令", C.text, 12, true);
+      s += '<text x="18" y="142" fill="' + C.text + '" font-size="12.5" font-weight="800">默认编码与帧率</text>';
+      s += '<text x="18" y="164" fill="' + C.muted + '" font-size="12">• H.264 MP4 (yuv420p)</text>';
+      s += '<text x="18" y="184" fill="' + C.muted + '" font-size="12">• 可选 MPEG-4 / MPEG-2</text>';
+      s += '<text x="18" y="204" fill="' + C.muted + '" font-size="12">• 通用 30fps / 动作 60fps</text>';
+      s += '<rect x="16" y="220" width="160" height="58" rx="8" fill="' + C.playBg + '" stroke="' + C.play + '" stroke-width="1.3"/>';
+      s += '<text x="96" y="242" text-anchor="middle" fill="' + C.playInk + '" font-size="12" font-weight="800">防孤儿进程 + 空录熔断</text>';
+      s += '<text x="96" y="264" text-anchor="middle" fill="' + C.muted + '" font-size="11.5">写入 runs.jsonl 录制元数据</text>';
+
+      s += arrow(186, 151, 210, 151, C.play, 2.4);
+
+      // Stage 2: Single-pass O(1) Probe (x=212..398, w=186)
+      s += '<rect x="212" y="10" width="186" height="282" rx="12" fill="' + C.panel + '" stroke="' + C.tech + '" stroke-width="2.2"/>';
+      s += '<rect x="212" y="10" width="186" height="36" rx="12" fill="' + C.techBg + '"/>';
+      s += '<rect x="212" y="34" width="186" height="12" fill="' + C.techBg + '"/>';
+      s += '<text x="305" y="33" text-anchor="middle" fill="' + C.techInk + '" font-size="14" font-weight="900">② 单遍 O(1) 探针</text>';
+      s += pill(222, 58, 166, 26, C.techBg, C.tech, "video-probe 零 NumPy", C.techInk, 12, true);
+      s += '<text x="224" y="108" fill="' + C.text + '" font-size="12.5" font-weight="800">零重依赖纯标准库</text>';
+      s += '<text x="224" y="130" fill="' + C.muted + '" font-size="12">• 4 级 ffmpeg 离线发现</text>';
+      s += '<text x="224" y="150" fill="' + C.muted + '" font-size="12">• 无 ffprobe 解析元数据</text>';
+      s += '<text x="224" y="170" fill="' + C.muted + '" font-size="12">• 16×9 网格 + 冻帧/黑屏</text>';
+      s += '<text x="224" y="190" fill="' + C.muted + '" font-size="12">• 闪白 / 1D 震屏 / 音强瞬态</text>';
+      s += '<rect x="222" y="206" width="166" height="72" rx="8" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.3"/>';
+      s += '<text x="305" y="226" text-anchor="middle" fill="' + C.text + '" font-size="12" font-weight="800">可复核产物输出</text>';
+      s += '<text x="305" y="247" text-anchor="middle" fill="' + C.muted + '" font-size="10.5" class="mono">timeline.csv / events.json</text>';
+      s += '<text x="305" y="265" text-anchor="middle" fill="' + C.muted + '" font-size="10.5" class="mono">events.md / sheet_*.png</text>';
+
+      s += arrow(398, 92, 422, 76, C.art, 2.4);
+      s += arrow(398, 210, 422, 224, C.fail, 2.4);
+
+      // Stage 3A: Track A M1-M6 (x=424..688, w=264)
+      s += '<rect x="424" y="10" width="264" height="134" rx="12" fill="' + C.panel + '" stroke="' + C.art + '" stroke-width="2.2"/>';
+      s += '<rect x="424" y="10" width="264" height="34" rx="12" fill="' + C.artBg + '"/>';
+      s += '<rect x="424" y="32" width="264" height="12" fill="' + C.artBg + '"/>';
+      s += '<text x="556" y="32" text-anchor="middle" fill="' + C.artInk + '" font-size="13.5" font-weight="900">③ 轨道 A · M1–M6 全品类通用动态</text>';
+      s += '<text x="556" y="64" text-anchor="middle" fill="' + C.text + '" font-size="11.5" font-weight="700">M1(' + mw.M1 + '%)流畅 · M2(' + mw.M2 + '%)步进 · M3(' + mw.M3 + '%)特效</text>';
+      s += '<text x="556" y="85" text-anchor="middle" fill="' + C.text + '" font-size="11.5" font-weight="700">M4(' + mw.M4 + '%)动静 · M5(' + mw.M5 + '%)镜头 · M6(' + mw.M6 + '%)音频</text>';
+      s += '<text x="438" y="110" fill="' + C.muted + '" font-size="12">• 无声轨 M6=untested 权重重归一</text>';
+      s += '<text x="438" y="130" fill="' + C.fail + '" font-size="12" font-weight="700">• WCAG &gt;3次/s 闪光触发 P0 红线</text>';
+
+      // Stage 3B: Track B E1-E8 (x=424..688, w=264)
+      s += '<rect x="424" y="158" width="264" height="134" rx="12" fill="' + C.panel + '" stroke="' + C.fail + '" stroke-width="2.2"/>';
+      s += '<rect x="424" y="158" width="264" height="34" rx="12" fill="' + C.failBg + '"/>';
+      s += '<rect x="424" y="180" width="264" height="12" fill="' + C.failBg + '"/>';
+      s += '<text x="556" y="180" text-anchor="middle" fill="' + C.fail + '" font-size="13.5" font-weight="900">③ 轨道 B · E1–E8 动作打击感</text>';
+      s += '<text x="556" y="211" text-anchor="middle" fill="' + C.text + '" font-size="11.5" font-weight="800" class="mono">0.5·avg(E1..E5) + 0.3·E7 + 0.2·E8</text>';
+      s += '<text x="438" y="234" fill="' + C.muted + '" font-size="12">• E6 输入响应独立单列，不计入公式</text>';
+      s += '<text x="438" y="254" fill="' + C.muted + '" font-size="12">• 单命中样本封顶 ' + fmt(caps.single_sample_max, 1) + ' / AI 分卡 ≤' + fmt(caps.ai_scorecard_max, 1) + '</text>';
+      s += '<text x="438" y="274" fill="' + C.muted + '" font-size="12">• 经营/解谜品类默认 not_applicable</text>';
+
+      s += arrow(688, 76, 712, 114, C.pass, 2.4);
+      s += arrow(688, 224, 712, 188, C.pass, 2.4);
+
+      // Stage 4: Scheme A Backfill (x=714..902, w=188)
+      s += '<rect x="714" y="10" width="188" height="282" rx="12" fill="' + C.panel + '" stroke="' + C.pass + '" stroke-width="2.4"/>';
+      s += '<rect x="714" y="10" width="188" height="36" rx="12" fill="' + C.passBg + '"/>';
+      s += '<rect x="714" y="34" width="188" height="12" fill="' + C.passBg + '"/>';
+      s += '<text x="808" y="33" text-anchor="middle" fill="' + C.pass + '" font-size="14" font-weight="900">④ 方案 A 平滑回填</text>';
+      s += pill(724, 58, 168, 26, C.panel2, C.pass, "score/gate --video", C.text, 12, true);
+      s += '<text x="726" y="108" fill="' + C.text + '" font-size="12.5" font-weight="800">可选平滑回填项</text>';
+      s += '<text x="726" y="130" fill="' + C.muted + '" font-size="12">• D11A·A4 ← 静动面积</text>';
+      s += '<text x="726" y="150" fill="' + C.muted + '" font-size="12">• D3 ← E1–E8 综合分</text>';
+      s += '<text x="726" y="170" fill="' + C.muted + '" font-size="12">• D4/D12 ← 冻帧/光敏</text>';
+      s += '<rect x="724" y="186" width="168" height="44" rx="8" fill="' + C.warnBg + '" stroke="' + C.warn + '" stroke-width="1.3"/>';
+      s += lockIcon(732, 200, 15, C.techInk);
+      s += '<text x="752" y="213" fill="' + C.techInk + '" font-size="12" font-weight="800">未真人校准 D3 ≤ ' + fmt(caps.scheme_a_d3_bot_max, 1) + '</text>';
+      s += '<rect x="724" y="238" width="168" height="40" rx="8" fill="' + C.passBg + '" stroke="' + C.pass + '" stroke-width="1.3"/>';
+      s += '<text x="808" y="262" text-anchor="middle" fill="' + C.pass + '" font-size="12" font-weight="800">不传 --video 零回归</text>';
+
+      // Bottom Strip: 4-Genre Anti-False-Positive Matrix + Bridge
+      s += '<rect x="6" y="308" width="896" height="182" rx="12" fill="' + C.panel + '" stroke="' + C.line + '" stroke-width="2"/>';
+      s += '<text x="22" y="334" fill="' + C.text + '" font-size="14.5" font-weight="900">四大品类防误杀阈值矩阵（M4 静止占比上限 × E1–E8 适用模式）</text>';
+      s += '<text x="886" y="334" text-anchor="end" fill="' + C.muted + '" font-size="12.5">数据直读 PLAYTEST_RULES</text>';
+
+      var gCards = [
+        { id: "action", title: "动作 · action", lim: Math.round(((gp.action && gp.action.static_area_ratio_max) || 0.4) * 100) + "%", cap: "超限触发 A4 3.0 封顶", hf: "E1–E8 全量开启 (60fps)", col: C.fail, bg: C.failBg },
+        { id: "card-rpg", title: "卡牌/回合 · card-rpg", lim: Math.round(((gp["card-rpg"] && gp["card-rpg"].static_area_ratio_max) || 0.75) * 100) + "%", cap: "豁免动作 40% 封顶", hf: "E1–E8 回合四拍模式", col: C.art, bg: C.artBg },
+        { id: "management", title: "经营/SLG · management", lim: Math.round(((gp.management && gp.management.static_area_ratio_max) || 0.85) * 100) + "%", cap: "豁免动作 40% 封顶", hf: "E1–E8 not_applicable", col: C.play, bg: C.playBg },
+        { id: "puzzle", title: "解谜/棋盘 · puzzle", lim: Math.round(((gp.puzzle && gp.puzzle.static_area_ratio_max) || 0.9) * 100) + "%", cap: "豁免动作 40% 封顶", hf: "E1–E8 not_applicable", col: C.pass, bg: C.passBg }
+      ];
+      gCards.forEach(function (gc, i) {
+        var gx = 20 + i * 220;
+        s += '<rect x="' + gx + '" y="348" width="208" height="94" rx="10" fill="' + C.panel2 + '" stroke="' + gc.col + '" stroke-width="1.8"/>';
+        s += '<rect x="' + gx + '" y="348" width="208" height="28" rx="10" fill="' + gc.bg + '"/>';
+        s += '<rect x="' + gx + '" y="366" width="208" height="10" fill="' + gc.bg + '"/>';
+        s += '<text x="' + (gx + 104) + '" y="366" text-anchor="middle" fill="' + gc.col + '" font-size="13" font-weight="900">' + gc.title + '</text>';
+        s += '<text x="' + (gx + 12) + '" y="394" fill="' + C.text + '" font-size="12.5" font-weight="800">静止上限 ≤ ' + gc.lim + '</text>';
+        s += '<text x="' + (gx + 12) + '" y="414" fill="' + C.muted + '" font-size="12">' + gc.cap + '</text>';
+        s += '<text x="' + (gx + 12) + '" y="432" fill="' + C.muted + '" font-size="12">' + gc.hf + '</text>';
+      });
+
+      s += '<rect x="20" y="452" width="868" height="28" rx="7" fill="' + C.panel2 + '" stroke="' + C.line + '" stroke-width="1.2"/>';
+      s += '<text x="454" y="470" text-anchor="middle" fill="' + C.text + '" font-size="12.5" font-weight="700">四仓桥接：VF-WCAG-FLASH (P0) / VF-FREEZE-BLACK (B) → D12 阻断 · 打击感低分 → game-hit-feel-add · 实验室 ⑨ 页签同步可视化</text>';
+      s += '</svg>';
+      return hd("图 13 · v1.1 统一视频录制与双轨逐帧评测管线", "跨平台离线录制 → 单遍 O(1) 零 NumPy 探针 → 轨道 A (M1–M6 防误杀) + 轨道 B (E1–E8 打击感) → --video 平滑回填方案 A", "v1.1 视频动态") + s;
     }
   };
 

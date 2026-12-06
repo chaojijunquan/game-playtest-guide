@@ -1,4 +1,4 @@
-/* lab_ui.js — 实验室外壳：LabState、PlaytestTabs、LabUI、主题三态、URL 参数、1–8 快捷键、时钟与 __PLAYTEST_LAB__ 钩子。
+/* lab_ui.js — 实验室外壳：LabState、PlaytestTabs、LabUI、主题三态、URL 参数、1–9 快捷键、时钟与 __PLAYTEST_LAB__ 钩子。
  * 零依赖 / file:// 可用：普通 <script src> 加载，不用 module、fetch、XHR 与任何网络资源。 */
 (function (global) {
   "use strict";
@@ -15,7 +15,8 @@
     { id: "arena", num: 1, title: "全景沙盘" }, { id: "ladder", num: 2, title: "三层与七红线" },
     { id: "art", num: 3, title: "美术闸门" }, { id: "score", num: 4, title: "方案 A 与七档判闸" },
     { id: "findings", num: 5, title: "发现与 What-If" }, { id: "delta", num: 6, title: "复评与 Delta" },
-    { id: "steam", num: 7, title: "Steam ST1–12" }, { id: "human", num: 8, title: "真人校准" }
+    { id: "steam", num: 7, title: "Steam ST1–12" }, { id: "human", num: 8, title: "真人校准" },
+    { id: "video", num: 9, title: "视频动态" }
   ];
   var TAB_IDS = TABS.map(function (t) { return t.id; });
 
@@ -896,7 +897,7 @@
     doc.addEventListener("keydown", function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
-      if (typeof e.key === "string" && e.key.length === 1 && e.key >= "1" && e.key <= "8") {
+      if (typeof e.key === "string" && e.key.length === 1 && e.key >= "1" && e.key <= "9") {
         var id = TAB_IDS[Number(e.key) - 1];
         var fromTab = e.target && e.target.getAttribute && e.target.getAttribute("role") === "tab";
         setTab(id);

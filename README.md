@@ -1,11 +1,11 @@
 <div align="center">
 
-# 游戏试玩评测指南（v1.0）
+# 游戏试玩评测指南（v1.1）
 
 **Game Playtest Guide** · 方案 A 加权 D1–D12 × 七档平台门槛 × 三层可玩性梯次 × 真人校准：把「好不好玩、能不能上架」变成可复算的证据链
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ef29d?style=flat-square)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2014%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
+[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2017%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-4%20%C2%B7%20brief%2Frun%2Feval%2Fgate-f3c969?style=flat-square)](skills)
 [![Rules](https://img.shields.io/badge/%E8%A7%84%E5%88%99-v1.2%20%C2%B7%20%E6%96%B9%E6%A1%88%20A-8f5cf7?style=flat-square)](data/playtest-rules.v1.2.json)
 [![Playtest Lab](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E4%BA%A4%E4%BA%92%E5%AE%9E%E9%AA%8C%E5%AE%A4-%E9%9B%B6%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-5ce1e6?style=flat-square)](demo/playtest-lab.html)
@@ -16,7 +16,7 @@
 
 <img src="images/gif00-hero-playtest-lab.gif" alt="游戏试玩评测实验室总览：全景试玩沙盘、三层可玩性梯次、方案 A 加权算分与七档判闸" width="100%">
 
-<sub>全部画面零商业游戏录屏：交互场景与 9 张 GIF 经前 30 帧双跑逐字节确定性校验，24 张 2× 静态图解 PNG 经断网、零报错与像素级视觉一致性校验。</sub>
+<sub>全部画面零商业游戏录屏：交互场景与 10 张 GIF 经前 30 帧双跑逐字节确定性校验，26 张 2× 静态图解 PNG 经断网、零报错与像素级视觉一致性校验。</sub>
 
 </div>
 
@@ -28,10 +28,11 @@
 - **真实输入工具链**：只发真实键鼠 / 手柄 / 触屏输入，定步时钟仅限确定性回归单测，配合只读探针 `render_game_to_text()` 与 `window.__PLAYTEST_TELEMETRY__` 采集快照与遥测，并提供 Godot 4 / Phaser / Unity 三引擎只读适配器（[`code/`](code/)）。
 - **四仓协同去重**：同一问题只进一个施工仓。D3 扣分桥接打击感深评（E1–E8 七通道），D11A·A5 扣分桥接 UI 深评（U1–U10），立项与流程问题桥接游戏开发指南；评测仓只留证据编号。
 - **诚实边界一句话**：机器只证「技术可玩」与「无已知体验硬伤」，**证不了「好玩」**——主观四维（D3 / D10 / D11A / D11B）纯 Bot 封顶 4.0，乐趣结论与 Steam S2 放行必须具备同轮真人校准证据。
+- **v1.1 统一视频管线**：一条命令录屏（桌面/引擎 `record` 或 Web `playtest_driver.mjs --record-video`，默认 H.264 `.mp4`，通用 30fps、打击感精测 60fps，保留 MPEG-4 / MPEG-2 `.mpg` 可选），单遍 O(1) 内存、零 NumPy 逐帧分析同出通用动态分卡（M1–M6，含 WCAG 光敏安全与 16×9 实测静止占比）与打击感分卡（E1–E8，含顿帧 / 震屏 / 音画同步与五条红线）；`score` / `gate` / `report` 加 `--video` 平滑回填方案 A，不传时与 v1.0 及全部 G1–G6 金样例 100% 一致。详见[指南第 14 章](游戏试玩评测指南.md#第-14-章--视频录制逐帧动态评测m1m6与打击感专项e1e8)。
 
 ---
 
-## 在线交互实验室：8 大页签 × 快捷键 1–8 × 深链直达
+## 在线交互实验室：9 大页签 × 快捷键 1–9 × 深链直达
 
 点击下方截图直接进入 GitHub Pages 在线实验室（纯 JS 单文件，零外部依赖，可离线双击打开 [`demo/playtest-lab.html`](demo/playtest-lab.html)）：
 
@@ -39,7 +40,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/lab-screenshot.png">
     <source media="(prefers-color-scheme: light)" srcset="images/lab-screenshot-light.png">
-    <img alt="游戏试玩评测在线交互实验室：8 大页签与方案 A 加权算分沙盘" src="images/lab-screenshot-light.png" width="100%">
+    <img alt="游戏试玩评测在线交互实验室：9 大页签与方案 A 加权算分沙盘" src="images/lab-screenshot-light.png" width="100%">
   </picture>
 </a>
 
@@ -53,16 +54,17 @@
 | `6` | ⑥ 复评合并 × 轮次 Delta `delta` | 匿名复评逐维取低与同口径轮次回归告警 |
 | `7` | ⑦ Steam ST1–ST12 检查单 `steam` | S0/S1/S2 三档适用矩阵与 120×45 小胶囊可读性检查 |
 | `8` | ⑧ 真人校准台 `human` | 必答四问、miniPXI 11 构念与 D11A 逐项三层校准 |
+| `9` | ⑨ 视频动态与打击感 `video` | 16×9 动静热图、四轨逐帧波形（运动 / 闪白 / 震屏 / 音强）与 M1–M6 / E1–E8 双分卡，可导入本地 `video-score.json` 一键回写美术闸门与主评 |
 
 代表性深链示例：
 
 - [纯 Bot 4.51 天花板判闸](https://chaojijunquan.github.io/game-playtest-guide/demo/playtest-lab.html?tab=score&preset=steam-bot-ceiling)：`?tab=score&preset=steam-bot-ceiling`
 - [Poki 美术底线判闸](https://chaojijunquan.github.io/game-playtest-guide/demo/playtest-lab.html?tab=score&preset=poki-art-floor)：`?tab=score&preset=poki-art-floor`
-- [三层可玩性梯次](https://chaojijunquan.github.io/game-playtest-guide/demo/playtest-lab.html?tab=ladder)：`?tab=ladder`
+- [视频动态与打击感双分卡](https://chaojijunquan.github.io/game-playtest-guide/demo/playtest-lab.html?tab=video)：`?tab=video`
 
 ---
 
-## 确定性 GIF 画廊（8 张实机渲染动图）
+## 确定性 GIF 画廊（9 张实机渲染动图）
 
 全部动图由本仓单一程序化引擎确定性渲染，逐帧可复现，零商业游戏录屏。
 
@@ -113,6 +115,13 @@
       <b>⑧ Steam S1 → S2 检查单翻转与 120×45 小胶囊可读性</b><br>
       <sub>ST1–ST12 三档适用矩阵逐项翻转，小胶囊缩到 120×45 仍须可辨认</sub><br><br>
       <img src="images/gif08-steam-st-readiness.gif" alt="Steam S1 到 S2 检查单翻转与小胶囊可读性演示" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <b>⑨ v1.1 视频动态评测（M1–M6）× 打击感逐帧取证（E1–E8）× 防误杀与校准解锁</b><br>
+      <sub>四轨逐帧波形（运动 / 闪白 / 震屏 / 音强）与 16×9 静动热图：静态棋盘切解谜品类豁免 A4 封顶，真人校准解锁 D3 4.0→5.0</sub><br><br>
+      <img src="images/gif09-video-dynamic-hitfeel.gif" alt="v1.1 视频动态评测与打击感逐帧取证、四品类防误杀与校准解锁演示" width="100%">
     </td>
   </tr>
 </table>
@@ -200,6 +209,14 @@
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig09-whatif-path-to-gate.png">
         <img alt="What-If 到门槛最短路径与封顶告警" src="images/diagrams/light/fig09-whatif-path-to-gate.png" width="100%">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig13-video-dynamic-hitfeel-pipeline.png">
+        <img alt="v1.1 统一视频录制与双轨逐帧评测管线：M1–M6 四品类防误杀与 E1–E8 打击感回填方案 A" src="images/diagrams/light/fig13-video-dynamic-hitfeel-pipeline.png" width="100%">
       </picture>
     </td>
   </tr>
@@ -291,7 +308,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 
 ## 零依赖 CLI 速查
 
-`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 14 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
+`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 17 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
 
 | 子命令 | 作用 |
 | --- | --- |
@@ -309,6 +326,11 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 | `guard` | 跨平台可用内存守卫，不足时退出码 3 |
 | `sequential` | Wilson 序贯停样检查：可停止退出码 0，须继续退出码 10 |
 | `probe` | 静态缺陷与日志探针，可选 `--repo-health` 仓库易碎性扫描 |
+| `record` | v1.1 跨平台桌面/窗口录屏（Win `gdigrab` / macOS `avfoundation` / Linux `x11grab`），默认 H.264 `.mp4`，`--dry-run` 只预览命令 |
+| `video-probe` | v1.1 单遍 O(1) 内存逐帧取证：通用动态指标 + 打击感候选 + `timeline.csv` / `events.md` / 带帧号 Contact Sheet 拼图 |
+| `video-score` | v1.1 生成 M1–M6 通用动态分卡与 E1–E8 打击感分卡、红线草稿及方案 A `evidence_patch` |
+
+`score` / `gate` / `report` 均新增可选 `--video <video-score.json>` 回填参数：传入时为 D11A·A4 / D3 / D4 / D12 注入可追溯的视频实测证据（未真人校准仍受主观维 4.0 封顶），不传时与 v1.0 行为及全部 G1–G6 金样例完全一致。
 
 核心示例：
 
@@ -330,6 +352,12 @@ python -B tools/playtest_eval_cli.py gate metrics.json merged.json \
   --calibration calibration.json \
   --evidence evidence-veto.json \
   --require-pass
+
+# v1.1 视频管线：录制 → 逐帧取证 → 双分卡 → 回填方案 A
+python -B tools/playtest_eval_cli.py record --out rec.mp4 --duration 30 --genre action --dry-run
+python -B tools/playtest_eval_cli.py video-probe rec.mp4 --genre action --out-dir output/video-r1
+python -B tools/playtest_eval_cli.py video-score output/video-r1/video-probe.json --genre action
+python -B tools/playtest_eval_cli.py score metrics.json primary.json --video output/video-r1/video-score.json
 ```
 
 `--evidence` 否决台账的字段形状见 [`templates/evidence.example.json`](templates/evidence.example.json)：`veto` 节逐项登记否决键的布尔结果，`metrics` 节带 `value` / `reference` / `reason` 三字段引证。注意按平台拆开 `--config`（`configs/art-first*.yaml` 共八份），不要用一条默认命令把七档都跑成同一档。
@@ -340,7 +368,7 @@ python -B tools/playtest_eval_cli.py gate metrics.json merged.json \
 
 1. **阈值是工程基线**：文中【官方】平台事实为 2026-11-30 快照，平台页面会变化，以各平台现行官方文档为准；【行业经验】仅作校准参考；【本项目建议】允许按项目覆写，但须在 `gate.change_log` 记录审批人与理由。
 2. **机器证不了好玩**：机器只能证明「技术可玩」与「未命中已知可复算体验硬伤」，**证明不了「好玩」**；主观四维（D3 / D10 / D11A / D11B）纯 Bot 封顶 4.0，乐趣结论与正式发布放行必须具备同轮真人校准证据。未测写成通过，就是假绿。
-3. **样例与画面来源**：样例游戏「萤火回廊」与本仓全部视觉产物均由本仓单一程序化引擎本地渲染，零商业游戏录屏；其中交互场景与 9 张 GIF 经前 30 帧双跑逐字节确定性校验，24 张 2× 静态图解 PNG 与双主题实验室截图经断网、零报错与像素级视觉一致性校验；不要把演示帧当成某一款已上市作品的证据。
+3. **样例与画面来源**：样例游戏「萤火回廊」与本仓全部视觉产物均由本仓单一程序化引擎本地渲染，零商业游戏录屏；其中交互场景与 10 张 GIF 经前 30 帧双跑逐字节确定性校验，26 张 2× 静态图解 PNG 与双主题实验室截图经断网、零报错与像素级视觉一致性校验；不要把演示帧当成某一款已上市作品的证据。
 4. **miniPXI 引用边界**：miniPXI（Haider et al., CHI PLAY 2022）仅列出 11 个构念名与 `-3..+3` 档位并链接官方量表页面 <https://playerexperienceinventory.org/>，不内嵌原文题面。
 5. **双内核一致性**：交互实验室纯 JS 算分内核与 Python CLI 通过 G1–G6 金样例逐项对拍；未覆盖的边缘情况以 CLI 引擎（`tools/playtest_eval_cli.py --self-test`）为准。
 
@@ -352,7 +380,7 @@ python -B tools/playtest_eval_cli.py gate metrics.json merged.json \
 python -B source-notes/build_lab_data.py        # 重建实验室数据（样例局记录与金样例）
 python -B source-notes/gen_guide_tables.py      # 从规则 JSON 回填 README 与指南的单源表
 python -B source-notes/render_diagrams.py       # 渲染浅/深双主题全部图解 PNG
-python -B source-notes/record_gifs.py           # 录制 8 张画廊 GIF、Hero GIF 与实验室截图
+python -B source-notes/record_gifs.py           # 录制 9 张画廊 GIF、Hero GIF 与实验室截图
 python -B source-notes/lab_selftest.py          # 实验室 JS 内核与 CLI 的 G1–G6 金样例对拍
 python -B tools/playtest_eval_cli.py --self-test  # CLI 自包含自检
 python -B source-notes/verify_repo.py           # 全仓门禁：编码 / 死链 / 规则一致 / 视觉资产

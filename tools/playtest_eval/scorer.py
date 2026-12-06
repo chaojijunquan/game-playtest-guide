@@ -779,10 +779,22 @@ def _score_a4_from_metrics(
 
     eff_score = raw_score
     static_ratio = static_verified if static_verified is not None else static_any
+    a4_genre_exempt = False
+    if isinstance(direct_entry, Mapping) and bool(direct_entry.get("genre_exemption")):
+        a4_genre_exempt = True
+    elif isinstance(art_metrics, Mapping):
+        for k in ("art_static_area_ratio", "static_area_ratio"):
+            raw_sr_entry = art_metrics.get(k)
+            if isinstance(raw_sr_entry, Mapping) and bool(raw_sr_entry.get("genre_exemption")):
+                a4_genre_exempt = True
+                break
     if eff_score is not None and static_ratio is not None and static_ratio > 0.4:
-        if eff_score > 3.0:
-            eff_score = 3.0
-        cap_reasons.append(f"static_area_ratio={static_ratio:.2f} > 0.4 -> A4 封顶 3.0")
+        if a4_genre_exempt:
+            note_parts.append(f"static_area_ratio={static_ratio:.2f}（品类豁免 0.40 封顶）")
+        else:
+            if eff_score > 3.0:
+                eff_score = 3.0
+            cap_reasons.append(f"static_area_ratio={static_ratio:.2f} > 0.4 -> A4 封顶 3.0")
 
     return raw_score, cap_reasons, eff_score, "；".join(note_parts)
 
@@ -1418,14 +1430,41 @@ def score_evaluation(
     evidence: Optional[Mapping[str, Any]] = None,
     platform: Optional[Mapping[str, Any]] = None,
     calibration: Optional[Any] = None,
+    video_eval: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compute primary dimension scores from metrics, config, anchors, evidence, platform & calibration."""
     cfg = config if isinstance(config, Mapping) else {}
     anc = anchors if isinstance(anchors, Mapping) else {}
     ev = evidence if isinstance(evidence, Mapping) else {}
-    ev_metrics = ev.get("metrics") if isinstance(ev.get("metrics"), Mapping) else {}
+    ev_metrics_raw = ev.get("metrics") if isinstance(ev.get("metrics"), Mapping) else {}
+    ev_metrics: Dict[str, Any] = dict(ev_metrics_raw)
     ev_levels = ev.get("evidence_levels") if isinstance(ev.get("evidence_levels"), Mapping) else {}
     ev_dims = ev.get("dimensions") if isinstance(ev.get("dimensions"), Mapping) else {}
+
+    v_patch = (
+        video_eval.get("evidence_patch")
+        if isinstance(video_eval, Mapping) and isinstance(video_eval.get("evidence_patch"), Mapping)
+        else None
+    )
+    v_dim_ev = (
+        v_patch.get("dimension_evidence")
+        if isinstance(v_patch, Mapping) and isinstance(v_patch.get("dimension_evidence"), Mapping)
+        else {}
+    )
+    v_metrics = (
+        v_patch.get("metrics")
+        if isinstance(v_patch, Mapping) and isinstance(v_patch.get("metrics"), Mapping)
+        else {}
+    )
+    if v_metrics and "art_static_area_ratio" not in ev_metrics:
+        v_sar = v_metrics.get("art_static_area_ratio")
+        if isinstance(v_sar, Mapping) and v_sar.get("value") is not None:
+            ev_metrics["art_static_area_ratio"] = {
+                "value": v_sar.get("value"),
+                "reference": v_sar.get("reference") or "video-eval-v1.1",
+                "reason": v_sar.get("reason") or "video-eval-v1.1 16x9 static_area_ratio",
+                "genre_exemption": bool(v_sar.get("genre_exemption")),
+            }
     summary = (
         metrics.get("summary")
         if isinstance(metrics, Mapping) and isinstance(metrics.get("summary"), Mapping)
@@ -1563,19 +1602,37 @@ def score_evaluation(
 
     # --- D3: Hit Feel / Feedback (Subjective) ---
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D3")
-    d3_ev = _get_ev_level("D3", "E2" if ev_s is not None else "E0")
+    v_d3 = v_dim_ev.get("D3") if isinstance(v_dim_ev.get("D3"), Mapping) else None
+    d3_from_video = False
+    if ev_s is None and v_d3 is not None and v_d3.get("suggested_score") is not None:
+        raw_v_d3 = v_d3.get("raw_hit_feel_composite")
+        ev_s = _as_float(raw_v_d3) if raw_v_d3 is not None else _as_float(v_d3.get("suggested_score"))
+        d3_from_video = ev_s is not None
+    default_d3_ev = (
+        str(v_d3.get("evidence_level") or "E2").upper()
+        if d3_from_video and v_d3 is not None
+        else ("E2" if ev_s is not None else "E0")
+    )
+    d3_ev = _get_ev_level("D3", default_d3_ev)
     d3_eff, d3_caps, d3_insuff = _apply_dimension_caps(
         "D3", ev_s, d3_ev, bool(dim_unlocks.get("D3", False)), rater=ev_r, rules=rules
+    )
+    d3_note_final = ev_note or (
+        f"视频打击感取证回填（mode={v_d3.get('hit_feel_mode')}，ref={v_d3.get('reference')}）"
+        if d3_from_video and v_d3 is not None
+        else ("无实测证据，记未测" if ev_s is None else "")
     )
     dim_results["D3"] = {
         "raw_score": ev_s,
         "effective_score": d3_eff,
         "evidence_level": d3_ev,
         "cap_reasons": d3_caps,
-        "deduction_note": ev_note or ("无实测证据，记未测" if ev_s is None else ""),
+        "deduction_note": d3_note_final,
         "sample_insufficient": d3_insuff,
         "not_applicable": "D3" in not_applicable,
     }
+    if v_d3 is not None:
+        dim_results["D3"]["video_evidence"] = dict(v_d3)
 
     # --- D4: Warning Readability (with genre substitutes) ---
     d4_anc = anc_dims.get("D4", {}) if isinstance(anc_dims, Mapping) else {}
@@ -1805,6 +1862,13 @@ def score_evaluation(
         "not_applicable": False,
         "subanchors": d11a_synth["subanchors"],
     }
+    v_d11a = v_dim_ev.get("D11A") if isinstance(v_dim_ev.get("D11A"), Mapping) else None
+    if v_d11a is not None and isinstance(v_d11a.get("A4"), Mapping):
+        a4_sub = dim_results["D11A"]["subanchors"].get("A4")
+        if isinstance(a4_sub, dict):
+            a4_sub["video_evidence"] = dict(v_d11a["A4"])
+            if v_d11a["A4"].get("genre_exemption") and not a4_sub.get("deduction_note"):
+                a4_sub["deduction_note"] = str(v_d11a["A4"].get("deduction_note") or "")
 
     # --- D11B: Audio & Theme Text (Subjective) ---
     d11b_anc = anc_dims.get("D11B", {}) if isinstance(anc_dims, Mapping) else {}
@@ -1891,6 +1955,25 @@ def score_evaluation(
         "not_applicable": False,
     }
 
+    v_d4 = v_dim_ev.get("D4") if isinstance(v_dim_ev.get("D4"), Mapping) else None
+    if v_d4 is not None:
+        dim_results["D4"]["video_evidence"] = dict(v_d4)
+    v_d11b = v_dim_ev.get("D11B") if isinstance(v_dim_ev.get("D11B"), Mapping) else None
+    if v_d11b is not None:
+        dim_results["D11B"]["video_evidence"] = dict(v_d11b)
+    v_d12 = v_dim_ev.get("D12") if isinstance(v_dim_ev.get("D12"), Mapping) else None
+    if v_d12 is not None:
+        dim_results["D12"]["video_evidence"] = dict(v_d12)
+        if v_d12.get("blocking_defect"):
+            v_msg = f"视频实测严重冻帧({v_d12.get('freeze_run_max_ms')}ms)或黑屏({v_d12.get('black_frame_count')}帧)"
+            if v_msg not in dim_results["D12"]["cap_reasons"]:
+                dim_results["D12"]["cap_reasons"].append(v_msg)
+            if dim_results["D12"]["effective_score"] is not None:
+                dim_results["D12"]["effective_score"] = min(float(dim_results["D12"]["effective_score"]), 2.0)
+            dim_results["D12"]["deduction_note"] = (
+                (dim_results["D12"]["deduction_note"] + "；" + v_msg).strip("；")
+            )
+
     eff_map = {d: dim_results[d]["effective_score"] for d in ALL_DIMS}
     core_dims = get_core_dims(rules, genre=genre, config=cfg)
     weighted = compute_weighted_scores(
@@ -1901,7 +1984,7 @@ def score_evaluation(
         core_dims=core_dims,
     )
 
-    return {
+    out_doc: Dict[str, Any] = {
         "scoring_version": scoring_version,
         "genre": genre,
         "calibrated": calibrated,
@@ -1914,6 +1997,21 @@ def score_evaluation(
         "group_scores": weighted["groups"],
         "legacy_equal_avg": weighted["legacy_equal_avg"],
     }
+    if isinstance(video_eval, Mapping):
+        out_doc["video_eval"] = {
+            "schema_version": video_eval.get("schema_version", "1.1"),
+            "source_video": video_eval.get("source_video", ""),
+            "genre": video_eval.get("genre", genre),
+            "calibrated": bool(video_eval.get("calibrated", False)),
+            "passed": bool(video_eval.get("passed", True)),
+            "dynamic_scorecard": video_eval.get("dynamic_scorecard"),
+            "hit_feel_scorecard": video_eval.get("hit_feel_scorecard"),
+            "evidence_patch": v_patch,
+            "findings_drafts": list(video_eval.get("findings_drafts") or []),
+            "blocking_redlines": list(video_eval.get("blocking_redlines") or []),
+            "bridge_hints": list(video_eval.get("bridge_hints") or []),
+        }
+    return out_doc
 
 
 def evaluate_payload(

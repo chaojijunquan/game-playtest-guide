@@ -121,6 +121,7 @@ def generate_report(
     calibration: Optional[Mapping[str, Any]] = None,
     notes: Optional[Mapping[str, Any]] = None,
     tier: Optional[str] = None,
+    video_eval: Optional[Mapping[str, Any]] = None,
 ) -> str:
     """Generate the complete 10-section Markdown playtest evaluation report."""
     brief_d = brief if isinstance(brief, Mapping) else {}
@@ -553,6 +554,69 @@ def generate_report(
         for nk, nv in notes.items():
             lines.append(f"  - `{nk}`：{nv}")
         lines.append("")
+
+    resolved_video = (
+        video_eval
+        if isinstance(video_eval, Mapping)
+        else (
+            merged_d.get("video_eval")
+            if isinstance(merged_d.get("video_eval"), Mapping)
+            else (primary_d.get("video_eval") if isinstance(primary_d.get("video_eval"), Mapping) else None)
+        )
+    )
+    if isinstance(resolved_video, Mapping):
+        lines.extend(["", "## 附：视频动态评测（M1–M6）与打击感逐帧取证（E1–E8）", ""])
+        dyn = resolved_video.get("dynamic_scorecard") if isinstance(resolved_video.get("dynamic_scorecard"), Mapping) else {}
+        hf = resolved_video.get("hit_feel_scorecard") if isinstance(resolved_video.get("hit_feel_scorecard"), Mapping) else {}
+        lines.append(
+            f"- 评测品类：`{resolved_video.get('genre') or 'action'}` | "
+            f"通用动态加权分：**{_fmt_num(dyn.get('weighted_score'))}** | "
+            f"打击感模式：`{hf.get('mode') or 'not_applicable'}` | "
+            f"打击感综合分：**{_fmt_num(hf.get('composite')) if hf.get('applicable') else '不适用'}**"
+        )
+        lines.append("")
+        m_map = dyn.get("metrics") if isinstance(dyn.get("metrics"), Mapping) else {}
+        if m_map:
+            lines.extend(["### 轨道 A：全品类通用动态分卡（M1–M6）", "", "| 维度 | 权重 | 得分 | 状态 | 说明 |", "|---|---:|---:|---|---|"])
+            for mk in ("M1", "M2", "M3", "M4", "M5", "M6"):
+                me = m_map.get(mk)
+                if isinstance(me, Mapping):
+                    lines.append(
+                        f"| {mk} {me.get('name', '')} | {me.get('weight', 0)}% | {_fmt_num(me.get('score'))} | {me.get('status', '-')} | {me.get('note', '')} |"
+                    )
+            lines.append("")
+
+        e_map = hf.get("items") if isinstance(hf.get("items"), Mapping) else {}
+        if hf.get("applicable") and e_map:
+            lines.extend(["### 轨道 B：动作/战斗打击感专项分卡（E1–E8）", "", "| 项 | 计入公式 | 得分 | 状态 | 说明 |", "|---|---|---:|---|---|"])
+            for ek in ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"):
+                ee = e_map.get(ek)
+                if isinstance(ee, Mapping):
+                    in_f = "是" if ee.get("in_composite") else "独立单列"
+                    lines.append(
+                        f"| {ek} {ee.get('name', '')} | {in_f} | {_fmt_num(ee.get('score'))} | {ee.get('status', '-')} | {ee.get('note', '')} |"
+                    )
+            lines.append("")
+        elif hf:
+            lines.append(f"- 轨道 B 打击感专项：`{hf.get('status') or 'not_applicable'}`（非战斗品类零误伤）。")
+            lines.append("")
+
+        v_drafts = resolved_video.get("findings_drafts") or []
+        if v_drafts:
+            lines.extend(["### 视频自动红线与发现草稿", ""])
+            for vd in v_drafts:
+                if isinstance(vd, Mapping):
+                    lines.append(
+                        f"- **[{vd.get('severity')}] `{vd.get('code')}`**（{vd.get('dimension')}）：{vd.get('title')}（证据：`{vd.get('evidence_ref')}`）"
+                    )
+            lines.append("")
+
+        v_bridges = resolved_video.get("bridge_hints") or []
+        if v_bridges:
+            lines.extend(["### 整改桥接建议", ""])
+            for bh in v_bridges:
+                lines.append(f"- {bh}")
+            lines.append("")
 
     lines.extend(
         [

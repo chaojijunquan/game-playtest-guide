@@ -35,6 +35,7 @@ window.PLAYTEST_RULES = {
     "A5": 10,
     "A6": 15
   },
+  "dynamic_eval_version": "1.1",
   "enums": {
     "check_status": [
       "pass",
@@ -265,6 +266,97 @@ window.PLAYTEST_RULES = {
       ],
       "weight": 32
     }
+  },
+  "hit_feel_eval": {
+    "caps": {
+      "ai_scorecard_max": 4.5,
+      "min_samples_for_full_score": 2,
+      "scheme_a_d3_bot_max": 4.0,
+      "single_sample_max": 3.5
+    },
+    "composite_weights": {
+      "E7": 0.3,
+      "E8": 0.2,
+      "core_e1_to_e5_avg": 0.5
+    },
+    "genre_modes": {
+      "action": "full",
+      "card-rpg": "turnbased_four_beat",
+      "management": "not_applicable",
+      "puzzle": "not_applicable"
+    },
+    "independent_items": [
+      "E6"
+    ],
+    "items": {
+      "E1": {
+        "in_composite": true,
+        "name": "命中确认"
+      },
+      "E2": {
+        "in_composite": true,
+        "name": "顿帧"
+      },
+      "E3": {
+        "in_composite": true,
+        "name": "震屏"
+      },
+      "E4": {
+        "in_composite": true,
+        "name": "击退 / 硬直"
+      },
+      "E5": {
+        "in_composite": true,
+        "name": "音频分层与同步"
+      },
+      "E6": {
+        "in_composite": false,
+        "name": "输入响应"
+      },
+      "E7": {
+        "in_composite": true,
+        "name": "力度分级"
+      },
+      "E8": {
+        "in_composite": true,
+        "name": "克制与可访问性"
+      }
+    },
+    "redlines": {
+      "av_sync_max_frames": 1,
+      "flashes_per_sec_max": 3,
+      "hitstop_max_ms": 120,
+      "hitstop_rolling_ms_per_s": 300,
+      "input_drop_allowed": false,
+      "require_accessibility_settings_evidence": true,
+      "scene_transition_slowmo_leak_allowed": false
+    },
+    "rounding_step": 0.5,
+    "tiers": {
+      "heavy": {
+        "hitstop_frames": [
+          5,
+          7
+        ]
+      },
+      "light": {
+        "hitstop_frames": [
+          1,
+          2
+        ]
+      },
+      "medium": {
+        "hitstop_frames": [
+          3,
+          4
+        ]
+      }
+    },
+    "turnbased_optional_items": [
+      "E3",
+      "E4"
+    ],
+    "version": "1.1"
   },
   "missing_submetric_caps": {
     "D1": 4.5,
@@ -968,5 +1060,187 @@ window.PLAYTEST_RULES = {
     "D10",
     "D11A",
     "D11B"
-  ]
+  ],
+  "video_dynamic_eval": {
+    "analysis_defaults": {
+      "contact_sheet_cols": 6,
+      "contact_sheet_max_sheets": 6,
+      "contact_sheet_rows": 4,
+      "contact_sheet_span": 24,
+      "contact_sheet_tile_width": 240,
+      "default_fps_action": 60,
+      "default_fps_general": 30,
+      "grid_cells": 144,
+      "grid_cols": 16,
+      "grid_rows": 9,
+      "height": 90,
+      "high_precision_height": 180,
+      "high_precision_width": 320,
+      "hud_border_ratio": 0.1,
+      "width": 160
+    },
+    "genre_profiles": {
+      "action": {
+        "a4_cap_on_exceed": 3.0,
+        "default_record_fps": 60,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.4,
+        "static_area_ratio_warn": 0.4,
+        "windowed_anim_only": false
+      },
+      "card-rpg": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 18.0,
+        "effective_anim_fps_low": 6.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.65,
+        "static_area_ratio_warn": 0.8,
+        "windowed_anim_only": true
+      },
+      "management": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 15.0,
+        "effective_anim_fps_low": 5.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.7,
+        "static_area_ratio_warn": 0.85,
+        "windowed_anim_only": true
+      },
+      "puzzle": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 15.0,
+        "effective_anim_fps_low": 5.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.75,
+        "static_area_ratio_warn": 0.9,
+        "windowed_anim_only": true
+      }
+    },
+    "metric_defs": {
+      "M1": {
+        "bot_cap": 5.0,
+        "evidence_level": "E3",
+        "name": "帧率流畅与冻帧卡顿"
+      },
+      "M2": {
+        "bot_cap": 4.5,
+        "evidence_level": "E2",
+        "name": "动作连贯与动画步进"
+      },
+      "M3": {
+        "bot_cap": 4.0,
+        "evidence_level": "E2",
+        "name": "特效（VFX）表现与光敏安全"
+      },
+      "M4": {
+        "bot_cap": 5.0,
+        "evidence_level": "E3",
+        "name": "画面动静活跃度（static_area_ratio）"
+      },
+      "M5": {
+        "bot_cap": 4.5,
+        "evidence_level": "E2",
+        "name": "镜头 / 转场与 HUD 稳定性"
+      },
+      "M6": {
+        "bot_cap": 4.0,
+        "evidence_level": "E2",
+        "name": "音频伴随与声画清晰度"
+      }
+    },
+    "metric_weights": {
+      "M1": 25,
+      "M2": 20,
+      "M3": 20,
+      "M4": 15,
+      "M5": 10,
+      "M6": 10
+    },
+    "recording_formats": {
+      "default": "mp4",
+      "profiles": {
+        "mp4": {
+          "acodec": "aac",
+          "audio_bitrate": "128k",
+          "audio_rate": 48000,
+          "ext": ".mp4",
+          "extra_args": [
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-movflags",
+            "+faststart"
+          ],
+          "pix_fmt": "yuv420p",
+          "vcodec": "libx264"
+        },
+        "mpeg2": {
+          "acodec": "mp2",
+          "audio_bitrate": "192k",
+          "audio_rate": 48000,
+          "ext": ".mpg",
+          "extra_args": [
+            "-b:v",
+            "6000k"
+          ],
+          "pix_fmt": "yuv420p",
+          "vcodec": "mpeg2video"
+        },
+        "mpeg4": {
+          "acodec": "aac",
+          "audio_bitrate": "128k",
+          "audio_rate": 48000,
+          "ext": ".mp4",
+          "extra_args": [
+            "-qscale:v",
+            "4",
+            "-movflags",
+            "+faststart"
+          ],
+          "pix_fmt": "yuv420p",
+          "vcodec": "mpeg4"
+        }
+      },
+      "supported_input_exts": [
+        ".mp4",
+        ".mpg",
+        ".mpeg",
+        ".mkv",
+        ".webm",
+        ".mov",
+        ".gif"
+      ]
+    },
+    "safety_redlines": {
+      "audio_active_dbfs_min": -45.0,
+      "audio_clipping_abs_min": 32700,
+      "audio_clipping_ratio_max": 0.01,
+      "audio_clipping_score_cap": 2.5,
+      "black_frame_luma_max": 12.0,
+      "black_frame_p95_max": 20.0,
+      "black_frame_ratio_fail": 0.02,
+      "flash_delta_luma_min": 20.0,
+      "flashes_per_sec_max": 3,
+      "flashes_score_cap": 2.0,
+      "freeze_diff_max": 0.8,
+      "freeze_fail_ms": 500,
+      "freeze_warn_ms": 150,
+      "overexposed_area_p95_max": 0.35,
+      "overexposed_luma_threshold": 240,
+      "overexposed_score_cap": 2.5
+    },
+    "static_grid": {
+      "active_frame_ratio_min": 0.05,
+      "cols": 16,
+      "rows": 9,
+      "temporal_variance_min": 4.0
+    },
+    "version": "1.1"
+  }
 };

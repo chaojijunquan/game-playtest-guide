@@ -20,18 +20,18 @@
 | [`gen_guide_tables.py`](gen_guide_tables.py) | 从规则真源生成《游戏试玩评测指南》标准数值表 |
 | [`run_core_fixtures.js`](run_core_fixtures.js) | Node 端离线运行 14 组 JS 核心/美术/Steam/流程对拍校验 |
 | [`core_harness.html`](core_harness.html) | 浏览器无网环境下的 JS 内核对拍基座 |
-| [`lab_selftest.py`](lab_selftest.py) | [`../demo/playtest-lab.html`](../demo/playtest-lab.html) 全量离线 Playwright 自测（双主题、8 页签、3 宽度、58 深链与确定性哈希） |
-| [`scenes.html`](scenes.html) | 9 个确定性 GIF 场景舞台（`record=1` 下同步步进，零网络资源） |
-| [`record_gifs.py`](record_gifs.py) | 离线录制 9 张确定性 GIF 与双主题实验室截图，含断网/零报错/字体预检/体积阶梯/前 30 帧确定性校验 |
+| [`lab_selftest.py`](lab_selftest.py) | [`../demo/playtest-lab.html`](../demo/playtest-lab.html) 全量离线 Playwright 自测（双主题、9 页签、3 宽度、68 深链与确定性哈希） |
+| [`scenes.html`](scenes.html) | 10 个确定性 GIF 场景舞台（`record=1` 下同步步进，零网络资源） |
+| [`record_gifs.py`](record_gifs.py) | 离线录制 10 张确定性 GIF 与双主题实验室截图，含断网/零报错/字体预检/体积阶梯/前 30 帧确定性校验 |
 | [`diagrams.html`](diagrams.html) | 数据驱动双主题高清信息图源码（直接读取 `rules_data.js`） |
-| [`render_diagrams.py`](render_diagrams.py) | 离线渲染 24 张双主题 2× 图解 PNG（12 组 × 浅/深，宽 ≥ 1800px，≤ 250 KB） |
+| [`render_diagrams.py`](render_diagrams.py) | 离线渲染 26 张双主题 2× 图解 PNG（13 组 × 浅/深，宽 ≥ 1800px，≤ 250 KB） |
 | [`verify_repo.py`](verify_repo.py) | 全仓 9 道发布门禁（编码、隐私、Skills、规则一致、文档同步、Python 自测、Pages、链接、视觉资产与预算） |
 
 ## 三、视觉资产产出汇总（`images/`）
 
-- **9 张确定性 GIF**（[`images/gif00-hero-playtest-lab.gif`](../images/gif00-hero-playtest-lab.gif) … [`images/gif08-steam-st-readiness.gif`](../images/gif08-steam-st-readiness.gif)）：`gif00` 预算 ≤ 3 MB，其余 8 项 ≤ 1.5 MB；
+- **10 张确定性 GIF**（[`images/gif00-hero-playtest-lab.gif`](../images/gif00-hero-playtest-lab.gif) … [`images/gif09-video-dynamic-hitfeel.gif`](../images/gif09-video-dynamic-hitfeel.gif)）：`gif00` 预算 ≤ 3 MB，其余 9 项 ≤ 1.5 MB；
 - **双主题实验室全页截图**（[`images/lab-screenshot.png`](../images/lab-screenshot.png) 与 [`images/lab-screenshot-light.png`](../images/lab-screenshot-light.png)）：共 2 幅（深/浅各一，单幅 ≤ 450 KB）；
-- **24 张双主题 2× 图解 PNG**（`images/diagrams/light/` 与 `images/diagrams/dark/` 各 12 张图解，`fig01-four-repo-ecosystem.png` … `fig12-human-calibration-layers.png`）。
+- **26 张双主题 2× 图解 PNG**（`images/diagrams/light/` 与 `images/diagrams/dark/` 各 13 张图解，`fig01-four-repo-ecosystem.png` … `fig13-video-dynamic-hitfeel-pipeline.png`）。
 
 ## 四、常用复现命令
 
@@ -44,3 +44,11 @@ python -B source-notes/record_gifs.py
 python -B source-notes/record_gifs.py --check-determinism --check-budget
 python -B source-notes/verify_repo.py --source-zip <rule-pack.zip> --privacy-list <local-privacy-blocklist.json>
 ```
+
+## 五、v1.1 视频动态与打击感评测管线（增量）
+
+- **规则真源**：`configs/video-eval.yaml` 承载 M1–M6 权重与四品类防误杀阈值矩阵、E1–E8 权重 / 红线 / 品类启用模式；`data/playtest-rules.v1.2.json` 只增不改旧键，保持既有校验全绿。
+- **实现位置**：`tools/playtest_eval/video_io.py`（4 级 ffmpeg 离线发现、零 `ffprobe` 元数据解析、O(1) 流式解码、确定性合成视频夹具工厂）、`video_probe.py`（单遍双轨逐帧取证）、`video_scorer.py`（M1–M6 与 E1–E8 双分卡及方案 A `evidence_patch`）、`video_recorder.py`（跨平台桌面 / 窗口录屏与防孤儿守卫）；单文件 CLI 由 `tools/bundle_skill_cli.py` 自动打包新增模块。
+- **Web 录制**：`tools/web_runner/playtest_driver.mjs --record-video`（Playwright 录制 + ffmpeg 转封装，可选 CDP 帧流），模板见 `templates/video-record.example.json`。
+- **测试口径**：`tests/test_video_*.py` 与 `tests/test_web_runner_video.mjs`；6 类合成视频夹具在测试运行期即时生成于临时目录，无需向仓库提交任何二进制录屏。
+- **v1.1 视觉与实验室资产**：离线实验室第 ⑨ 页签（`tab_video.js` / `video_charts.js`）、浅/深双主题 `fig13-video-dynamic-hitfeel-pipeline.png`、`gif09-video-dynamic-hitfeel.gif` 与 9 页签实验室双主题截图均已落盘，并由 `render_diagrams.py`、`record_gifs.py` 与 `verify_repo.py` 统一校验体积、尺寸、确定性与编码头。

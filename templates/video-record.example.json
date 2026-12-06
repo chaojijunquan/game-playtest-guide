@@ -1,0 +1,24 @@
+{
+  "game": "示例动作游戏",
+  "persona": "mid",
+  "url": "http://127.0.0.1:8000/demo/playtest-lab.html",
+  "iterations": 1,
+  "record": {
+    "video": "auto",
+    "format": "h264",
+    "fps": 30,
+    "mode": "playwright",
+    "max_video_mb": 1024,
+    "notes": "video=auto 时输出 <out-dir>/videos/<run_id>.<ext>；h264 -> .mp4（libx264 yuv420p +faststart），mpeg4/mpeg2 -> .mpg；动作/打击感精测改 fps=60；mode=cdp 走 CDP Page.startScreencast 帧流直管 ffmpeg；超过 max_video_mb 或 0 字节空录立即熔断并删除文件"
+  },
+  "cli_example": "node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.example.json --url http://127.0.0.1:8000/demo/playtest-lab.html --out-dir output/playtest --record-video auto --record-format h264 --record-fps 30 --record-mode playwright --max-video-mb 1024",
+  "feed_to_python": "python -B tools/playtest_eval_cli.py video-probe output/playtest/videos/r1.mp4 --genre action --out-dir output/video-r1",
+  "steps": [
+    { "buttons": ["right"], "frames": 45 },
+    { "buttons": ["space"], "frames": 6 },
+    { "buttons": ["right"], "frames": 30 },
+    { "buttons": [], "frames": 60, "mouse_x": 640, "mouse_y": 360 },
+    { "buttons": ["left_mouse_button"], "frames": 12, "mouse_x": 640, "mouse_y": 360 },
+    { "buttons": ["m"], "frames": 3 }
+  ]
+}
