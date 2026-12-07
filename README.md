@@ -332,6 +332,8 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 
 `score` / `gate` / `report` 均新增可选 `--video <video-score.json>` 回填参数：传入时为 D11A·A4 / D3 / D4 / D12 注入可追溯的视频实测证据（未真人校准仍受主观维 4.0 封顶），不传时与 v1.0 行为及全部 G1–G6 金样例完全一致。
 
+> **版本号对照**：仓库里有三个各自独立的版本号。指南与仓库是 **v1.1**（本次加入视频管线），评分规则是 **v1.2**（`data/playtest-rules.v1.2.json`，方案 A），CLI 的 `-h` 显示 **Toolkit v2.1**，那是打分引擎自己的内部版本。三者不需要相等，复现结果时请同时记下这三个版本号。
+
 核心示例：
 
 ```bash
