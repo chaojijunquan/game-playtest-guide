@@ -15,9 +15,9 @@ description: >-
 2. 读 `references/dynamic-m1-m6-and-hitfeel-e1-e8.md`。若本轮采集了视频，先跑 `python scripts/playtest_eval_cli.py video-score probe_out/video-probe.json video-score.json --genre <品类> [--runs runs.jsonl]`，一次产出 M1–M6 与 E1–E8 双分卡（无声轨 M6/E5 记 `untested`，回填 D3 未校准仍封顶 4.0）。
 3. 读 `references/independent-review-and-delta.md`。复评必须引证，合并逐维取低。任一维较上轮下降 ≥ 0.5 要告警。口径版本不同则禁止直接相减。
 4. 读 `references/whatif-and-cross-repo-bridge.md`，然后出改进方案：
-   - 运行 `python scripts/playtest_eval_cli.py advise metrics.json merged.json advice/ --config <平台配置> --evidence evidence.json --findings findings.json [--video video-score.json] --genre <品类>`，得到 `advice/improvements.json`（已按 What-If 优先分排序，含 `path_to_gate`）与 `advice/advice.md`。
+   - 运行 `python scripts/playtest_eval_cli.py advise metrics.json merged.json advice/ --config <平台配置> --evidence evidence.json --findings findings.json [--video video-score.json] --genre <品类>`，得到 `advice/improvements.json`（含 `playability_vs_fun` 双轴诊断、`design_prescription_handoff`、What-If 优先分与 `path_to_gate`）与 `advice/advice.md`。
    - 草稿只是骨架。逐条改写成本游戏的具体做法：补局号、帧号或截图，写清改哪个系统、改成多少、怎么验收。删掉不适用的条目，补上机器没发现、但你在试玩中看到的问题。
-   - 被封顶压住的项实际提分是 +0，照实写，不要排进最短路径冒充提分。D3/E1–E8 整改桥接 `game-hit-feel-brief` / `game-hit-feel-add`，D11A/A5 或 HUD 桥接 `game-ui-eval` / `game-ui-add`，P0 先做设计评审。
+   - 被封顶压住的项实际提分是 +0，照实写，不要排进最短路径冒充提分。五仓桥接：D3/E1–E8 转 `game-hit-feel-brief` / `game-hit-feel-add`；D11A/A5 或 HUD 转 `game-ui-eval` / `game-ui-add`；玩法与好玩度短板转 `game-design-guide`（活跃 P0 转 `game-design-review`，D1/D4/D6/D7/D8 转 `game-design-brief` / `game-design-loop`，D5/D9/D10 转 `game-design-balance`），按设计理念输出方向与详细改造步骤。
 5. 配置在 `configs/`（含 `configs/video-eval.yaml`），改进与复评模板在 `templates/`。
 6. 在本技能目录运行 `score [--video …]`、`merge --require-citations`、`advise`、`whatif --improvements advice/improvements.json`、`tasks advice/improvements.json tasks/` 与 `report … --improvements advice/improvements.json`。需要自检时加 `--self-test`。
 

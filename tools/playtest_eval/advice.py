@@ -36,12 +36,16 @@ CONFIDENCE_BY_EVIDENCE = {"E3": "高", "E2": "中", "E1": "低"}
 
 GENRES = ("action", "card-rpg", "management", "puzzle")
 D11A_SUB_SHARE = {"A1": 0.2, "A2": 0.2, "A3": 0.2, "A4": 0.15, "A5": 0.1, "A6": 0.15}
+PLAYABILITY_DIMS = ("D1", "D2", "D4", "D12")
+FUN_DEPTH_DIMS = ("D3", "D5", "D6", "D7", "D8", "D9", "D10")
+DESIGN_LOOP_DIMS = ("D1", "D4", "D6", "D7", "D8")
+DESIGN_BALANCE_DIMS = ("D5", "D9", "D10")
 
 # Per-dimension playbook. Actions follow the guide's chapter-5 "改法" column, made concrete
 # per genre. acceptance = (given, when, then).
 DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
     "D1": {
-        "name": "上手与前 30 秒钩子", "effort": "S", "route": "design", "bridge": "game-playtest-run", "owner": "design",
+        "name": "上手与前 30 秒钩子", "effort": "S", "route": "design", "bridge": "game-design-brief -> game-design-loop", "owner": "design",
         "default": [
             "把第一个可赢的小目标挪到开场 10 秒内（大字目标 + 指向箭头），首个有反馈成果 P50 ≤15 秒",
             "把操作说明嵌进第一关可交互的教学，删掉或允许跳过开场菜单与长文字",
@@ -76,7 +80,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("录 60fps 视频并跑 video-probe/video-score", "逐帧核对命中事件", "E1–E5 均 ≥3.5，力度分级 E7 ≥3.5，无顿帧红线"),
     },
     "D4": {
-        "name": "预警可读性", "effort": "S", "route": "design", "bridge": "game-playtest-run", "owner": "design",
+        "name": "预警可读性", "effort": "S", "route": "design", "bridge": "game-design-loop", "owner": "design",
         "default": [
             "所有伤害源前摇 ≥0.5–1.0 秒并有可见预兆（地面警示圈、蓄力闪烁、出生点标记）",
             "屏幕外威胁加边缘箭头指示器，敌弹/危险物与背景强对比分色",
@@ -88,7 +92,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("四画像各 ≥5 局，记录每次死亡", "回放死亡前 1 秒画面", "不公平死亡占比 ≤5%"),
     },
     "D5": {
-        "name": "挑战与紧张", "effort": "M", "route": "balance", "bridge": "game-playtest-run", "owner": "design",
+        "name": "挑战与紧张", "effort": "M", "route": "balance", "bridge": "game-design-balance", "owner": "design",
         "default": [
             "按时间/波次画出难度曲线：前 30 秒教学、之后每 20–30 秒一个加压点，中间留喘息段",
             "对出现陡坡的阶段小步调参（一次只动一个参数 10–15%）并复测，给新手保底",
@@ -100,7 +104,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("四画像各 ≥5 局（Wilson 区间可停样）", "统计胜率带与死因分布", "各画像落在目标带，单一死因占比 <50%"),
     },
     "D6": {
-        "name": "决策深度", "effort": "M", "route": "design", "bridge": "game-dev-guide 设计评审", "owner": "design",
+        "name": "决策深度", "effort": "M", "route": "design", "bridge": "game-design-loop", "owner": "design",
         "default": [
             "每 10–20 秒至少出现一次有取舍的选择（冒险拿分 vs 保命、走位 vs 输出）",
             "删掉或合并假选项，让剩余选项各有明确代价与收益",
@@ -111,7 +115,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("对比拿掉某核心能力前后的胜率", "统计各选择的使用率与胜率", "没有单一选择使用率 >80%"),
     },
     "D7": {
-        "name": "敌人与内容多样性", "effort": "M", "route": "content", "bridge": "game-playtest-run", "owner": "design",
+        "name": "敌人与内容多样性", "effort": "M", "route": "content", "bridge": "game-design-loop", "owner": "design",
         "default": [
             "先用已有内容做新搭配（敌人组合、刷新位置、速度节奏），再考虑新美术",
             "加入 2–3 种行为不同的敌人/元素（冲锋、远程、分裂），而不是只换颜色",
@@ -122,7 +126,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("通关录像或 events 时间线", "统计前 5 分钟新事件/新敌人出现次数", "每个阶段 ≥1 个新元素，无 60 秒以上纯重复段"),
     },
     "D8": {
-        "name": "构筑与选择", "effort": "L", "route": "design", "bridge": "game-dev-guide 设计评审", "owner": "design",
+        "name": "构筑与选择", "effort": "L", "route": "design", "bridge": "game-design-loop", "owner": "design",
         "default": [
             "加入局内成长（升级三选一、武器/被动组合），让每局构筑不同",
             "构筑选择要改变打法（射程、形态、机制），而不只是数值 +10%",
@@ -132,7 +136,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("各构筑各 ≥5 局", "统计选择分布与胜率", "至少两套构筑胜率在目标带内"),
     },
     "D9": {
-        "name": "节奏与时长", "effort": "S", "route": "balance", "bridge": "game-playtest-run", "owner": "design",
+        "name": "节奏与时长", "effort": "S", "route": "balance", "bridge": "game-design-balance", "owner": "design",
         "default": [
             "紧张段与喘息段交替（波次间隔 3–5 秒、奖励时刻），去掉无事可做的等待",
             "单局时长贴合计划，结尾给一个高潮（Boss 或最终波）",
@@ -142,7 +146,7 @@ DIM_PLAYBOOK: Dict[str, Dict[str, Any]] = {
         "acceptance": ("四画像局时长分布", "统计败局时长 P25 与空档累计", "时长贴合计划，空档 <10%"),
     },
     "D10": {
-        "name": "长期动机", "effort": "M", "route": "design", "bridge": "game-playtest-run", "owner": "design",
+        "name": "长期动机", "effort": "M", "route": "design", "bridge": "game-design-balance", "owner": "design",
         "default": [
             "结算页写明本局 vs 最佳、离下一个解锁还差多少，并提供一键重开",
             "加入局外目标：最高分榜、成就、解锁新角色/模式",
@@ -544,9 +548,9 @@ def build_advice(
                       "修完用新存档重放 2/2 才能关闭，构建绿不等于关闭"]
             bridge, route, effort = "diagnosing-bugs", "bug", "M"
         elif ftype == "P0":
-            change = ["先做设计评审：把相关假设标 confirmed / assumed / unknown，写一个最小验证实验",
+            change = ["先交由 game-design-review 做设计评审：把相关假设标 confirmed / assumed / unknown，写一个最小验证实验",
                       f"评审通过后再改：{(_actions(dim0, g) or [''])[0]}", "评审结论出来前不改规则数值"]
-            bridge, route, effort = "game-dev-guide 设计评审", "design", "M"
+            bridge, route, effort = "game-design-review", "design", "M"
         else:
             subm = [s for s in (f.get("submetrics") or []) if s in SUB_PLAYBOOK]
             change = list(SUB_PLAYBOOK[subm[0]]["actions"]) if subm else _actions(dim0, g)[:2]
@@ -624,6 +628,19 @@ def build_advice(
     ranked = batch["items"][: max(1, int(max_items))] if batch["items"] else []
 
     weighted = scores.get("weighted") if isinstance(scores.get("weighted"), Mapping) else {}
+    playability_vs_fun = _build_playability_vs_fun(
+        dims_doc,
+        lines_t=lines_t,
+        quality_bar=quality_bar,
+        active_findings=active,
+        video=video,
+    )
+    design_prescription_handoff = _build_design_prescription_handoff(
+        genre=g,
+        playability_vs_fun=playability_vs_fun,
+        items=ranked,
+        active_findings=active,
+    )
     return {
         "source": ADVICE_SOURCE,
         "genre": g,
@@ -632,6 +649,8 @@ def build_advice(
         "gate_status": (gate or {}).get("status") or (batch.get("baseline") or {}).get("gate_status"),
         "gate_blocking_reasons": list((gate or {}).get("blocking_reasons") or (batch.get("baseline") or {}).get("blocking_reasons") or []),
         "weighted": weighted.get("total_display", weighted.get("total")),
+        "playability_vs_fun": playability_vs_fun,
+        "design_prescription_handoff": design_prescription_handoff,
         "diagnosis": diagnosis,
         "items": ranked,
         "dropped_items": max(0, len(batch["items"]) - len(ranked)),
@@ -641,6 +660,133 @@ def build_advice(
         "polish": polish,
         "untested": untested,
         "honest_note": "自动草稿：按本轮分数、发现与视频分卡生成。派活前必须由评测者补上局号、帧号或截图，并改写成本游戏的具体做法；主观好不好玩仍以真人校准为准。",
+    }
+
+
+def _build_playability_vs_fun(
+    dims_doc: Mapping[str, Any],
+    *,
+    lines_t: Mapping[str, Any],
+    quality_bar: float,
+    active_findings: Sequence[Mapping[str, Any]],
+    video: Optional[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    """Dual-axis diagnosis: Playability (D1/D2/D4/D12) vs Fun & Depth (D3/D5/D6/D7/D8/D9/D10)."""
+
+    def _collect(dim_keys: Sequence[str]) -> Tuple[Optional[float], List[str]]:
+        vals: List[float] = []
+        weak: List[str] = []
+        for dim in dim_keys:
+            entry = dims_doc.get(dim) if isinstance(dims_doc.get(dim), Mapping) else {}
+            if entry.get("not_applicable"):
+                continue
+            eff = _num(entry.get("effective_score"))
+            if eff is None:
+                continue
+            raw = _num(entry.get("raw_score"))
+            line = _platform_line(dim, lines_t)
+            target = max(quality_bar, line or 0.0)
+            basis = raw if (dim in SUBJECTIVE_DIMS and _is_bot_capped(entry) and raw is not None) else eff
+            vals.append(eff)
+            if basis < target or (line is not None and eff < line):
+                weak.append(dim)
+        avg = round_half_up(sum(vals) / len(vals), 2) if vals else None
+        return avg, weak
+
+    playability_score, playability_weak = _collect(PLAYABILITY_DIMS)
+    fun_depth_score, fun_depth_weak = _collect(FUN_DEPTH_DIMS)
+
+    has_blocking_bug = any(
+        str(f.get("type") or "").upper() == "B" and f.get("blocking") is True
+        for f in active_findings
+    )
+    has_playability_p0 = any(
+        str(f.get("type") or "").upper() == "P0"
+        and bool(set(str(d) for d in (f.get("dimensions") or [])) & set(PLAYABILITY_DIMS))
+        for f in active_findings
+    )
+    has_any_p0 = any(str(f.get("type") or "").upper() == "P0" for f in active_findings)
+    has_video_redline = bool(isinstance(video, Mapping) and (video.get("blocking_redlines") or []))
+
+    if (
+        has_blocking_bug
+        or has_playability_p0
+        or has_video_redline
+        or playability_weak
+        or (playability_score is not None and playability_score < quality_bar)
+    ):
+        verdict = "fix_playability_blockers_first"
+        label = "先修可玩度硬伤（上手/操控/预警/稳定与阻断缺陷）"
+    elif (
+        fun_depth_weak
+        or has_any_p0
+        or (fun_depth_score is not None and fun_depth_score < quality_bar)
+    ):
+        verdict = "playability_ok_deepen_fun_via_design_guide"
+        label = "可玩度已达标，转交 game-design-guide 深化好玩度与玩法深度"
+    else:
+        verdict = "healthy_polish_and_human_calibration"
+        label = "可玩度与好玩度均达标，本轮以打磨与同轮真人校准为主"
+
+    return {
+        "playability_dims": list(PLAYABILITY_DIMS),
+        "fun_depth_dims": list(FUN_DEPTH_DIMS),
+        "playability_score": playability_score,
+        "fun_depth_score": fun_depth_score,
+        "playability_weak_dims": playability_weak,
+        "fun_depth_weak_dims": fun_depth_weak,
+        "stage_verdict": verdict,
+        "stage_label": label,
+    }
+
+
+def _build_design_prescription_handoff(
+    *,
+    genre: str,
+    playability_vs_fun: Mapping[str, Any],
+    items: Sequence[Mapping[str, Any]],
+    active_findings: Sequence[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    """Build handoff metadata and runnable prescribe CLI command for game-design-guide."""
+    weak_dims = set(playability_vs_fun.get("playability_weak_dims") or []) | set(
+        playability_vs_fun.get("fun_depth_weak_dims") or []
+    )
+    item_bridges = " ".join(str(it.get("bridge_skill") or "") for it in items)
+    has_p0 = any(str(f.get("type") or "").upper() == "P0" for f in active_findings)
+
+    skills: List[str] = []
+
+    def _add(skill: str) -> None:
+        if skill not in skills:
+            skills.append(skill)
+
+    if has_p0 or "game-design-review" in item_bridges:
+        _add("game-design-review")
+    if "D1" in weak_dims or "game-design-brief" in item_bridges:
+        _add("game-design-brief")
+        _add("game-design-loop")
+    if (weak_dims & set(DESIGN_LOOP_DIMS)) or "game-design-loop" in item_bridges:
+        _add("game-design-loop")
+    if (weak_dims & set(DESIGN_BALANCE_DIMS)) or "game-design-balance" in item_bridges:
+        _add("game-design-balance")
+
+    target_dims = [d for d in ("D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10") if d in weak_dims]
+    command = (
+        "python scripts/design_eval_cli.py prescribe "
+        "--playtest-scores merged.json --playtest-metrics metrics.json "
+        f"--playtest-findings findings.json --genre {genre} --out-dir design_prescription/"
+    )
+    note = (
+        "检测到玩法/设计短板或活跃 P0，建议运行上述命令交由 game-design-guide 按设计理念输出改造方向与详细步骤。"
+        if skills
+        else "本轮未检出必须转交设计指南的玩法短板；如需进一步深化乐趣，可按需运行上述命令。"
+    )
+    return {
+        "triggered": bool(skills),
+        "recommended_skills": skills,
+        "target_dims": target_dims,
+        "command": command,
+        "note": note,
     }
 
 
@@ -658,6 +804,18 @@ def render_advice_markdown(advice: Mapping[str, Any]) -> str:
         lines.append("- 一句话诊断：适用维度都已达到质量线，本轮以保持与真人校准为主。")
     for r in advice.get("gate_blocking_reasons") or []:
         lines.append(f"- 门槛阻断：{r}")
+    axis = advice.get("playability_vs_fun")
+    if isinstance(axis, Mapping):
+        p_weak = "、".join(axis.get("playability_weak_dims") or []) or "无"
+        f_weak = "、".join(axis.get("fun_depth_weak_dims") or []) or "无"
+        lines.extend([
+            "",
+            "### 可玩度 vs 好玩度双轴诊断",
+            "",
+            f"- 可玩度（D1/D2/D4/D12）：**{_fmt(_num(axis.get('playability_score')))}**（弱项：{p_weak}）",
+            f"- 好玩度与深度（D3/D5/D6/D7/D8/D9/D10）：**{_fmt(_num(axis.get('fun_depth_score')))}**（弱项：{f_weak}）",
+            f"- 阶段定性：`{axis.get('stage_verdict')}` — {axis.get('stage_label') or ''}",
+        ])
     lines.append("")
 
     blocking = [x for x in items if x.get("gate_blocking")]
@@ -711,7 +869,22 @@ def render_advice_markdown(advice: Mapping[str, Any]) -> str:
                   "- 真人试玩时先问四问：最好玩的瞬间？最想关掉的瞬间？还想再玩吗？会推荐给谁？"])
     if advice.get("untested"):
         lines.append("- 本轮未测：" + "、".join(advice["untested"]) + "，结论中不得写成通过。")
-    lines.extend(["", "## 6. 下一轮验证", "",
+    handoff = advice.get("design_prescription_handoff")
+    if isinstance(handoff, Mapping):
+        rec = handoff.get("recommended_skills") or []
+        rec_txt = "、".join(f"`{s}`" for s in rec) if rec else "无强制交接（按需使用）"
+        lines.extend([
+            "",
+            "## 6. 下一步：用游戏设计指南开具玩法改进处方",
+            "",
+            f"- 推荐交接技能：{rec_txt}",
+            f"- 说明：{handoff.get('note') or ''}",
+            "",
+            "```bash",
+            str(handoff.get("command") or ""),
+            "```",
+        ])
+    lines.extend(["", "## 7. 下一轮验证", "",
                   "1. 按上表顺序施工，一次只改一类问题，并保留本轮的保持项。",
                   "2. 新构建用同一口径重跑：`validate` → `metrics` → `score` → `gate`（有视频再跑 `video-probe` / `video-score`）。",
                   "3. 用 `report --previous-merged` 做轮次 Delta，任一维下降 ≥0.5 先回滚排查。",

@@ -12,7 +12,7 @@
 
 [**▶ 在线试玩**](https://chaojijunquan.github.io/game-playtest-guide/) · [源码](demo/playtest-lab.html) · [完整图文指南](游戏试玩评测指南.md) · [Agent Skills 一键安装](#agent-skills-与一键安装) · [CLI 速查](#零依赖-cli-速查)
 
-姊妹仓：[游戏打击感指南](https://github.com/chaojijunquan/game-hit-feel-guide)（[在线实验室](https://chaojijunquan.github.io/game-hit-feel-guide/)） · [游戏 UI 指南](https://github.com/chaojijunquan/game-ui-guide)（[在线实验室](https://chaojijunquan.github.io/game-ui-guide/)） · [游戏开发指南](https://github.com/chaojijunquan/game-dev-guide)（[在线文档](https://chaojijunquan.github.io/game-dev-guide/)）
+姊妹仓：[游戏设计指南](https://github.com/chaojijunquan/game-design-guide) · [游戏打击感指南](https://github.com/chaojijunquan/game-hit-feel-guide)（[在线实验室](https://chaojijunquan.github.io/game-hit-feel-guide/)） · [游戏 UI 指南](https://github.com/chaojijunquan/game-ui-guide)（[在线实验室](https://chaojijunquan.github.io/game-ui-guide/)） · [游戏开发指南](https://github.com/chaojijunquan/game-dev-guide)（[在线文档](https://chaojijunquan.github.io/game-dev-guide/)）
 
 <img src="images/gif00-hero-playtest-lab.gif" alt="游戏试玩评测实验室总览：全景试玩沙盘、三层可玩性梯次、方案 A 加权算分与七档判闸" width="100%">
 
@@ -26,10 +26,10 @@
 
 - **权威范围**：专职游戏试玩、评测、评分、取证与真人校准。十三维方案 A 评分（美术 38 / 玩法 30 / 体验技术 32）、D11A 六子锚点、七档平台门槛、Steam S0/S1/S2 与 ST1–ST12 检查单、发现台账与轮次回归，全部以 [`data/playtest-rules.v1.2.json`](data/playtest-rules.v1.2.json) 为单一真源，表格由生成器回填，杜绝手抄漂移。
 - **真实输入工具链**：只发真实键鼠 / 手柄 / 触屏输入，定步时钟仅限确定性回归单测，配合只读探针 `render_game_to_text()` 与 `window.__PLAYTEST_TELEMETRY__` 采集快照与遥测，并提供 Godot 4 / Phaser / Unity 三引擎只读适配器（[`code/`](code/)）。
-- **四仓协同去重**：同一问题只进一个施工仓。D3 扣分桥接打击感深评（E1–E8 七通道），D11A·A5 扣分桥接 UI 深评（U1–U10），立项与流程问题桥接游戏开发指南；评测仓只留证据编号。
+- **五仓正交闭环**：同一问题只进一个施工仓。D3 扣分桥接打击感深评（E1–E8 七通道），D11A·A5 扣分桥接 UI 深评（U1–U10），玩法与好玩度短板及 P0 结构性矛盾桥接[`game-design-guide`](https://github.com/chaojijunquan/game-design-guide)（`game-design-brief` / `loop` / `balance` / `review`）按设计理念输出改造方向与详细步骤，工程系统与构建问题桥接游戏开发指南；评测仓只留证据编号与双轴诊断。
 - **诚实边界一句话**：机器只证「技术可玩」与「无已知体验硬伤」，**证不了「好玩」**——主观四维（D3 / D10 / D11A / D11B）纯 Bot 封顶 4.0，乐趣结论与 Steam S2 放行必须具备同轮真人校准证据。
 - **v1.1 统一视频管线**：一条命令录屏（桌面/引擎 `record` 或 Web `playtest_driver.mjs --record-video`，默认 H.264 `.mp4`，通用 30fps、打击感精测 60fps，保留 MPEG-4 / MPEG-2 `.mpg` 可选），单遍 O(1) 内存、零 NumPy 逐帧分析同出通用动态分卡（M1–M6，含 WCAG 光敏安全与 16×9 实测静止占比）与打击感分卡（E1–E8，含顿帧 / 震屏 / 音画同步与五条红线）；`score` / `gate` / `report` 加 `--video` 平滑回填方案 A，不传时与 v1.0 及全部 G1–G6 金样例 100% 一致。详见[指南第 14 章](游戏试玩评测指南.md#第-14-章--视频录制逐帧动态评测m1m6与打击感专项e1e8)。
-- **v1.2 改进方案与意见**：评测不只给分数。`advise` 读本轮分数、发现台账、视频分卡和平台配置，起草按 What-If 优先分排序的改进清单：必须先修、提分最快的项、逐维「问题与证据 → 怎么改 → 验收」、保持项和下一轮验证。主观维被 Bot 封顶时只建议真人校准并照实写 +0，未测维只建议补测。详见[指南第 8 章](游戏试玩评测指南.md#第-8-章--改进清单what-if-提分沙盘最短到门槛路径与跨仓桥接)。
+- **v1.2+ 改进方案与五仓交接**：评测不只给分数。`advise` 读本轮分数、发现台账、视频分卡和平台配置，先给出「可玩度（D1/D2/D4/D12）vs 好玩度（D3/D5/D6/D7/D8/D9/D10）」双轴定性诊断，再起草按 What-If 优先分排序的改进清单与 `design_prescription_handoff` 交接命令：必须先修、提分最快的项、逐维「问题与证据 → 怎么改 → 验收」、保持项和下一轮验证。主观维被 Bot 封顶时只建议真人校准并照实写 +0，未测维只建议补测。详见[指南第 8 章](游戏试玩评测指南.md#第-8-章--改进清单what-if-提分沙盘最短到门槛路径与跨仓桥接)。
 
 ---
 
@@ -129,19 +129,20 @@
 
 ---
 
-## 四仓协同：同一问题只进一个施工仓
+## 五仓正交协同：同一问题只进一个施工仓
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig01-four-repo-ecosystem.png">
-  <img alt="四仓去重：试玩评测、打击感、界面、研发各自只保留一类证据" src="images/diagrams/light/fig01-four-repo-ecosystem.png" width="100%">
+  <img alt="五仓去重：试玩评测、游戏设计、打击感、界面、研发各自只保留一类证据" src="images/diagrams/light/fig01-four-repo-ecosystem.png" width="100%">
 </picture>
 
 | 仓库 | 评分体系与 Skills | 负责范围与桥接触发条件 |
 | --- | --- | --- |
-| **`game-playtest-guide`（本仓）** | 方案 A 加权 D1–D12 + D11A 六子锚点；`game-playtest-brief` / `run` / `eval` / `gate` | 试玩评测全流程：简报、采样、打分、放行、发现台账、真人校准。D3 扣分桥接打击感仓，D11A·A5 扣分桥接 UI 仓，结构与流程问题桥接开发指南 |
+| **`game-playtest-guide`（本仓）** | 方案 A 加权 D1–D12 + D11A 六子锚点 + 可玩度/好玩度双轴诊断；`game-playtest-brief` / `run` / `eval` / `gate` | 试玩评测全流程：简报、采样、打分、放行、发现台账、真人校准。D3 转打击感仓，D11A·A5 转 UI 仓，D1/D4–D10 与活跃 P0 转游戏设计指南，D12 与工程系统转开发指南 |
+| [`game-design-guide`](https://github.com/chaojijunquan/game-design-guide) | 游戏设计理念与玩法处方；`game-design-brief` / `loop` / `balance` / `review` | 核心循环、上手钩子、决策深度、内容多样性、构筑流派、难度/节奏/留存平衡与 P0 设计评审。触发：D1 转 `brief -> loop`，D4/D6/D7/D8 转 `loop`，D5/D9/D10 转 `balance`，活跃 P0 转 `review`，通过 `advise` 生成的 `design_prescription_handoff` 精确交接 |
 | [`game-hit-feel-guide`](https://github.com/chaojijunquan/game-hit-feel-guide) | E1–E8 八项打击感评测；`game-hit-feel-eval` / `game-hit-feel-add` | 预兆、动作、命中、收尾的逐帧取证与施工。触发：D3 扣分，或顿帧、震屏、闪白、击退类现象。**口径区别**：E1–E8 是打击感深评的评分轴，与本仓证据等级 E0–E3 不是同一套编号 |
 | [`game-ui-guide`](https://github.com/chaojijunquan/game-ui-guide) | U1–U10 十项 UI 评测；`game-ui-eval` / `game-ui-add` | HUD、字号、对比度、安全区与纸娃娃界面施工。触发：D11A 或 A5 扣分，或字号、对比度、HUD 占屏、安全区问题。**口径区别**：U1–U10 是 UI 深评的评分轴，不替代本仓 D11A 六子锚点，也不宣布平台放行 |
-| [`game-dev-guide`](https://github.com/chaojijunquan/game-dev-guide) | 研发流程与系统实现规范 | 立项、架构、输入、存档、构建与版本管理。触发：P0 结构性矛盾先做设计评审，核心系统与构建流程问题转研发仓施工 |
+| [`game-dev-guide`](https://github.com/chaojijunquan/game-dev-guide) | 研发流程与系统实现规范 | 架构、输入、存档、构建、稳定性与版本管理。触发：D12 / 阻断 B 缺陷、核心工程系统与构建流程问题转研发仓施工 |
 
 ---
 
@@ -274,7 +275,7 @@
 
 | 顺序 | Skill | 职责 | 什么时候用 | 仓内路径 |
 |:---:|---|---|---|---|
-| **1** | **`game-playtest-brief`** | 锁定试玩简报：美术先行概念闸门、四品类替代指标与手感词、七档平台线、四仓去重路由 | 立项定靶、选品类与平台档、过概念闸门 | [`skills/game-playtest-brief/`](skills/game-playtest-brief/) |
+| **1** | **`game-playtest-brief`** | 锁定试玩简报：美术先行概念闸门、四品类替代指标与手感词、七档平台线、五仓去重路由 | 立项定靶、选品类与平台档、过概念闸门 | [`skills/game-playtest-brief/`](skills/game-playtest-brief/) |
 | **2** | **`game-playtest-run`** | 三层试玩采集只读证据：真实输入采样、画像与序贯停样、发现台账与盲玩记录 | 采样局记录、截图与遥测快照，校验 `runs.jsonl` | [`skills/game-playtest-run/`](skills/game-playtest-run/) |
 | **3** | **`game-playtest-eval`** | 方案 A 十三维与 D11A 六子锚点打分、带引证匿名复评取低、轮次退步告警、advise 排序改进方案与意见、What-If 到门槛路径 | 主评、合并、封顶分析与十节报告 | [`skills/game-playtest-eval/`](skills/game-playtest-eval/) |
 | **4** | **`game-playtest-gate`** | 七档平台线、否决项与 Steam S0/S1/S2 证据矩阵放行判断；缺证据记 `untested`，不把未测当通过 | 放行判闸、Steam 送审前检查、阈值变更审计 | [`skills/game-playtest-gate/`](skills/game-playtest-gate/) |

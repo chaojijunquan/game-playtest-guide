@@ -1,4 +1,4 @@
-"""Sanitized improvement task card generator with 4-repo cross-skill bridging hints.
+"""Sanitized improvement task card generator with 5-repo cross-skill bridging hints.
 
 Pure Python 3.9+ standard library (zero third-party dependencies).
 Generates `tasks/Ixx.md` (UTF-8 without BOM + LF), non-overwriting by default (`--force` overwrites).
@@ -48,7 +48,7 @@ def detect_bridge_hints(
     item: Mapping[str, Any],
     findings_index: Optional[Mapping[str, Mapping[str, Any]]] = None,
 ) -> List[Dict[str, str]]:
-    """Auto-detect 4-repo cross-skill bridge hints (hit-feel, UI, design review)."""
+    """Auto-detect 5-repo cross-skill bridge hints (hit-feel, UI, game-design loop/balance/review)."""
     f_idx = findings_index or {}
     dims: Set[str] = set()
     submetrics: Set[str] = set()
@@ -127,17 +127,44 @@ def detect_bridge_hints(
             }
         )
 
-    # 3. P0 structural design contradiction / false choice bridge
+    # 3. D1/D4/D6/D7/D8 Core Loop, Onboarding, Telegraphs, Decisions & Builds bridge
+    loop_dims = sorted(dims & {"D1", "D4", "D6", "D7", "D8"})
+    if loop_dims or any(tok in text_blob for tok in ("game-design-loop", "game-design-brief")):
+        if "D1" in loop_dims or "game-design-brief" in text_blob:
+            loop_bridge = "game-design-brief -> game-design-loop（上手与核心循环设计）"
+        else:
+            loop_bridge = "game-design-loop（核心循环、决策与构筑设计）"
+        loop_trigger = f"{'/'.join(loop_dims) if loop_dims else 'D1/D4/D6/D7/D8'}（核心循环与玩法结构）"
+        hints.append(
+            {
+                "trigger": loop_trigger,
+                "bridge": loop_bridge,
+                "detail": "涉及上手钩子、预警可读性、决策深度、内容多样性或构筑流派，建议交由 game-design-loop 按设计理念给出玩法方向与详细改造步骤。",
+            }
+        )
+
+    # 4. D5/D9/D10 Challenge Curve, Pacing & Retention Balance bridge
+    balance_dims = sorted(dims & {"D5", "D9", "D10"})
+    if balance_dims or "game-design-balance" in text_blob:
+        bal_trigger = f"{'/'.join(balance_dims) if balance_dims else 'D5/D9/D10'}（挑战曲线、节奏与长期动机）"
+        hints.append(
+            {
+                "trigger": bal_trigger,
+                "bridge": "game-design-balance（难度曲线、节奏与长期动机平衡）",
+                "detail": "涉及挑战紧张度、局时长张弛节奏或长期动机，建议交由 game-design-balance 按目标胜率带与留存曲线输出小步调参与验证步骤。",
+            }
+        )
+
+    # 5. P0 structural design contradiction / false choice bridge
     if (
         "P0" in finding_types
-        or "design" in route_buckets
-        or any(tok in text_blob for tok in ("假选择", "核心循环", "结构性", "设计矛盾", "p0"))
+        or any(tok in text_blob for tok in ("假选择", "结构性", "设计矛盾", "p0", "game-design-review"))
     ):
         hints.append(
             {
                 "trigger": "P0 结构性设计矛盾 / 假选择",
-                "bridge": "设计评审（证据三态 confirmed / assumed / unknown + 最小验证实验）",
-                "detail": "涉及结构性玩法/选择设计问题，开工前须先做设计评审，标明每项假设的证据三态（confirmed / assumed / unknown）并设计最小验证实验。",
+                "bridge": "game-design-review（设计评审：证据三态 confirmed / assumed / unknown + 最小验证实验）",
+                "detail": "涉及结构性玩法/选择设计问题，开工前须先交由 game-design-review 做设计评审，标明每项假设的证据三态（confirmed / assumed / unknown）并设计最小验证实验。",
             }
         )
 
