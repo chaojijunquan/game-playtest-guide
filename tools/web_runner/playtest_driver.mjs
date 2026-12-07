@@ -10,7 +10,7 @@
  * ffmpeg binary. Oversized or empty output trips a fuse and never stays on disk.
  */
 import { spawn } from "node:child_process";
-import { appendFile, mkdir, readFile, readdir, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 
 const FRAME_MS = 1000 / 60;
 
-const KEY = {
+export const KEY = {
   up: "ArrowUp",
   down: "ArrowDown",
   left: "ArrowLeft",
@@ -26,15 +26,36 @@ const KEY = {
   space: "Space",
   enter: "Enter",
   escape: "Escape",
+  shift: "ShiftLeft",
+  tab: "Tab",
+  backspace: "Backspace",
   w: "KeyW",
   a: "KeyA",
   s: "KeyS",
   d: "KeyD",
   f: "KeyF",
   m: "KeyM",
+  p: "KeyP",
+  v: "KeyV",
+  l: "KeyL",
+  c: "KeyC",
+  r: "KeyR",
+  i: "KeyI",
+  j: "KeyJ",
+  k: "KeyK",
+  "1": "Digit1",
+  "2": "Digit2",
+  "3": "Digit3",
+  "4": "Digit4",
+  "5": "Digit5",
+  "6": "Digit6",
+  "7": "Digit7",
+  "8": "Digit8",
+  "9": "Digit9",
 };
 
 const RECORD_MODES = new Set(["playwright", "cdp"]);
+const RECORD_AUDIO_MODES = new Set(["auto", "off"]);
 
 const FORMAT_ALIASES = { mp4: "h264", h264: "h264", mpeg4: "mpeg4", mpeg2: "mpeg2" };
 
@@ -81,6 +102,43 @@ export function buildFfmpegArgs({ mode = "playwright", input = "", output, forma
     ...trim,
     "-r", String(fps),
     ...codec, "-an", output,
+  ];
+}
+
+export function buildAudioMuxArgs({ videoInput, audioInput, output, audioOffsetMs = 0 }) {
+  if (!videoInput) {
+    throw new Error("buildAudioMuxArgs requires videoInput");
+  }
+  if (!audioInput) {
+    throw new Error("buildAudioMuxArgs requires audioInput");
+  }
+  if (!output) {
+    throw new Error("buildAudioMuxArgs requires output");
+  }
+  const rawOffset = Number(audioOffsetMs);
+  const offsetMs = Number.isFinite(rawOffset) ? rawOffset : 0;
+  const audioPreArgs = [];
+  if (offsetMs > 0) {
+    audioPreArgs.push("-itsoffset", (offsetMs / 1000).toFixed(3));
+  } else if (offsetMs < 0) {
+    audioPreArgs.push("-ss", (Math.abs(offsetMs) / 1000).toFixed(3));
+  }
+  const extraContainerArgs = String(output).toLowerCase().endsWith(".mp4")
+    ? ["-movflags", "+faststart"]
+    : [];
+  return [
+    "-y", "-hide_banner", "-loglevel", "error",
+    "-i", videoInput,
+    ...audioPreArgs,
+    "-i", audioInput,
+    "-map", "0:v:0",
+    "-map", "1:a:0",
+    "-c:v", "copy",
+    "-c:a", "aac",
+    "-b:a", "128k",
+    "-shortest",
+    ...extraContainerArgs,
+    output,
   ];
 }
 
@@ -280,6 +338,7 @@ export function parseArgs(argv) {
     iterations: 0,
     clickSelector: "",
     recordVideo: "",
+    recordAudio: "auto",
     recordFormat: "h264",
     recordFps: 30,
     recordMode: "playwright",
@@ -310,6 +369,12 @@ export function parseArgs(argv) {
       i += 1;
     } else if (arg === "--record-video") {
       out.recordVideo = next;
+      i += 1;
+    } else if (arg === "--record-audio") {
+      if (!RECORD_AUDIO_MODES.has(next)) {
+        throw new Error(`invalid --record-audio value: ${next} (expect auto|off)`);
+      }
+      out.recordAudio = next;
       i += 1;
     } else if (arg === "--record-format") {
       try {
@@ -534,6 +599,130 @@ async function readObservations(page) {
   });
 }
 
+async function startPageAudioRecorder(page, videoStartEpochMs) {
+  return page.evaluate((vStartEpoch) => {
+    try {
+      const stream = globalThis.__PLAYTEST_AUDIO_STREAM__;
+      if (!stream || typeof stream.getAudioTracks !== "function") {
+        return { active: false };
+      }
+      const tracks = stream.getAudioTracks().filter((t) => t && t.readyState !== "ended");
+      if (!tracks.length || typeof globalThis.MediaRecorder !== "function") {
+        return { active: false };
+      }
+      const audioStream = new MediaStream(tracks);
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", ""];
+      let mimeType = "";
+      for (const c of candidates) {
+        if (!c || (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(c))) {
+          mimeType = c;
+          break;
+        }
+      }
+      const recorder = mimeType ? new MediaRecorder(audioStream, { mimeType }) : new MediaRecorder(audioStream);
+      const chunks = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev && ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+      const audioStartPerfMs = performance.now();
+      const audioStartEpochMs = Date.now();
+      const videoStartPerfMs = audioStartPerfMs - (audioStartEpochMs - vStartEpoch);
+      const audioOffsetMs = Math.round(audioStartPerfMs - videoStartPerfMs);
+      recorder.start(250);
+      globalThis.__PLAYTEST_AUDIO_RECORDER_STATE__ = {
+        recorder,
+        chunks,
+        mimeType: recorder.mimeType || mimeType || "audio/webm",
+        audioStartPerfMs,
+        videoStartPerfMs,
+        audioOffsetMs,
+      };
+      return { active: true, audioStartPerfMs, videoStartPerfMs, audioOffsetMs };
+    } catch {
+      return { active: false };
+    }
+  }, videoStartEpochMs).catch(() => ({ active: false }));
+}
+
+async function stopPageAudioRecorder(page) {
+  return page.evaluate(async () => {
+    const st = globalThis.__PLAYTEST_AUDIO_RECORDER_STATE__;
+    globalThis.__PLAYTEST_AUDIO_RECORDER_STATE__ = null;
+    if (!st || !st.recorder) return null;
+    try {
+      const { recorder, chunks, audioOffsetMs, mimeType } = st;
+      if (recorder.state !== "inactive") {
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, 1500);
+          recorder.onstop = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          try {
+            recorder.requestData();
+          } catch {
+            // ignore
+          }
+          try {
+            recorder.stop();
+          } catch {
+            clearTimeout(timer);
+            resolve();
+          }
+        });
+      }
+      if (!chunks.length) return null;
+      const blob = new Blob(chunks, { type: mimeType || "audio/webm" });
+      if (blob.size <= 0) return null;
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = "";
+      const step = 0x8000;
+      for (let i = 0; i < buf.length; i += step) {
+        bin += String.fromCharCode(...buf.subarray(i, i + step));
+      }
+      return {
+        base64: btoa(bin),
+        bytes: buf.length,
+        audioOffsetMs: Number(audioOffsetMs) || 0,
+      };
+    } catch {
+      return null;
+    }
+  }).catch(() => null);
+}
+
+async function tryMuxAudio(ffmpegPath, target, audioCapture, activeChildren, fuseArtifacts) {
+  if (!audioCapture || !audioCapture.base64 || !(audioCapture.bytes > 0)) {
+    return { hasAudio: false, audioOffsetMs: null };
+  }
+  const ext = path.extname(target) || ".mp4";
+  const videoTmp = `${target}.video-only${ext}`;
+  const audioTmp = `${target}.audio.webm`;
+  fuseArtifacts.targets.push(videoTmp, audioTmp);
+  try {
+    await writeFile(audioTmp, Buffer.from(audioCapture.base64, "base64"));
+    await rename(target, videoTmp);
+    const muxArgs = buildAudioMuxArgs({
+      videoInput: videoTmp,
+      audioInput: audioTmp,
+      output: target,
+      audioOffsetMs: audioCapture.audioOffsetMs,
+    });
+    await runFfmpegOnce(ffmpegPath, muxArgs, activeChildren);
+    await unlink(videoTmp).catch(() => {});
+    await unlink(audioTmp).catch(() => {});
+    return { hasAudio: true, audioOffsetMs: audioCapture.audioOffsetMs };
+  } catch {
+    // Quiet fallback to pure video; never fabricate an audio track
+    await unlink(audioTmp).catch(() => {});
+    if (existsSync(videoTmp)) {
+      await unlink(target).catch(() => {});
+      await rename(videoTmp, target).catch(() => {});
+    }
+    return { hasAudio: false, audioOffsetMs: null };
+  }
+}
+
 function videoTargetFor(options, outDir, runId, totalRuns) {
   const ext = extForFormat(options.recordFormat);
   const spec = String(options.recordVideo || "");
@@ -739,7 +928,12 @@ export async function runDriver(options) {
       });
     }
     const playwright = await import("playwright");
-    browser = await playwright.chromium.launch({ headless: options.headless !== false });
+    const wantsAudio = recording && (options.recordAudio ?? "auto") !== "off";
+    const launchOptions = { headless: options.headless !== false };
+    if (wantsAudio) {
+      launchOptions.args = ["--autoplay-policy=no-user-gesture-required"];
+    }
+    browser = await playwright.chromium.launch(launchOptions);
     const mobile = Boolean(options.mobile);
     const viewport = mobile ? { width: 390, height: 844 } : options.viewport;
     const contextOptions = { viewport, hasTouch: mobile, isMobile: mobile };
@@ -778,13 +972,23 @@ export async function runDriver(options) {
       };
       let cdpTarget = null;
       let runWatcher = null;
+      let audioCapture = null;
+      let hasAudio = false;
+      let audioMuxOffsetMs = null;
       if (recording && options.recordMode === "cdp") {
         cdpTarget = videoTargetFor(options, outDir, runId, iterations);
         fuseArtifacts.targets.push(cdpTarget);
         runWatcher = makeFuseWatcher({ paths: [cdpTarget] });
+        const cdpVideoStartEpoch = Date.now();
+        if (wantsAudio) {
+          await startPageAudioRecorder(page, cdpVideoStartEpoch);
+        }
         try {
           await recordRunViaCdp(page, context, steps, mobile, ffmpegPath, cdpTarget, options, activeChildren, fuse);
         } finally {
+          if (wantsAudio) {
+            audioCapture = await stopPageAudioRecorder(page);
+          }
           runWatcher.stop();
         }
         if (fuse.tripped) {
@@ -793,6 +997,9 @@ export async function runDriver(options) {
       } else {
         if (recording) {
           runWatcher = makeFuseWatcher({ dir: path.join(outDir, "videos", ".capture") });
+          if (wantsAudio) {
+            await startPageAudioRecorder(page, started);
+          }
         }
         try {
           for (const step of steps) {
@@ -800,6 +1007,9 @@ export async function runDriver(options) {
             await playStep(page, step, mobile, recording ? fuse : null);
           }
         } finally {
+          if (wantsAudio) {
+            audioCapture = await stopPageAudioRecorder(page);
+          }
           if (runWatcher) runWatcher.stop();
         }
       }
@@ -838,6 +1048,11 @@ export async function runDriver(options) {
 
       if (recording) {
         const target = options.recordMode === "cdp" ? cdpTarget : videoTargetFor(options, outDir, runId, iterations);
+        if (wantsAudio && audioCapture && audioCapture.bytes > 0) {
+          const muxRes = await tryMuxAudio(ffmpegPath, target, audioCapture, activeChildren, fuseArtifacts);
+          hasAudio = muxRes.hasAudio;
+          audioMuxOffsetMs = muxRes.audioOffsetMs;
+        }
         const info = await stat(target).catch(() => ({ size: 0 }));
         const verdict = validateRecordLimits({ bytes: info.size, maxVideoMb: options.maxVideoMb });
         if (!verdict.ok) {
@@ -859,12 +1074,15 @@ export async function runDriver(options) {
         duration_s: (Date.now() - started) / 1000,
         error_count: errors.length,
         errors: errors.slice(),
-        has_audio: false,
+        has_audio: hasAudio,
         render_game_to_text: observed.render_game_to_text,
         telemetry: observed.telemetry,
         shot: `shots/${shotName}`,
         invariants: { readonly_input: true },
       };
+      if (hasAudio && audioMuxOffsetMs !== null) {
+        row.audio_mux_offset_ms = audioMuxOffsetMs;
+      }
       if (recording) Object.assign(row, video);
       lines.push(JSON.stringify(row));
     }

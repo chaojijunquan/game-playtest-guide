@@ -18,6 +18,9 @@ from .schema import round_half_up
 RunsInput = Union[str, Path, Sequence[Mapping[str, Any]], Iterable[Mapping[str, Any]]]
 
 NOVICE_PERSONAS = frozenset({"novice", "newbie", "beginner", "新手"})
+MID_PERSONAS = frozenset({"mid", "medium", "intermediate", "中档"})
+SKILLED_PERSONAS = frozenset({"serious", "skilled", "expert", "hardcore", "认真", "高玩"})
+LEARNING_PERSONAS = frozenset({"learning", "learner", "学习"})
 FORBIDDEN_CHEAT_FLAGS = (
     "god_mode",
     "invincible",
@@ -155,6 +158,26 @@ def _extract_frame_time_ms(run: Mapping[str, Any]) -> Optional[float]:
         if val is not None:
             return val
     return None
+
+
+def _extract_str_list(run: Mapping[str, Any], keys: Sequence[str]) -> List[str]:
+    out: List[str] = []
+    sources: List[Mapping[str, Any]] = [run]
+    tel = run.get("telemetry")
+    if isinstance(tel, Mapping):
+        sources.append(tel)
+    for src in sources:
+        for key in keys:
+            raw = src.get(key)
+            if isinstance(raw, (list, tuple, set)):
+                for item in raw:
+                    if isinstance(item, str) and item.strip():
+                        out.append(item.strip())
+                    elif isinstance(item, Mapping):
+                        name = item.get("id") or item.get("name") or item.get("type")
+                        if isinstance(name, str) and name.strip():
+                            out.append(name.strip())
+    return out
 
 
 def _check_readonly_and_invariants(run: Mapping[str, Any], run_id: str) -> Tuple[bool, List[str]]:
@@ -406,6 +429,8 @@ def compute_metrics(
     global_win_durations: List[float] = []
     global_death_causes: Counter[str] = Counter()
     global_builds: Counter[str] = Counter()
+    global_encountered_enemies: set[str] = set()
+    global_upgrades_seen: set[str] = set()
 
     global_wins = 0
     global_outcome_n = 0
@@ -521,6 +546,15 @@ def compute_metrics(
             if isinstance(build_id, str) and build_id.strip():
                 global_builds[build_id.strip()] += 1
 
+            for enemy_id in _extract_str_list(
+                r, ("enemy_archetypes_seen", "archetypes_seen", "unique_enemies_seen")
+            ):
+                global_encountered_enemies.add(enemy_id)
+            for upg_id in _extract_str_list(
+                r, ("upgrades_picked", "events_seen", "upgrades")
+            ):
+                global_upgrades_seen.add(upg_id)
+
         win_rate = (p_wins / p_outcome_n) if p_outcome_n > 0 else None
         win_ci = list(wilson_interval(p_wins, p_outcome_n)) if p_outcome_n > 0 else None
         goal_rate = (p_goals / p_goal_n) if p_goal_n > 0 else None
@@ -562,11 +596,13 @@ def compute_metrics(
         }
 
     # Global death cause share
+    scored_runs_count = validation["scored_runs_count"]
     g_max_cause: Optional[str] = None
     g_max_cause_share: Optional[float] = None
+    g_max_cause_top_cnt = 0
     if global_death_causes:
-        g_max_cause, top_cnt = global_death_causes.most_common(1)[0]
-        g_max_cause_share = top_cnt / sum(global_death_causes.values())
+        g_max_cause, g_max_cause_top_cnt = global_death_causes.most_common(1)[0]
+        g_max_cause_share = g_max_cause_top_cnt / sum(global_death_causes.values())
 
     overall_win_rate = (global_wins / global_outcome_n) if global_outcome_n > 0 else None
     overall_win_ci = (
@@ -574,6 +610,78 @@ def compute_metrics(
         if global_outcome_n > 0
         else None
     )
+
+    # v1.4: Small-death Bayesian shrinkage (zero relaxation when <10 runs, >=10 deaths, or low win rate)
+    max_death_cause_run_share: Optional[float] = None
+    if scored_runs_count > 0:
+        if global_death_causes:
+            max_death_cause_run_share = g_max_cause_top_cnt / scored_runs_count
+        elif global_total_deaths == 0:
+            max_death_cause_run_share = 0.0
+
+    death_sample_small = bool(0 < global_total_deaths < 10 and scored_runs_count >= 10)
+    if scored_runs_count >= 10 and global_total_deaths == 0:
+        effective_max_death_cause_share: Optional[float] = 0.0
+    elif (
+        scored_runs_count >= 10
+        and 0 < global_total_deaths < 10
+        and (overall_win_rate or 0.0) >= 0.25
+        and g_max_cause_share is not None
+        and max_death_cause_run_share is not None
+    ):
+        smoothed_share = (g_max_cause_top_cnt + 1.5) / (global_total_deaths + 4.5)
+        effective_max_death_cause_share = max(max_death_cause_run_share, smoothed_share)
+    else:
+        effective_max_death_cause_share = g_max_cause_share
+
+    # v1.4: Four-persona skill gradient
+    def _group_win_rate(group_names: frozenset[str]) -> Optional[float]:
+        wins_g = 0
+        outcomes_g = 0
+        for pname, pdata in personas_out.items():
+            if pname.strip().lower() in group_names:
+                wins_g += int(pdata.get("wins", 0))
+                outcomes_g += int(pdata.get("outcomes", 0))
+        return (wins_g / outcomes_g) if outcomes_g > 0 else None
+
+    novice_wr = _group_win_rate(NOVICE_PERSONAS)
+    mid_wr = _group_win_rate(MID_PERSONAS)
+    skilled_wr = _group_win_rate(SKILLED_PERSONAS)
+    learning_wr = _group_win_rate(LEARNING_PERSONAS)
+    grad_available = bool(
+        novice_wr is not None and skilled_wr is not None and scored_runs_count >= 8
+    )
+    grad_spread = (
+        (skilled_wr - novice_wr)
+        if (novice_wr is not None and skilled_wr is not None)
+        else None
+    )
+    if novice_wr is not None and skilled_wr is not None:
+        if mid_wr is not None:
+            grad_monotonic_ok = bool(novice_wr <= mid_wr <= skilled_wr and novice_wr < skilled_wr)
+        else:
+            grad_monotonic_ok = bool(novice_wr < skilled_wr)
+    else:
+        grad_monotonic_ok = False
+    grad_upper_sat = bool(
+        mid_wr is not None and skilled_wr is not None and mid_wr >= 0.95 and skilled_wr >= 0.95
+    )
+    grad_wipeout = bool(overall_win_rate == 0.0)
+    grad_trivial_all_win = bool(
+        novice_wr is not None and novice_wr >= 0.90 and (overall_win_rate or 0.0) >= 0.95
+    )
+    persona_skill_gradient: Dict[str, Any] = {
+        "available": grad_available,
+        "novice_win_rate": novice_wr,
+        "mid_win_rate": mid_wr,
+        "skilled_win_rate": skilled_wr,
+        "learning_win_rate": learning_wr,
+        "spread": grad_spread,
+        "monotonic_ok": grad_monotonic_ok,
+        "upper_ceiling_saturated": grad_upper_sat,
+        "wipeout": grad_wipeout,
+        "trivial_all_win": grad_trivial_all_win,
+    }
 
     normal_load_runs_count = sum(1 for r in all_runs if r.get("load_type", "normal") == "normal")
     zero_error_rate = (
@@ -619,6 +727,14 @@ def compute_metrics(
         "death_cause_types": len(global_death_causes),
         "max_death_cause": g_max_cause,
         "max_death_cause_share": g_max_cause_share,
+        "max_death_cause_run_share": max_death_cause_run_share,
+        "death_sample_small": death_sample_small,
+        "effective_max_death_cause_share": effective_max_death_cause_share,
+        "persona_skill_gradient": persona_skill_gradient,
+        "encountered_enemy_types": len(global_encountered_enemies),
+        "encountered_enemies": sorted(global_encountered_enemies),
+        "distinct_upgrades_seen": len(global_upgrades_seen),
+        "distinct_builds_count": len(global_builds),
         "build_counts": dict(global_builds),
         "build_normalized_entropy": normalized_entropy(global_builds),
         "normal_load_errors": global_normal_load_errors,

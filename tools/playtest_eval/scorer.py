@@ -1700,10 +1700,81 @@ def score_evaluation(
     # --- D5: Challenge & Tension ---
     d5_auto: Optional[float] = None
     d5_notes: List[str] = []
-    max_dc = _as_float(summary.get("max_death_cause_share"))
-    if max_dc is not None:
-        d5_auto = _score_band_lower_better(max_dc, {"5": 0.35, "4": 0.45, "3": 0.60, "2": 0.75})
-        d5_notes.append(f"最大单项死因占比={max_dc:.2%}（{d5_auto:.0f}分档）")
+    s_dc: Optional[float] = None
+    raw_dc = _as_float(summary.get("max_death_cause_share"))
+    eff_dc = _as_float(summary.get("effective_max_death_cause_share"))
+    used_dc = eff_dc if eff_dc is not None else raw_dc
+    if used_dc is not None:
+        s_dc = _score_band_lower_better(used_dc, {"5": 0.35, "4": 0.45, "3": 0.60, "2": 0.75})
+        if eff_dc is not None and raw_dc is not None and abs(eff_dc - raw_dc) > 1e-9:
+            d5_notes.append(
+                f"最大单项死因占比={raw_dc:.2%}（小败局贝叶斯平滑后={eff_dc:.2%}，{s_dc:.0f}分档）"
+            )
+        else:
+            d5_notes.append(f"最大单项死因占比={used_dc:.2%}（{s_dc:.0f}分档）")
+
+    s_grad: Optional[float] = None
+    grad = summary.get("persona_skill_gradient")
+    if isinstance(grad, Mapping) and grad.get("available"):
+        novice_wr = _as_float(grad.get("novice_win_rate"))
+        mid_wr = _as_float(grad.get("mid_win_rate"))
+        skilled_wr = _as_float(grad.get("skilled_win_rate"))
+        spread = _as_float(grad.get("spread"))
+        if spread is None and novice_wr is not None and skilled_wr is not None:
+            spread = skilled_wr - novice_wr
+        wipeout = bool(grad.get("wipeout"))
+        trivial_all_win = bool(grad.get("trivial_all_win"))
+        upper_sat = bool(grad.get("upper_ceiling_saturated"))
+        monotonic_ok = (
+            bool(grad.get("monotonic_ok"))
+            if "monotonic_ok" in grad
+            else (
+                novice_wr is not None
+                and skilled_wr is not None
+                and novice_wr < skilled_wr
+                and (mid_wr is None or novice_wr <= mid_wr <= skilled_wr)
+            )
+        )
+        if novice_wr is not None and skilled_wr is not None:
+            if novice_wr > skilled_wr + 0.10:
+                s_grad = 1.5
+                grad_desc = "画像胜率倒挂"
+            elif wipeout:
+                s_grad = 2.0
+                grad_desc = "全员全灭"
+            elif trivial_all_win:
+                s_grad = 2.5
+                grad_desc = "全员无脑满胜"
+            elif monotonic_ok and (spread or 0.0) >= 0.35 and upper_sat:
+                s_grad = 3.5
+                grad_desc = "上段饱和"
+            elif monotonic_ok and (spread or 0.0) >= 0.35 and not upper_sat:
+                if (
+                    0.05 <= novice_wr <= 0.45
+                    and (mid_wr is None or 0.30 <= mid_wr <= 0.85)
+                    and skilled_wr >= 0.70
+                ):
+                    s_grad = 5.0
+                    grad_desc = "完整健康梯度"
+                else:
+                    s_grad = 4.5
+                    grad_desc = "健康梯度"
+            else:
+                s_grad = 3.0
+                grad_desc = "温和正梯度"
+            d5_notes.append(
+                f"画像技巧梯度（novice={novice_wr:.0%}, "
+                + (f"mid={mid_wr:.0%}, " if mid_wr is not None else "")
+                + f"skilled={skilled_wr:.0%}, {grad_desc}）={s_grad:.1f}分"
+            )
+
+    if s_dc is not None and s_grad is not None:
+        d5_auto = round_to_half(0.5 * s_dc + 0.5 * s_grad)
+    elif s_dc is not None:
+        d5_auto = s_dc
+    elif s_grad is not None:
+        d5_auto = s_grad
+
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D5")
     d5_raw = ev_s if ev_s is not None else d5_auto
     d5_ev = _get_ev_level("D5", "E3" if d5_auto is not None else "E0")
@@ -1741,10 +1812,45 @@ def score_evaluation(
     d7_auto: Optional[float] = None
     d7_notes: List[str] = []
     dc_types = _as_float(summary.get("death_cause_types"))
-    if dc_types is not None and dc_types > 0:
-        d7_auto = _score_band_higher_better(dc_types, {"5": 5, "4": 4, "3": 3, "2": 2})
-        d7_missing = True  # only death_cause_types without new_events_per_min
-        d7_notes.append(f"死因种类={int(dc_types)}（缺前5分钟新事件密度，封顶4.5）")
+    enc_types = _as_float(summary.get("encountered_enemy_types"))
+    distinct_upgrades = _as_float(summary.get("distinct_upgrades_seen"))
+    distinct_builds = _as_float(summary.get("distinct_builds_count"))
+
+    threat_types = max(int(dc_types or 0), int(enc_types or 0))
+    s_threat: Optional[float] = None
+    if threat_types > 0:
+        s_threat = _score_band_higher_better(threat_types, {"5": 5, "4": 4, "3": 3, "2": 2})
+
+    ne_5m_raw, _, _, _ = _extract_evidence_metric(ev_metrics, ("new_events_first_5min",))
+    ne_pm_raw, _, _, _ = _extract_evidence_metric(ev_metrics, ("new_events_per_min",))
+    ne_5m = _as_float(ne_5m_raw)
+    ne_pm = _as_float(ne_pm_raw)
+    s_events: Optional[float] = None
+    if ne_5m is not None or ne_pm is not None:
+        eff_5m = ne_5m if ne_5m is not None else float(ne_pm) * 5.0
+        s_events = _score_band_higher_better(eff_5m, {"5": 8, "4": 5, "3": 3, "2": 1})
+        d7_notes.append(f"前5分钟新事件={eff_5m:.1f}（{s_events:.0f}分档）")
+    elif (enc_types or 0) > 0 and ((distinct_upgrades or 0) >= 2 or (distinct_builds or 0) >= 3):
+        event_variety = int(enc_types or 0) + int(distinct_upgrades or 0)
+        s_events = _score_band_higher_better(event_variety, {"5": 11, "4": 8, "3": 5, "2": 3})
+        d7_notes.append(
+            f"实遇敌种+机制事件={event_variety}（敌种={int(enc_types or 0)}, 升级/事件={int(distinct_upgrades or 0)}，{s_events:.0f}分档）"
+        )
+
+    if s_threat is not None and s_events is not None:
+        d7_auto = round_to_half((s_threat + s_events) / 2.0)
+        d7_missing = False
+        d7_notes.insert(0, f"威胁种类={threat_types}（{s_threat:.0f}分档）")
+    elif s_threat is not None:
+        d7_auto = s_threat
+        d7_missing = True  # only threat/death_cause_types without event variety or new_events_per_min
+        if (enc_types or 0) > (dc_types or 0):
+            d7_notes.append(f"实遇敌种={threat_types}（缺前5分钟新事件密度，封顶4.5）")
+        else:
+            d7_notes.append(f"死因种类={int(dc_types or 0)}（缺前5分钟新事件密度，封顶4.5）")
+    elif s_events is not None:
+        d7_auto = s_events
+        d7_missing = True
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D7")
     d7_raw = ev_s if ev_s is not None else d7_auto
     d7_ev = _get_ev_level("D7", "E3" if d7_auto is not None else "E0")

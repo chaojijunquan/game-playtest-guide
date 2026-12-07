@@ -640,6 +640,7 @@ def build_advice(
         playability_vs_fun=playability_vs_fun,
         items=ranked,
         active_findings=active,
+        has_video=isinstance(video, Mapping),
     )
     return {
         "source": ADVICE_SOURCE,
@@ -746,6 +747,7 @@ def _build_design_prescription_handoff(
     playability_vs_fun: Mapping[str, Any],
     items: Sequence[Mapping[str, Any]],
     active_findings: Sequence[Mapping[str, Any]],
+    has_video: bool = False,
 ) -> Dict[str, Any]:
     """Build handoff metadata and runnable prescribe CLI command for game-design-guide."""
     weak_dims = set(playability_vs_fun.get("playability_weak_dims") or []) | set(
@@ -771,10 +773,11 @@ def _build_design_prescription_handoff(
         _add("game-design-balance")
 
     target_dims = [d for d in ("D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10") if d in weak_dims]
+    extra_args = " --playtest-video video-score.json --playtest-brief brief.json" if has_video else ""
     command = (
         "python scripts/design_eval_cli.py prescribe "
         "--playtest-scores merged.json --playtest-metrics metrics.json "
-        f"--playtest-findings findings.json --genre {genre} --out-dir design_prescription/"
+        f"--playtest-findings findings.json{extra_args} --genre {genre} --out-dir design_prescription/"
     )
     note = (
         "检测到玩法/设计短板或活跃 P0，建议运行上述命令交由 game-design-guide 按设计理念输出改造方向与详细步骤。"

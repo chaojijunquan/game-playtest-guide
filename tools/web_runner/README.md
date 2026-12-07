@@ -31,6 +31,7 @@ node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
 | `--record-video <path\|auto>` | 关闭 | 开启内置录屏。`auto` 输出 `<out-dir>/videos/<run_id>.<ext>`；显式路径在多局时自动追加 `-<run_id>` 后缀 |
+| `--record-audio auto\|off` | `auto` | v1.4 原生同步音画混流：开启 `--record-video` 且非 `off` 时传入 `--autoplay-policy=no-user-gesture-required`，自动探测 `window.__PLAYTEST_AUDIO_STREAM__` 用 `MediaRecorder` 同步录音，结束时按毫秒偏移（`-itsoffset` / `-ss`）以 `-c:v copy -c:a aac -b:a 128k -shortest` 混流并回写 `has_audio: true` 与 `audio_mux_offset_ms`；无流或空音轨时安静回退纯视频，绝不伪造音轨 |
 | `--record-format mp4\|h264\|mpeg4\|mpeg2` | `h264` | `mp4` 是 `h264` 的规范别名；`h264` 输出 `.mp4`（libx264 / yuv420p / +faststart，全平台兼容）；`mpeg4` / `mpeg2` 输出 `.mpg` |
 | `--record-fps <int>` | `30` | 通用试玩 30fps；动作 / 打击感精测用 `60`（16.7ms/帧，顿帧与闪白帧级可辨） |
 | `--record-mode playwright\|cdp` | `playwright` | `playwright`：context `recordVideo` 录 `.webm` 后用 ffmpeg 转封装为目标格式与帧率，稳定零侵入。它的原生采样约 25fps，`--record-fps 60` 只会补重复帧。Playwright 会在页面关闭后补约 1 秒末帧，转码时按动作结束时刻自动截掉，避免被判成冻帧；`cdp`：CDP `Page.startScreencast` JPEG 帧流按到达帧的挂钟时间戳定步重采样后直管 `ffmpeg -f image2pipe`（导出时长与真实物理录屏时长严格对齐，绝不压缩时间轴），适合精准 60fps 动作精测 |

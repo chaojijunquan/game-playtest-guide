@@ -466,3 +466,82 @@ test("V11-FIX-3: buildFfmpegArgs playwright mode trims to the active window when
   const bad = buildFfmpegArgs({ mode: "playwright", input: "a.webm", output: "a.mp4", format: "h264", fps: 60, trimS: 0 });
   assert.equal(bad.indexOf("-t"), -1, "non-positive trim is ignored");
 });
+
+// ---------- v1.4: expanded KEY map, --record-audio, and buildAudioMuxArgs ----------
+
+test("v1.4: KEY map covers shift, digits 1-9, action letters, tab and backspace", async () => {
+  const drv = await import("../tools/web_runner/playtest_driver.mjs");
+  assert.equal(typeof drv.KEY, "object", "KEY map must be exported");
+  assert.equal(drv.KEY.shift, "ShiftLeft");
+  for (let d = 1; d <= 9; d += 1) {
+    assert.equal(drv.KEY[String(d)], `Digit${d}`, `missing digit ${d}`);
+  }
+  const letters = {
+    p: "KeyP",
+    v: "KeyV",
+    l: "KeyL",
+    c: "KeyC",
+    r: "KeyR",
+    i: "KeyI",
+    j: "KeyJ",
+    k: "KeyK",
+    tab: "Tab",
+    backspace: "Backspace",
+  };
+  for (const [k, code] of Object.entries(letters)) {
+    assert.equal(drv.KEY[k], code, `KEY.${k} must map to ${code}`);
+  }
+});
+
+test("v1.4: parseArgs supports --record-audio <auto|off> with default auto", () => {
+  assert.equal(parseArgs([]).recordAudio, "auto");
+  assert.equal(parseArgs(["--record-audio", "off"]).recordAudio, "off");
+  assert.equal(parseArgs(["--record-audio", "auto"]).recordAudio, "auto");
+  assert.throws(() => parseArgs(["--record-audio", "always"]), /--record-audio/);
+});
+
+test("v1.4: buildAudioMuxArgs aligns positive/negative/zero offsets and uses AAC 128k + copy video", async () => {
+  const drv = await import("../tools/web_runner/playtest_driver.mjs");
+  assert.equal(typeof drv.buildAudioMuxArgs, "function", "buildAudioMuxArgs must be exported");
+
+  const pos = drv.buildAudioMuxArgs({
+    videoInput: "v.mp4",
+    audioInput: "a.webm",
+    output: "mux.mp4",
+    audioOffsetMs: 250,
+  });
+  const posItIdx = pos.indexOf("-itsoffset");
+  const posAudioIdx = pos.indexOf("a.webm");
+  assert.ok(posItIdx > 0 && posItIdx < posAudioIdx, "-itsoffset must precede audio input");
+  assert.equal(pos[posItIdx + 1], "0.250");
+  assert.ok(pos.join(" ").includes("-c:v copy"));
+  assert.ok(pos.join(" ").includes("-c:a aac"));
+  assert.ok(pos.join(" ").includes("-b:a 128k"));
+  assert.ok(pos.includes("-shortest"));
+  assert.equal(pos[pos.length - 1], "mux.mp4");
+
+  const neg = drv.buildAudioMuxArgs({
+    videoInput: "v.mp4",
+    audioInput: "a.webm",
+    output: "mux.mp4",
+    audioOffsetMs: -125,
+  });
+  const negSsIdx = neg.indexOf("-ss");
+  const negAudioIdx = neg.indexOf("a.webm");
+  assert.ok(negSsIdx > 0 && negSsIdx < negAudioIdx, "-ss must precede audio input for negative offset");
+  assert.equal(neg[negSsIdx + 1], "0.125");
+
+  const zero = drv.buildAudioMuxArgs({
+    videoInput: "v.mp4",
+    audioInput: "a.webm",
+    output: "mux.mp4",
+    audioOffsetMs: 0,
+  });
+  assert.equal(zero.indexOf("-itsoffset"), -1);
+  assert.equal(zero.indexOf("-ss"), -1);
+
+  assert.throws(
+    () => drv.buildAudioMuxArgs({ videoInput: "", audioInput: "a.webm", output: "out.mp4", audioOffsetMs: 0 }),
+    /videoInput|input/i,
+  );
+});
