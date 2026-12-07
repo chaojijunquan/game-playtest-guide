@@ -150,6 +150,25 @@ def _iter_text_values(val: Any) -> List[str]:
     return []
 
 
+def _iter_text_leaves(val: Any, path: str = "") -> List[Tuple[str, str]]:
+    if isinstance(val, str):
+        return [(path, val)] if val.strip() else []
+    if isinstance(val, Mapping):
+        out: List[Tuple[str, str]] = []
+        for k, v in val.items():
+            key_s = str(k)
+            child = f"{path}.{key_s}" if path else key_s
+            out.extend(_iter_text_leaves(v, child))
+        return out
+    if isinstance(val, Sequence) and not isinstance(val, (str, bytes)):
+        out = []
+        for idx, item in enumerate(val):
+            child = f"{path}[{idx}]" if path else f"[{idx}]"
+            out.extend(_iter_text_leaves(item, child))
+        return out
+    return []
+
+
 def _scan_findings_facts_leaks(findings_facts: Sequence[Mapping[str, Any]]) -> List[str]:
     """Detect primary score, severity label, or source file:line leaks inside findings_facts."""
     warnings: List[str] = []
@@ -167,6 +186,40 @@ def _scan_findings_facts_leaks(findings_facts: Sequence[Mapping[str, Any]]) -> L
                             f"[{fid}.{field_name}] 疑似{category}（命中：{joined_hits}）："
                             "findings_facts 严禁泄露主评分数、问题级别或源码行号"
                         )
+    return warnings
+
+
+def _scan_evidence_facts_leaks(evidence_facts: Mapping[str, Any]) -> List[str]:
+    """Detect primary score, severity label, or source file:line leaks inside evidence_facts."""
+    warnings: List[str] = []
+    for path, text in _iter_text_leaves(evidence_facts):
+        label = f"evidence_facts.{path}" if path else "evidence_facts"
+        for category, pattern in _LEAK_RULES:
+            matches = list(dict.fromkeys(m.group(0) for m in pattern.finditer(text)))
+            if matches:
+                joined_hits = ", ".join(matches)
+                warnings.append(
+                    f"[{label}] 疑似{category}（命中：{joined_hits}）："
+                    "evidence_facts 严禁泄露主评分数、问题级别或源码行号"
+                )
+    return warnings
+
+
+def _scan_structured_attachment_leaks(
+    structured_attachments: Sequence[Tuple[str, Any]],
+) -> List[str]:
+    """Detect primary score, severity label, or source file:line leaks inside sanitized structured attachments."""
+    warnings: List[str] = []
+    for att_name, payload in structured_attachments:
+        for _path, text in _iter_text_leaves(payload):
+            for category, pattern in _LEAK_RULES:
+                matches = list(dict.fromkeys(m.group(0) for m in pattern.finditer(text)))
+                if matches:
+                    joined_hits = ", ".join(matches)
+                    warnings.append(
+                        f"[attachment:{att_name}] 疑似{category}（命中：{joined_hits}）："
+                        "结构化附件严禁泄露主评分数、问题级别或源码行号"
+                    )
     return warnings
 
 
@@ -252,6 +305,7 @@ def pack_review(
     platform_facts = _strip_primary_fields(platform) if isinstance(platform, Mapping) else None
 
     attachments_manifest: List[Dict[str, Any]] = []
+    structured_attachments: List[Tuple[str, Any]] = []
     if attachments:
         used_names: set[str] = set()
         att_root = (Path(out_dir) / "attachments") if out_dir is not None else None
@@ -272,11 +326,14 @@ def pack_review(
                 target_name = f"{stem}_{idx}{suffix}"
             used_names.add(target_name)
             is_structured = src_path.suffix.lower() in _STRUCTURED_ATTACHMENT_EXTS
+            sanitized_att: Any = None
+            if is_structured:
+                parsed = load_json_or_yaml(src_path)
+                sanitized_att = _strip_primary_fields(parsed)
+                structured_attachments.append((target_name, sanitized_att))
             if att_root is not None:
                 dest_path = att_root / target_name
                 if is_structured:
-                    parsed = load_json_or_yaml(src_path)
-                    sanitized_att = _strip_primary_fields(parsed)
                     text = json.dumps(sanitized_att, ensure_ascii=False, indent=2) + "\n"
                     with dest_path.open("w", encoding="utf-8", newline="\n") as fh:
                         fh.write(text)
@@ -343,7 +400,11 @@ def pack_review(
         "6. **保守合并规则**：主评与复评逐维取较低分 `min(primary, review)`，绝不取平均；若均值差 > 0.3 或任一单项差 > 1.0，将标记 `disputed=True` 并阻断放行，须针对争议点补测。\n"
     )
 
-    leak_warnings = _scan_findings_facts_leaks(findings_facts)
+    leak_warnings = (
+        _scan_findings_facts_leaks(findings_facts)
+        + _scan_evidence_facts_leaks(evidence_facts)
+        + _scan_structured_attachment_leaks(structured_attachments)
+    )
 
     return {
         "blind": True,

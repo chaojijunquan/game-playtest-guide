@@ -385,8 +385,16 @@ def _build_telemetry_cross_check(
         or freeze_epm >= 4.0
     )
     capture_step_limited = bool(game_smooth and no_hard_video_fault and step_symptoms)
+    idle_or_capture_hold_exempt = bool(
+        game_smooth and black_cnt == 0 and (not black_fault) and (not still_exempt) and freeze_fault
+    )
 
-    if capture_step_limited:
+    if idle_or_capture_hold_exempt:
+        note = (
+            f"游戏内遥测中位 {fps_med:.1f} FPS 流畅且 0 黑帧 vs 视频连续静止 {non_ui_freeze_ms:.0f}ms"
+            "（已排除 D12 主线程卡死阻断，请结合拼图复核开场/空窗静止或录屏步进受限）"
+        )
+    elif capture_step_limited:
         note = (
             f"游戏内遥测 {fps_med:.1f} FPS 流畅 vs 录屏通道有效步进 {eff_fps:.1f} fps"
             "（通道采样步进受限，不判游戏卡顿）"
@@ -403,6 +411,7 @@ def _build_telemetry_cross_check(
         "video_effective_fps": round(eff_fps, 2),
         "video_drop_cadence_ratio": round(drop_ratio, 4),
         "capture_step_limited": capture_step_limited,
+        "idle_or_capture_hold_exempt": idle_or_capture_hold_exempt,
         "hitstop_false_positive_suppressed": False,
         "note": note,
     }
@@ -491,6 +500,7 @@ def _score_track_a_m1_m6(
     freeze_fault, black_fault, still_exempt = _classify_freeze_fault(ta, g_prof, redlines)
 
     capture_step_limited = bool(telemetry_xc and telemetry_xc.get("capture_step_limited"))
+    idle_hold_exempt = bool(telemetry_xc and telemetry_xc.get("idle_or_capture_hold_exempt"))
     m1_score = 5.0
     m1_notes: List[str] = []
     if still_exempt:
@@ -498,6 +508,9 @@ def _score_track_a_m1_m6(
         m1_notes.append(
             f"静态等待候选（{freeze_ms:.0f}ms、0 黑帧，非动作品类静止棋盘/思考画面，不判技术冻帧阻断，需结合操作日志复核）"
         )
+    elif idle_hold_exempt and telemetry_xc is not None:
+        m1_score = 3.5
+        m1_notes.append(str(telemetry_xc["note"]))
     elif freeze_fault and black_fault:
         m1_score = 1.0
         m1_notes.append(f"触发严重冻帧({freeze_ms:.0f}ms)与黑屏({black_ratio * 100:.2f}%)双红线")
@@ -513,10 +526,10 @@ def _score_track_a_m1_m6(
     elif freeze_ms >= freeze_warn_ms or black_cnt > 0:
         m1_score = 3.0
         m1_notes.append(f"存在卡顿({freeze_ms:.0f}ms)或黑屏({black_cnt}帧)")
-    if (not still_exempt) and (not capture_step_limited) and freeze_epm >= 4.0:
+    if (not still_exempt) and (not capture_step_limited) and (not idle_hold_exempt) and freeze_epm >= 4.0:
         m1_score = min(m1_score, 2.5)
         m1_notes.append(f"冻帧频率 {freeze_epm:.1f} 次/分偏高")
-    if (not windowed_only) and (not capture_step_limited) and drop_ratio > 0.35:
+    if (not windowed_only) and (not capture_step_limited) and (not idle_hold_exempt) and drop_ratio > 0.35:
         m1_score = min(m1_score, 2.5)
         m1_notes.append(f"重复帧占比 {drop_ratio * 100:.1f}% 偏高")
     if not m1_notes:
@@ -1262,7 +1275,23 @@ def _collect_findings_and_bridges(
     black_ratio = float(ta.get("black_frame_ratio") or 0.0)
     g_prof = vde_rules["genre_profiles"][genre]
     freeze_fault, black_fault, still_exempt = _classify_freeze_fault(ta, g_prof, v_red)
-    if freeze_fault or black_fault:
+    idle_hold_exempt = bool(telemetry_xc and telemetry_xc.get("idle_or_capture_hold_exempt"))
+    if idle_hold_exempt:
+        stutters = ta.get("stutter_events") or []
+        anchor_f = int(stutters[0]["start_frame"]) if stutters else 0
+        drafts.append(
+            {
+                "code": "VF-IDLE-STATIC-HOLD",
+                "severity": "P2",
+                "dimension": "D9/M1",
+                "verification": "requires_sheet_confirmation",
+                "title": f"游戏内遥测流畅且 0 黑帧，但视频存在 {freeze_ms:.0f}ms 连续静止（已排除 D12 卡死阻断，请结合拼图复核开场/空窗静止或录屏步进受限）",
+                "evidence_ref": _make_ref(probe, anchor_f),
+                "blocking": False,
+                "remediation_bridge": "design-game",
+            }
+        )
+    elif freeze_fault or black_fault:
         stutters = ta.get("stutter_events") or []
         anchor_f = int(stutters[0]["start_frame"]) if stutters else 0
         drafts.append(
@@ -1528,7 +1557,8 @@ def score_video_probe(
     d12_freeze_fault, d12_black_fault, _d12_still_exempt = _classify_freeze_fault(
         ta, g_prof_d12, vde_rules["safety_redlines"]
     )
-    d12_blocking = bool(d12_freeze_fault or d12_black_fault)
+    idle_hold_exempt = bool(telemetry_xc and telemetry_xc.get("idle_or_capture_hold_exempt"))
+    d12_blocking = bool((d12_freeze_fault or d12_black_fault) and not idle_hold_exempt)
     m1_obs_missing = bool(_missing_required_obs(ta, "M1"))
     m4_obs_missing = bool(_missing_required_obs(ta, "M4"))
 

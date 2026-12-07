@@ -12,7 +12,7 @@ description: >-
 ## 步骤
 
 1. 读 `references/rubric-d1-d12-and-d11a.md`。权重是美术 38、玩法 30、体验技术 32。主观维没有真人校准时封顶 4.0，纯 Bot 天花板 4.51。
-2. 读 `references/dynamic-m1-m6-and-hitfeel-e1-e8.md`。若本轮采集了视频，先跑 `python scripts/playtest_eval_cli.py video-score probe_out/video-probe.json video-score.json --genre <品类>`，一次产出 M1–M6 与 E1–E8 双分卡（无声轨 M6/E5 记 `untested`，回填 D3 未校准仍封顶 4.0）。
+2. 读 `references/dynamic-m1-m6-and-hitfeel-e1-e8.md`。若本轮采集了视频，先跑 `python scripts/playtest_eval_cli.py video-score probe_out/video-probe.json video-score.json --genre <品类> [--runs runs.jsonl]`，一次产出 M1–M6 与 E1–E8 双分卡（无声轨 M6/E5 记 `untested`，回填 D3 未校准仍封顶 4.0）。
 3. 读 `references/independent-review-and-delta.md`。复评必须引证，合并逐维取低。任一维较上轮下降 ≥ 0.5 要告警。口径版本不同则禁止直接相减。
 4. 读 `references/whatif-and-cross-repo-bridge.md`，然后出改进方案：
    - 运行 `python scripts/playtest_eval_cli.py advise metrics.json merged.json advice/ --config <平台配置> --evidence evidence.json --findings findings.json [--video video-score.json] --genre <品类>`，得到 `advice/improvements.json`（已按 What-If 优先分排序，含 `path_to_gate`）与 `advice/advice.md`。

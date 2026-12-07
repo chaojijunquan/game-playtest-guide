@@ -297,8 +297,23 @@ def _ev_reason(evidence: Optional[Mapping[str, Any]], dim: str, sub: Optional[st
         node = (node.get("subanchors") or {}).get(sub) if isinstance(node.get("subanchors"), Mapping) else None
     if not isinstance(node, Mapping):
         return ""
-    parts = [str(node.get(k)) for k in ("reason", "reference") if node.get(k)]
-    return "；".join(parts)
+    reason_txt = next(
+        (
+            str(node[k]).strip()
+            for k in ("reason", "deduction_note", "note")
+            if node.get(k) is not None and str(node[k]).strip()
+        ),
+        "",
+    )
+    ref_txt = next(
+        (
+            str(node[k]).strip()
+            for k in ("reference", "citation", "evidence_ref")
+            if node.get(k) is not None and str(node[k]).strip()
+        ),
+        "",
+    )
+    return "；".join(p for p in (reason_txt, ref_txt) if p)
 
 
 def _video_hints(video: Optional[Mapping[str, Any]]) -> Dict[str, List[str]]:
@@ -442,24 +457,61 @@ def build_advice(
         basis = raw if (dim in SUBJECTIVE_DIMS and _is_bot_capped(entry) and raw is not None) else eff
         if dim == "D11A":
             subs = entry.get("subanchors") if isinstance(entry.get("subanchors"), Mapping) else {}
-            weak = []
-            for sk in D11A_SUBANCHORS:
-                se = subs.get(sk) if isinstance(subs.get(sk), Mapping) else {}
-                sv = _num(se.get("effective_score", se.get("score")))
-                s_line = _sub_line(sk, lines_t)
-                s_target = max(quality_bar, s_line or 0.0)
-                if sv is not None and sv < s_target:
-                    weak.append((sk, sv, s_target, s_line))
+            if subs:
+                missing_subs: List[str] = []
+                measured_subs: List[Tuple[str, float, float, Optional[float]]] = []
+                weak: List[Tuple[str, float, float, Optional[float]]] = []
+                for sk in D11A_SUBANCHORS:
+                    se = subs.get(sk) if isinstance(subs.get(sk), Mapping) else {}
+                    sv = _num(se.get("effective_score", se.get("score")))
+                    s_line = _sub_line(sk, lines_t)
+                    s_target = max(quality_bar, s_line or 0.0)
+                    if sv is None:
+                        missing_subs.append(sk)
+                    else:
+                        measured_subs.append((sk, sv, s_target, s_line))
+                        if sv < s_target:
+                            weak.append((sk, sv, s_target, s_line))
+                if not missing_subs and basis < target and not weak:
+                    for sk, sv, s_target, s_line in measured_subs:
+                        if sv < target:
+                            weak.append((sk, sv, max(s_target, target), s_line))
+                for sk, sv, s_target, s_line in sorted(weak, key=lambda x: x[1] - x[2]):
                     diagnosis.append({"dim": f"D11A·{sk}", "name": SUB_PLAYBOOK[sk]["name"], "score": sv, "raw": sv,
                                       "target": s_target, "line": s_line, "level": level,
                                       "note": _ev_reason(evidence, "D11A", sk), "weight": 30 * D11A_SUB_SHARE.get(sk, 0.15)})
-            for sk, sv, s_target, s_line in sorted(weak, key=lambda x: x[1] - x[2]):
-                book = SUB_PLAYBOOK[sk]
-                extra = [h for h in vhints.get("D11A", []) if ("M4" in h) == (sk == "A4")][:2]
-                items.append(_new_item("D11A", sv, s_target, s_line, level, f"D11A·{book['name']}",
-                                       list(book["actions"]) + extra, _ev_reason(evidence, "D11A", sk), sub=sk))
-            if weak:
-                continue
+                    book = SUB_PLAYBOOK[sk]
+                    extra = [h for h in vhints.get("D11A", []) if ("M4" in h) == (sk == "A4")][:2]
+                    items.append(_new_item("D11A", sv, s_target, s_line, level, f"D11A·{book['name']}",
+                                           list(book["actions"]) + extra, _ev_reason(evidence, "D11A", sk), sub=sk))
+                if missing_subs and measured_subs:
+                    items.append({
+                        "id": "",
+                        "title": f"补测 D11A 未取证子锚点（{'、'.join(missing_subs)}）",
+                        "dimensions_targeted": ["D11A"],
+                        "subanchor": None,
+                        "findings": [],
+                        "why": f"D11A 缺少子锚点 {'、'.join(missing_subs)} 取证，触发缺子锚点 3.5 封顶（当前有效分 {_fmt(eff)}）",
+                        "change": "；".join(
+                            f"{i}. 补测 {sk}（{SUB_PLAYBOOK[sk]['name']}）：{SUB_PLAYBOOK[sk]['actions'][0]}"
+                            for i, sk in enumerate(missing_subs, start=1)
+                        ),
+                        "expected_gain": {"dimensions": {}, "confidence": "低"},
+                        "effort": "S",
+                        "route_bucket": "evidence",
+                        "bridge_skill": "game-playtest-brief 美术闸门",
+                        "owner_tool": "art",
+                        "acceptance": {
+                            "given": "两档分辨率截图 + 128 缩略图",
+                            "when": f"补齐 {'、'.join(missing_subs)} 实机取证并重跑 score",
+                            "then": f"{'、'.join(missing_subs)} 均有有效引证分，解除 D11A 缺子锚点封顶",
+                        },
+                        "gate_blocking": bool(line is not None and eff < line),
+                        "source": ADVICE_SOURCE,
+                    })
+                    continue
+                if weak:
+                    continue
         if basis >= target:
             if eff >= KEEP_MIN:
                 keep.append({"title": f"{dim} {name} {_fmt(eff)}", "source": "score", "why": reason or "达到 4.5 以上"})

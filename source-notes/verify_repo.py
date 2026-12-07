@@ -448,12 +448,52 @@ def check_sync(errors: list[str]) -> None:
     cli = ROOT / "tools" / "playtest_eval_cli.py"
     if not cli.is_file():
         errors.append("[SYNC] missing tools/playtest_eval_cli.py")
-        return
-    blob = cli.read_bytes()
+    else:
+        blob = cli.read_bytes()
+        for name in SKILLS:
+            copy = ROOT / "skills" / name / "scripts" / "playtest_eval_cli.py"
+            if not copy.is_file() or copy.read_bytes() != blob:
+                errors.append(f"[SYNC] CLI drift skills/{name}/scripts/playtest_eval_cli.py")
+
+    root_configs = ROOT / "configs"
+    root_templates = ROOT / "templates"
+    art_first_files = sorted(p.name for p in root_configs.glob("art-first*.yaml") if p.is_file())
+    if len(art_first_files) < 8:
+        errors.append(f"[SYNC] expected 8 root art-first*.yaml configs, got {len(art_first_files)}")
+    for skill_name in ("game-playtest-eval", "game-playtest-gate"):
+        skill_cfg_dir = ROOT / "skills" / skill_name / "configs"
+        for fname in art_first_files:
+            dst = skill_cfg_dir / fname
+            if not dst.is_file():
+                errors.append(f"[SYNC] missing skills/{skill_name}/configs/{fname}")
+
     for name in SKILLS:
-        copy = ROOT / "skills" / name / "scripts" / "playtest_eval_cli.py"
-        if not copy.is_file() or copy.read_bytes() != blob:
-            errors.append(f"[SYNC] CLI drift skills/{name}/scripts/playtest_eval_cli.py")
+        skill_dir = ROOT / "skills" / name
+        cfg_dir = skill_dir / "configs"
+        if cfg_dir.is_dir():
+            for cfg_copy in sorted(cfg_dir.iterdir()):
+                if not cfg_copy.is_file():
+                    continue
+                cfg_src = root_configs / cfg_copy.name
+                if not cfg_src.is_file():
+                    errors.append(f"[SYNC] orphan skill config {rel(cfg_copy)}")
+                elif cfg_copy.read_bytes() != cfg_src.read_bytes():
+                    errors.append(f"[SYNC] config drift {rel(cfg_copy)}")
+        tpl_dir = skill_dir / "templates"
+        if tpl_dir.is_dir():
+            for tpl_copy in sorted(tpl_dir.iterdir()):
+                if not tpl_copy.is_file():
+                    continue
+                if name == "game-playtest-run" and tpl_copy.name == "miniPXI.md":
+                    continue
+                if tpl_copy.name == "calibration.template.yaml":
+                    tpl_src = root_configs / "calibration.template.yaml"
+                else:
+                    tpl_src = root_templates / tpl_copy.name
+                if not tpl_src.is_file():
+                    errors.append(f"[SYNC] orphan skill template {rel(tpl_copy)}")
+                elif tpl_copy.read_bytes() != tpl_src.read_bytes():
+                    errors.append(f"[SYNC] template drift {rel(tpl_copy)}")
 
 
 def check_python(errors: list[str]) -> None:

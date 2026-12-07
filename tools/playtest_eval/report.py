@@ -176,7 +176,11 @@ def generate_report(
     path_to_gate = (
         whatif.get("path_to_gate")
         if isinstance(whatif, Mapping) and isinstance(whatif.get("path_to_gate"), Mapping)
-        else None
+        else (
+            improvements.get("path_to_gate")
+            if isinstance(improvements, Mapping) and isinstance(improvements.get("path_to_gate"), Mapping)
+            else None
+        )
     )
 
     lines: List[str] = [
@@ -462,7 +466,12 @@ def generate_report(
                 f"| {rank} | `{iid}` | {blk} | {chg} | {wd_txt} | `{eff}` | {ps_txt} | {b_txt} |"
             )
 
-        cw_list = (whatif or {}).get("cap_warnings") or []
+        if isinstance(whatif, Mapping):
+            cw_list = whatif.get("cap_warnings") or []
+        elif isinstance(improvements, Mapping):
+            cw_list = improvements.get("cap_warnings") or []
+        else:
+            cw_list = []
         if cw_list:
             lines.extend(["", "**What-If 封顶告警**："])
             for cw in cw_list:

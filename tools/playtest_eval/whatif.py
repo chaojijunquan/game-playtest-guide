@@ -162,9 +162,12 @@ def _build_payload_from_primary(
                     else:
                         subs_out[sub] = {"score": _as_float(se)}
                 d_obj["subanchors"] = subs_out
-            # Preserve missing-submetric flag if primary recorded missing cap
+            # Preserve missing-submetric flag only when subanchors are absent;
+            # when subanchors exist, scorer.py recomputes missing-subanchor caps live.
             cap_list = entry.get("cap_reasons") or []
-            if any("缺少子指标" in str(c) or "缺少子锚点" in str(c) for c in cap_list):
+            if "subanchors" not in d_obj and any(
+                "缺少子指标" in str(c) or "缺少子锚点" in str(c) for c in cap_list
+            ):
                 d_obj["missing_submetric"] = True
             dims_payload[dim] = d_obj
         elif entry is not None:
@@ -314,8 +317,15 @@ def _apply_overrides(
                 d11a = dict(p_dims.get("D11A") or {})
                 subs = dict(d11a.get("subanchors") or {})
                 sub_entry = dict(subs.get(k) or {}) if isinstance(subs.get(k), Mapping) else {}
-                sub_entry["raw_score"] = _as_float(val)
-                sub_entry["effective_score"] = _as_float(val)
+                new_fv = _as_float(val)
+                sub_entry["raw_score"] = new_fv
+                sub_entry["effective_score"] = new_fv
+                sub_entry["score"] = new_fv
+                if new_fv is not None and str(
+                    sub_entry.get("evidence_level") or sub_entry.get("evidence") or ""
+                ).upper() in ("", "E0"):
+                    sub_entry["evidence_level"] = "E3"
+                    sub_entry["evidence"] = "E3"
                 subs[k] = sub_entry
                 d11a["subanchors"] = subs
                 p_dims["D11A"] = d11a
@@ -352,8 +362,11 @@ def _apply_overrides(
             k = str(key).strip()
             touched.append(f"evidence.{k}")
             ev_tgt = _ensure_ev()
-            if k == "veto" and isinstance(val, Mapping):
-                ev_tgt.setdefault("veto", {}).update(copy.deepcopy(dict(val)))
+            if k in ("veto", "vetoes") and isinstance(val, Mapping):
+                patch_v = copy.deepcopy(dict(val))
+                ev_tgt.setdefault("veto", {}).update(patch_v)
+                if isinstance(ev_tgt.get("vetoes"), Mapping):
+                    ev_tgt["vetoes"] = {**dict(ev_tgt["vetoes"]), **copy.deepcopy(patch_v)}
             elif k == "evidence_levels" and isinstance(val, Mapping):
                 ev_tgt.setdefault("evidence_levels", {}).update(
                     {str(dk): str(dv).upper() for dk, dv in val.items()}

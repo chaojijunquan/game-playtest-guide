@@ -299,6 +299,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_cal = sub.add_parser("calibration", help="Analyze 3-layer human calibration and export CSV.")
     p_cal.add_argument("calibration", help="Calibration YAML/JSON file.")
     p_cal.add_argument("out_csv", nargs="?", default=None, help="Output calibration.csv path.")
+    p_cal.add_argument(
+        "--out",
+        "--out-csv",
+        dest="out_csv_opt",
+        default=None,
+        help="Output calibration.csv path (named alias).",
+    )
     p_cal.add_argument("--out-json", default=None, help="Optional output analysis JSON path.")
     p_cal.add_argument("--bot-scores", default=None, help="Optional primary/merged JSON for Bot vs Human diff.")
     p_cal.add_argument("--min-reviewers", type=int, default=3, help="Minimum distinct human reviewers (default 3).")
@@ -311,6 +318,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gd.add_argument("--timeout-s", type=float, default=0.0, help="Timeout in seconds (0=no timeout).")
     p_gd.add_argument("--journal", default=None, help="Optional journal.log file to append status.")
     p_gd.add_argument("--config", default=None, help="Optional config YAML/JSON containing guard settings.")
+    p_gd.add_argument("--out", default=None, help="Optional output JSON path.")
 
     # 13. sequential
     p_sq = sub.add_parser("sequential", help="Wilson 95%% CI sequential stopping check (exit 0=stop, 10=continue).")
@@ -654,11 +662,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cal_raw = load_json_or_yaml(args.calibration)
         bot_s = _load_optional_doc(args.bot_scores)
         res = analyze_calibration(cal_raw, bot_scores=bot_s, min_reviewers=args.min_reviewers)
-        if args.out_csv:
-            write_calibration_csv(res, args.out_csv)
+        out_csv_path = args.out_csv_opt or args.out_csv
+        if out_csv_path:
+            write_calibration_csv(res, out_csv_path)
         if args.out_json:
             _write_json(res, args.out_json)
-        elif not args.out_csv:
+        elif not out_csv_path:
             _write_json(res, None)
         return 0
 
@@ -675,7 +684,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             timeout_s=args.timeout_s,
             journal=args.journal,
         )
-        _write_json(res, None)
+        _write_json(res, args.out)
         return int(res["exit_code"])
 
     if cmd == "sequential":

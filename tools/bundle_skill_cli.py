@@ -153,8 +153,10 @@ def build_bundle_source(
 
 
 def sync_to_skills(bundle_bytes: bytes, repo_root: Path = REPO_ROOT) -> List[Path]:
-    """Byte-identically copy the bundled CLI to existing `skills/game-playtest-*/scripts/`."""
+    """Byte-identically sync the bundled CLI, skill configs, and skill templates."""
     skills_dir = repo_root / "skills"
+    root_configs = repo_root / "configs"
+    root_templates = repo_root / "templates"
     synced: List[Path] = []
     if not skills_dir.is_dir():
         return synced
@@ -166,6 +168,31 @@ def sync_to_skills(bundle_bytes: bytes, repo_root: Path = REPO_ROOT) -> List[Pat
         dest = scripts_dir / "playtest_eval_cli.py"
         dest.write_bytes(bundle_bytes)
         synced.append(dest)
+
+        cfg_dir = skill_path / "configs"
+        if cfg_dir.is_dir():
+            for cfg_dest in sorted(cfg_dir.iterdir()):
+                if not cfg_dest.is_file():
+                    continue
+                cfg_src = root_configs / cfg_dest.name
+                if cfg_src.is_file():
+                    cfg_dest.write_bytes(cfg_src.read_bytes())
+                    synced.append(cfg_dest)
+
+        tpl_dir = skill_path / "templates"
+        if tpl_dir.is_dir():
+            for tpl_dest in sorted(tpl_dir.iterdir()):
+                if not tpl_dest.is_file():
+                    continue
+                if skill_path.name == "game-playtest-run" and tpl_dest.name == "miniPXI.md":
+                    continue
+                if tpl_dest.name == "calibration.template.yaml":
+                    tpl_src = root_configs / "calibration.template.yaml"
+                else:
+                    tpl_src = root_templates / tpl_dest.name
+                if tpl_src.is_file():
+                    tpl_dest.write_bytes(tpl_src.read_bytes())
+                    synced.append(tpl_dest)
     return synced
 
 

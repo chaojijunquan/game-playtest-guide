@@ -16,7 +16,7 @@ description: >-
 3. 读 `references/video-recording-and-probe.md`。一键录制实机视频并逐帧取证：
    - 桌面/引擎：`python scripts/playtest_eval_cli.py record --out rec.mp4 --duration 30 --fps 60 --format mp4`（先加 `--dry-run` 预检命令）
    - Web 浏览器：使用 Web 驱动 `--record-video rec.mp4 --record-fps 30|60 --record-format mp4|mpeg4|mpeg2`
-   - 逐帧取证：`python scripts/playtest_eval_cli.py video-probe rec.mp4 --out-dir probe_out --genre action`（产出 `video-probe.json`、`timeline.csv`、`events.json`、`events.md`、`sheet_*.png`）
+   - 逐帧取证：`python scripts/playtest_eval_cli.py video-probe rec.mp4 --out-dir probe_out --genre action [--width 320] [--runs runs.jsonl]`（产出 `video-probe.json`、`timeline.csv`、`events.json`、`events.md`、`sheet_*.png`）
 4. 读 `references/personas-sampling-and-qa-guardrails.md`。按 L0/L1/L2 与画像采样，用 Wilson 序贯停样和内存守卫。禁止为了变绿去改脏工作树。
 5. 读 `references/findings-ledger-and-blind-play.md`。P0/P1/P2/B/L 都要能重放。盲玩只记观察。
 6. 模板在 `templates/`。三引擎只读探针的字节副本在 `examples/godot`、`examples/phaser`、`examples/unity`。

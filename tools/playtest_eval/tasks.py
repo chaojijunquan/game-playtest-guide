@@ -60,6 +60,12 @@ def detect_bridge_hints(
     elif isinstance(item.get("dimensions"), Mapping):
         dims.update(str(d) for d in item["dimensions"].keys())
 
+    if isinstance(item.get("dimensions_targeted"), Sequence) and not isinstance(item.get("dimensions_targeted"), str):
+        dims.update(str(d) for d in item["dimensions_targeted"])
+
+    if item.get("subanchor"):
+        submetrics.add(str(item["subanchor"]))
+
     eg = item.get("expected_gain")
     if isinstance(eg, Mapping) and isinstance(eg.get("dimensions"), Mapping):
         dims.update(str(d) for d in eg["dimensions"].keys())
@@ -163,11 +169,18 @@ def render_task_card(
 
     # What-If expected gain
     wf_gain_lines: List[str] = []
-    if whatif_entry:
-        w_delta = whatif_entry.get("weighted_delta_display")
-        ps = whatif_entry.get("priority_score")
-        b_w = whatif_entry.get("before_weighted")
-        a_w = whatif_entry.get("after_weighted")
+    wf_src: Optional[Mapping[str, Any]] = whatif_entry
+    if (
+        wf_src is None
+        and isinstance(item.get("weighted_delta_display"), (int, float))
+        and not isinstance(item.get("weighted_delta_display"), bool)
+    ):
+        wf_src = item
+    if wf_src:
+        w_delta = wf_src.get("weighted_delta_display")
+        ps = wf_src.get("priority_score")
+        b_w = wf_src.get("before_weighted")
+        a_w = wf_src.get("after_weighted")
         wf_gain_lines.append(
             f"- What-If 实算加权变化（相对主评）：{b_w} -> {a_w}（{w_delta:+.4f}）"
             if isinstance(w_delta, (int, float))
@@ -175,7 +188,7 @@ def render_task_card(
         )
         if ps is not None:
             wf_gain_lines.append(f"- 优先分：{round_half_up(float(ps), 4):.4f}（工作量：{effort}）")
-        for cw in whatif_entry.get("cap_warnings") or []:
+        for cw in wf_src.get("cap_warnings") or []:
             wf_gain_lines.append(f"- {cw}")
     else:
         eg = item.get("expected_gain") if isinstance(item.get("expected_gain"), Mapping) else {}

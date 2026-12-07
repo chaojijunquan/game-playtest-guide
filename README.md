@@ -276,7 +276,7 @@
 |:---:|---|---|---|---|
 | **1** | **`game-playtest-brief`** | 锁定试玩简报：美术先行概念闸门、四品类替代指标与手感词、七档平台线、四仓去重路由 | 立项定靶、选品类与平台档、过概念闸门 | [`skills/game-playtest-brief/`](skills/game-playtest-brief/) |
 | **2** | **`game-playtest-run`** | 三层试玩采集只读证据：真实输入采样、画像与序贯停样、发现台账与盲玩记录 | 采样局记录、截图与遥测快照，校验 `runs.jsonl` | [`skills/game-playtest-run/`](skills/game-playtest-run/) |
-| **3** | **`game-playtest-eval`** | 方案 A 十三维与 D11A 六子锚点打分、带引证匿名复评取低、轮次退步告警、What-If 到门槛路径 | 主评、合并、封顶分析与十节报告 | [`skills/game-playtest-eval/`](skills/game-playtest-eval/) |
+| **3** | **`game-playtest-eval`** | 方案 A 十三维与 D11A 六子锚点打分、带引证匿名复评取低、轮次退步告警、advise 排序改进方案与意见、What-If 到门槛路径 | 主评、合并、封顶分析与十节报告 | [`skills/game-playtest-eval/`](skills/game-playtest-eval/) |
 | **4** | **`game-playtest-gate`** | 七档平台线、否决项与 Steam S0/S1/S2 证据矩阵放行判断；缺证据记 `untested`，不把未测当通过 | 放行判闸、Steam 送审前检查、阈值变更审计 | [`skills/game-playtest-gate/`](skills/game-playtest-gate/) |
 
 ### 双轨一键安装（无需 `git clone`）
@@ -303,7 +303,7 @@ irm https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/main/scr
 curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/main/scripts/install_skills.sh | bash
 ```
 
-脚本自动安装到六个全局技能目录：Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、通用 `~/.agents/skills`、Antigravity（`~/.gemini/config/skills`）、Kimi Code（`~/.kimi-code/skills` 与 `~/.kimi/skills`）。已克隆仓库时可离线本地安装：`bash scripts/install_skills.sh`（PowerShell 运行 `scripts/install_skills.ps1`），也可把目标目录作为参数覆盖默认六端。
+脚本自动安装到八个全局技能目录：Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、通用 `~/.agents/skills`、Antigravity（`~/.gemini/config/skills`）、Kimi Code（`~/.kimi-code/skills` 与 `~/.kimi/skills`）、Cursor（`~/.cursor/skills`）、Grok（`~/.grok/skills`）。已克隆仓库时可离线本地安装：`bash scripts/install_skills.sh`（PowerShell 运行 `scripts/install_skills.ps1`），也可把目标目录作为参数覆盖默认八端。
 
 ---
 
