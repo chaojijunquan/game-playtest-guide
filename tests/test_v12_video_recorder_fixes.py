@@ -102,7 +102,7 @@ class TestP104EncoderFallbackAndGdigrab(unittest.TestCase):
                 fps=60,
                 fmt="mp4",
                 source="window",
-                window_title="星刃回响 / Starblade Echo",
+                window_title="测试动作游戏 / Sample Action Game",
                 platform_name="win32",
                 ffmpeg_bin=str(fake_ff),
             )
