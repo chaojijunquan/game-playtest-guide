@@ -314,10 +314,27 @@ def _parse_roi(
     return x0, y0, x1, y1
 
 
+def _shift_thresholds_for_width(ana_w: int) -> Tuple[float, float, float, float]:
+    """Smoothly adapt 1D shift energy/improvement and alignment residual thresholds for ana_w >= 160."""
+    if ana_w <= 160:
+        return 1.5, 0.30, 0.14, 0.35
+    # Smooth linear interpolation from 160px -> 320px (clamped at 320px+)
+    t = _clamp((float(ana_w) - 160.0) / 160.0, 0.0, 1.0)
+    min_energy = 1.5 - 1.25 * t       # 1.50 @160 -> 0.25 @320
+    min_improve = 0.30 - 0.24 * t     # 0.30 @160 -> 0.06 @320
+    min_ratio = 0.14 + 0.04 * t       # 0.14 @160 -> 0.18 @320 (stricter relative ratio at low energy)
+    residual_min = 0.35 - 0.27 * t    # 0.35 @160 -> 0.08 @320
+    return min_energy, min_improve, min_ratio, residual_min
+
+
 def _estimate_shift_1d_axis(
     prev_proj: Sequence[float],
     curr_proj: Sequence[float],
     max_shift: int,
+    *,
+    min_energy: float = 1.5,
+    min_improve: float = 0.30,
+    min_improve_ratio: float = 0.14,
 ) -> Tuple[int, float, float]:
     """Find integer lag d where curr_proj[i] best matches prev_proj[i - d] via zero-mean SAD."""
     n = len(prev_proj)
@@ -333,7 +350,7 @@ def _estimate_shift_1d_axis(
     # Measure structural texture variance; flat projections cannot yield reliable shift
     p_energy = sum(abs(v) for v in p_zm) / float(n)
     c_energy = sum(abs(v) for v in c_zm) / float(n)
-    if p_energy < 1.5 or c_energy < 1.5:
+    if p_energy < min_energy or c_energy < min_energy:
         return 0, 0.0, 0.0
 
     limit = min(max_shift, max(1, n // 4))
@@ -364,7 +381,7 @@ def _estimate_shift_1d_axis(
 
     # Reject noise shifts when improvement over lag=0 is marginal
     improvement = sad_zero - best_sad
-    if best_lag != 0 and improvement < max(0.30, 0.14 * sad_zero):
+    if best_lag != 0 and improvement < max(min_improve, min_improve_ratio * sad_zero):
         return 0, sad_zero, sad_zero
     return best_lag, sad_zero, best_sad
 
@@ -375,10 +392,27 @@ def estimate_shift_1d(
     prev_row_proj: Sequence[float],
     curr_row_proj: Sequence[float],
     max_shift: int = 12,
+    *,
+    ana_w: int = 160,
 ) -> Tuple[int, int]:
     """Pure-stdlib 1D projection cross-correlation global shift estimator (replaces np.fft.fft2)."""
-    dx, _, _ = _estimate_shift_1d_axis(prev_col_proj, curr_col_proj, max_shift)
-    dy, _, _ = _estimate_shift_1d_axis(prev_row_proj, curr_row_proj, max_shift)
+    min_energy, min_improve, min_ratio, _ = _shift_thresholds_for_width(ana_w)
+    dx, _, _ = _estimate_shift_1d_axis(
+        prev_col_proj,
+        curr_col_proj,
+        max_shift,
+        min_energy=min_energy,
+        min_improve=min_improve,
+        min_improve_ratio=min_ratio,
+    )
+    dy, _, _ = _estimate_shift_1d_axis(
+        prev_row_proj,
+        curr_row_proj,
+        max_shift,
+        min_energy=min_energy,
+        min_improve=min_improve,
+        min_improve_ratio=min_ratio,
+    )
     return dx, dy
 
 
@@ -639,8 +673,9 @@ def _compare_luma_frames(
             cand_al_nf = float(al_nf_sum) / float(max(1, al_nf_cnt))
             # Alignment Residual Gate: accept global shift if shifting genuinely reduces
             # either full ROI residual or non-flash background residual.
-            full_improved = cand_al_diff < roi_raw_diff * 0.88 and (roi_raw_diff - cand_al_diff) >= 0.35
-            nf_improved = cand_al_nf < nf_diff * 0.85 and (nf_diff - cand_al_nf) >= 0.35
+            _, _, _, res_abs_min = _shift_thresholds_for_width(width)
+            full_improved = cand_al_diff < roi_raw_diff * 0.88 and (roi_raw_diff - cand_al_diff) >= res_abs_min
+            nf_improved = cand_al_nf < nf_diff * 0.85 and (nf_diff - cand_al_nf) >= res_abs_min
             if full_improved or nf_improved:
                 final_dx = cand_dx
                 final_dy = cand_dy
@@ -952,9 +987,11 @@ def _detect_track_b_events(
     frame_rms: Sequence[float],
     audio_onsets: Sequence[Dict[str, Any]],
     has_audio: bool,
+    ui_pause_frames: Optional[Sequence[int]] = None,
 ) -> Dict[str, Any]:
     """Detect hit-feel E1-E8 forensic candidates from compact O(1)-memory columnar timeline."""
     n = len(rows)
+    ui_pause_set = set(int(f) for f in (ui_pause_frames or ()))
     if n < 2:
         return {
             "flash_candidates": [],
@@ -1044,6 +1081,7 @@ def _detect_track_b_events(
             peak_dy = 0
             sign_changes = 0
             last_nonzero_dx = 0
+            last_nonzero_dy = 0
             mags: List[int] = []
             while j < n and (is_shake_frame[j] or (j + 1 < n and is_shake_frame[j + 1] and j > i)):
                 dx = int(dx_col[j])
@@ -1058,6 +1096,10 @@ def _detect_track_b_events(
                     if last_nonzero_dx != 0 and (dx > 0) != (last_nonzero_dx > 0):
                         sign_changes += 1
                     last_nonzero_dx = dx
+                if dy != 0:
+                    if last_nonzero_dy != 0 and (dy > 0) != (last_nonzero_dy > 0):
+                        sign_changes += 1
+                    last_nonzero_dy = dy
                 j += 1
             dur = j - i
             near_flash = any(i - 2 <= fc["frame"] <= j + 2 for fc in flash_candidates)
@@ -1103,12 +1145,16 @@ def _detect_track_b_events(
     # Channel A: Anchor-guided hitstop right at each flash candidate
     for fc in flash_candidates:
         anchor = fc["frame"]
+        if anchor in ui_pause_set:
+            continue
         start_f = anchor
         if start_f < n and not _is_low_impact_motion(start_f):
             if start_f + 1 < n and _is_low_impact_motion(start_f + 1):
                 start_f = start_f + 1
+        if start_f in ui_pause_set:
+            continue
         j = start_f
-        while j < n and (j - start_f) < 20 and not (flags_col[j] & _FLAG_BLACK):
+        while j < n and (j - start_f) < 20 and not (flags_col[j] & _FLAG_BLACK) and (j not in ui_pause_set):
             if _is_low_impact_motion(j):
                 j += 1
             else:
@@ -1136,9 +1182,12 @@ def _detect_track_b_events(
         low_c_thr = motion_med * 0.35
         i = 2
         while i < n:
+            if i in ui_pause_set:
+                i += 1
+                continue
             if float(chg_col[i]) <= low_c_thr and float(chg_col[i - 1]) > motion_med:
                 j = i
-                while j < n and float(chg_col[j]) <= low_c_thr and (j - i) < 20:
+                while j < n and float(chg_col[j]) <= low_c_thr and (j - i) < 20 and (j not in ui_pause_set):
                     j += 1
                 run_len = j - i
                 if 1 <= run_len <= 15 and all(abs(i - s) > 3 for s in seen_hitstop_starts):
@@ -1156,10 +1205,16 @@ def _detect_track_b_events(
                         }
                     )
                     seen_hitstop_starts.add(i)
-                i = j
+                i = max(j, i + 1)
             else:
                 i += 1
 
+    if ui_pause_set:
+        hitstop_candidates = [
+            hs
+            for hs in hitstop_candidates
+            if not any(f_idx in ui_pause_set for f_idx in range(hs["frame"], hs["end_frame"] + 1))
+        ]
     hitstop_candidates.sort(key=lambda item: item["frame"])
 
     # Compute max single hitstop & 1s rolling hitstop total (compact bytearray)
@@ -1320,6 +1375,10 @@ def _select_sheet_anchors(
     max_sheets: int,
     track_a: Mapping[str, Any],
     track_b: Mapping[str, Any],
+    *,
+    genre: str = "action",
+    hit_feel: str = "auto",
+    timeline: Optional["_CompactTimeline"] = None,
 ) -> List[Tuple[str, int]]:
     """Select prioritized contact sheet anchor frames without overlapping windows."""
     picks: List[Tuple[str, int]] = []
@@ -1350,6 +1409,46 @@ def _select_sheet_anchors(
     # Priority 3: Hit-feel impact frames (E1-E8)
     for he in (track_b.get("hit_events") or [])[:4]:
         _try_add(f"hit_{he['event_id'].lower()}_f{he['frame']}", int(he["frame"]))
+
+    # Priority 4 (P1-04): Guaranteed combat highlight contact sheet for action / hit_feel=on
+    # when no hit_* sheet was selected yet, picking the peak active non-black/non-freeze frame.
+    g_norm = str(genre or "").strip().lower()
+    hf_norm = str(hit_feel or "auto").strip().lower()
+    has_hit_sheet = any(label.startswith("hit_") for label, _ in picks)
+    if (g_norm == "action" or hf_norm == "on") and (not has_hit_sheet) and len(picks) < max_sheets and frame_count > 0:
+        ui_pause_frames = set()
+        for up in track_a.get("ui_pause_events") or []:
+            s_f = int(up.get("entry_frame", up.get("start_frame", 0)))
+            e_f = int(up.get("end_frame", s_f))
+            for k in range(s_f, e_f + 1):
+                ui_pause_frames.add(k)
+        best_f: Optional[int] = None
+        best_score = -1.0
+        if timeline is not None and len(timeline) > 0:
+            limit_n = min(frame_count, len(timeline))
+            flags_col = timeline.flags
+            vfx_col = timeline.vfx_ratio
+            chg_col = timeline.changed_ratio
+            bright_col = timeline.bright_ratio
+            diff_col = timeline.raw_diff
+            for f_idx in range(1, limit_n):
+                if (flags_col[f_idx] & (_FLAG_BLACK | _FLAG_FREEZE)) or (f_idx in ui_pause_frames):
+                    continue
+                if any(abs(f_idx - prev) < min_gap for prev in used_centers):
+                    continue
+                sc = (
+                    float(vfx_col[f_idx]) * 2.5
+                    + float(chg_col[f_idx]) * 1.5
+                    + float(bright_col[f_idx]) * 0.5
+                    + (float(diff_col[f_idx]) / 255.0) * 0.5
+                )
+                if sc > best_score:
+                    best_score = sc
+                    best_f = f_idx
+        elif frame_count > 1:
+            best_f = frame_count // 2
+        if best_f is not None:
+            _try_add(f"combat_peak_f{best_f}", best_f)
 
     # Fallback: Opening & mid-clip sample if no anomalies/hits found
     if not picks and frame_count > 0:
@@ -1430,6 +1529,107 @@ def _write_artifacts(
     return artifacts
 
 
+def _as_finite_float(val: Any) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        fval = float(val)
+        return fval if math.isfinite(fval) else None
+    return None
+
+
+def _extract_record_error_count(rec: Mapping[str, Any]) -> int:
+    total = 0
+    sources: List[Mapping[str, Any]] = [rec]
+    nested = rec.get("metrics")
+    if isinstance(nested, Mapping):
+        sources.append(nested)
+    for src in sources:
+        sub_total = 0
+        for key in ("errors", "console_errors", "page_errors", "runtime_errors"):
+            val = src.get(key)
+            if isinstance(val, bool):
+                sub_total += int(val)
+            elif isinstance(val, (int, float)):
+                sub_total += max(0, int(val))
+            elif isinstance(val, list):
+                sub_total += len(val)
+        for key in ("error_count", "errors_under_normal_load"):
+            val = src.get(key)
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                sub_total = max(sub_total, max(0, int(val)))
+        total = max(total, sub_total)
+    return total
+
+
+def _stream_runs_telemetry(runs_path: Union[str, Path]) -> Dict[str, Any]:
+    """Stream-read runs.jsonl (or JSON array) to aggregate FPS, P95 frame time, and normal-load errors."""
+    target = Path(runs_path)
+    if not target.is_file():
+        raise video_io.InvalidMediaError(f"runs_path does not exist: {target}")
+
+    fps_vals: List[float] = []
+    ft_p95_vals: List[float] = []
+    normal_load_errors = 0
+    runs_count = 0
+
+    def _consume_record(obj: Any) -> None:
+        nonlocal normal_load_errors, runs_count
+        if not isinstance(obj, Mapping):
+            return
+        runs_count += 1
+        nested = obj.get("metrics") if isinstance(obj.get("metrics"), Mapping) else {}
+        fps_v = _as_finite_float(obj.get("fps_avg"))
+        if fps_v is None and isinstance(nested, Mapping):
+            fps_v = _as_finite_float(nested.get("fps_avg"))
+        if fps_v is not None and fps_v > 0.0:
+            fps_vals.append(fps_v)
+
+        ft_v: Optional[float] = None
+        for key in ("frame_time_p95_ms", "p95_frame_ms", "frame_ms_p95", "frame_time_ms"):
+            ft_v = _as_finite_float(obj.get(key))
+            if ft_v is None and isinstance(nested, Mapping):
+                ft_v = _as_finite_float(nested.get(key))
+            if ft_v is not None and ft_v >= 0.0:
+                break
+        if ft_v is not None:
+            ft_p95_vals.append(ft_v)
+
+        is_stress = bool(obj.get("stress") is True or obj.get("is_stress") is True)
+        if not is_stress:
+            normal_load_errors += _extract_record_error_count(obj)
+
+    with target.open("r", encoding="utf-8", errors="replace") as fh:
+        first_non_ws = ""
+        for raw_line in fh:
+            stripped = raw_line.strip()
+            if stripped:
+                first_non_ws = stripped
+                break
+        if first_non_ws.startswith("["):
+            rest = fh.read()
+            payload = json.loads(first_non_ws + "\n" + rest)
+            if isinstance(payload, list):
+                for item in payload:
+                    _consume_record(item)
+        elif first_non_ws:
+            _consume_record(json.loads(first_non_ws))
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                _consume_record(json.loads(line))
+
+    return {
+        "runs_path": str(target),
+        "runs_count": runs_count,
+        "telemetry_fps_median": round(_median(fps_vals), 2) if fps_vals else None,
+        "telemetry_fps_min": round(min(fps_vals), 2) if fps_vals else None,
+        "telemetry_frame_time_p95_ms": round(max(ft_p95_vals), 2) if ft_p95_vals else None,
+        "normal_load_errors": int(normal_load_errors),
+    }
+
+
 def probe_video(
     source: Union[str, Path, video_io.MediaRuntimeAdapter],
     *,
@@ -1446,6 +1646,7 @@ def probe_video(
     generate_sheets: bool = True,
     exclude_hud_border: bool = False,
     ffmpeg_bin: Optional[str] = None,
+    runs_path: Optional[Union[str, Path]] = None,
 ) -> Dict[str, Any]:
     """Run single-pass O(1)-memory dual-track video analysis on a file path or MediaRuntimeAdapter."""
     if isinstance(source, video_io.MediaRuntimeAdapter):
@@ -1563,6 +1764,7 @@ def probe_video(
                     prev_row_proj,
                     curr_row_proj,
                     max_shift=max_shift,
+                    ana_w=ana_w,
                 )
                 comp = _compare_luma_frames(
                     prev_luma,
@@ -1672,9 +1874,8 @@ def probe_video(
                 first_black_frame = idx_f
     black_frame_ratio = float(black_frame_count) / float(frame_count)
 
-    # Freeze runs & stutters
+    # Freeze runs, modal menu / card-pick ui_pause detection, & stutters
     freeze_runs: List[Dict[str, Any]] = []
-    freeze_frame_total = 0
     i = 1
     while i < frame_count:
         if flags_col[i] & _FLAG_FREEZE:
@@ -1682,7 +1883,6 @@ def probe_video(
             while j < frame_count and (flags_col[j] & _FLAG_FREEZE):
                 j += 1
             run_len = j - i
-            freeze_frame_total += run_len
             dur_s = float(run_len) / eff_fps
             dur_ms = dur_s * 1000.0
             freeze_runs.append(
@@ -1699,12 +1899,6 @@ def probe_video(
         else:
             i += 1
 
-    freeze_ratio = float(freeze_frame_total) / float(comparable)
-    max_freeze_sec = max((r["duration_s"] for r in freeze_runs), default=0.0)
-    freeze_run_max_ms = round(max_freeze_sec * 1000.0, 2)
-    stutter_events = [r for r in freeze_runs if r["duration_ms"] >= 150.0]
-    freeze_events_per_min = round(float(len(stutter_events)) * 60.0 / max(duration_s, 1e-6), 2)
-
     # Effective update rate & stepped animation detection (M2)
     non_dup_updates = 0
     for idx_f in range(1, frame_count):
@@ -1712,9 +1906,69 @@ def probe_video(
         if not (flags_col[idx_f] & (_FLAG_BLACK | _FLAG_FREEZE)):
             non_dup_updates += 1
     effective_fps = float(non_dup_updates + 1) / max(duration_s, 1e-6)
-    stepped_hold_frames = sum(r["frames"] for r in freeze_runs if r["frames"] >= 3)
-    stepped_anim_ratio = float(stepped_hold_frames) / float(comparable)
     active_frame_ratio = float(non_dup_updates) / float(comparable)
+
+    # P1-03: Modal menu / card-pick ui_pause detection:
+    # Non-black entry frame with large structural shift (changed_ratio >= 0.18) followed
+    # immediately by >= max(8, round(0.25 * eff_fps)) static frames with 0 black frames in
+    # the interval and adjacent frames (guarded against degenerate all-stepped clips like puppet_2fps).
+    min_ui_pause_frames = max(8, int(round(0.25 * eff_fps)))
+    ui_pause_events: List[Dict[str, Any]] = []
+    ui_pause_frames: set = set()
+    non_ui_freeze_runs: List[Dict[str, Any]] = []
+    for run in freeze_runs:
+        start_f = int(run["start_frame"])
+        end_f = int(run["end_frame"])
+        run_len = int(run["frames"])
+        entry_f = start_f - 1
+        is_ui_pause = False
+        if run_len >= min_ui_pause_frames and entry_f >= 1:
+            entry_chg = float(chg_col[entry_f])
+            if entry_chg >= 0.18 and not (flags_col[entry_f] & _FLAG_BLACK):
+                adj_lo = max(0, entry_f - 1)
+                adj_hi = min(frame_count, end_f + 2)
+                zero_black_window = all(not (flags_col[k] & _FLAG_BLACK) for k in range(adj_lo, adj_hi))
+                if zero_black_window:
+                    pre_freeze_len = 0
+                    pf = entry_f - 1
+                    while pf >= 1 and (flags_col[pf] & _FLAG_FREEZE):
+                        pre_freeze_len += 1
+                        pf -= 1
+                    if not (pre_freeze_len >= min_ui_pause_frames and active_frame_ratio < 0.15):
+                        is_ui_pause = True
+        if is_ui_pause:
+            ui_pause_events.append(
+                {
+                    "type": "ui_pause",
+                    "entry_frame": entry_f,
+                    "start_frame": start_f,
+                    "end_frame": end_f,
+                    "frames": run_len,
+                    "duration_s": run["duration_s"],
+                    "duration_ms": run["duration_ms"],
+                    "t": round(float(entry_f) / eff_fps, 4),
+                    "entry_changed_ratio": round(float(chg_col[entry_f]), 4),
+                    "note": (
+                        f"模态菜单/选卡静帧 {run_len} 帧（{run['duration_ms']:.1f}ms，"
+                        f"进入帧变化 {float(chg_col[entry_f]) * 100:.1f}%，0 黑帧）"
+                    ),
+                }
+            )
+            for f_idx in range(entry_f, end_f + 1):
+                ui_pause_frames.add(f_idx)
+        else:
+            non_ui_freeze_runs.append(run)
+
+    ui_pause_frame_count = sum(int(e["frames"]) for e in ui_pause_events)
+    freeze_frame_total = sum(int(r["frames"]) for r in non_ui_freeze_runs)
+    freeze_ratio = float(freeze_frame_total) / float(comparable)
+    max_freeze_sec = max((r["duration_s"] for r in non_ui_freeze_runs), default=0.0)
+    freeze_run_max_ms = round(max_freeze_sec * 1000.0, 2)
+    stutter_events = [r for r in non_ui_freeze_runs if r["duration_ms"] >= 150.0]
+    freeze_events_per_min = round(float(len(stutter_events)) * 60.0 / max(duration_s, 1e-6), 2)
+
+    stepped_hold_frames = sum(r["frames"] for r in non_ui_freeze_runs if r["frames"] >= 3)
+    stepped_anim_ratio = float(stepped_hold_frames) / float(comparable)
 
     # P1-4: distinguish non-black pure still screen (e.g. puzzle thinking pause) from mid-motion technical freeze
     still_screen_candidate = bool(
@@ -1864,6 +2118,7 @@ def probe_video(
         frame_rms,
         audio_onsets,
         audio_summary["has_audio"],
+        ui_pause_frames=sorted(ui_pause_frames),
     )
     track_b: Dict[str, Any] = {
         "enabled": hit_feel_enabled,
@@ -1883,11 +2138,52 @@ def probe_video(
     unplanned_jitter_ratio = float(unplanned_jitter_frames) / float(comparable)
     camera_jitter_score = round(_clamp(1.0 - unplanned_jitter_ratio * 2.5, 0.0, 1.0), 4)
 
+    # Optional runs.jsonl telemetry cross-check (P1-03)
+    telemetry_cross_check: Optional[Dict[str, Any]] = None
+    if runs_path is not None:
+        t_sum = _stream_runs_telemetry(runs_path)
+        t_fps_med = t_sum["telemetry_fps_median"]
+        t_fps_min = t_sum["telemetry_fps_min"]
+        t_ft_p95 = t_sum["telemetry_frame_time_p95_ms"]
+        t_errs = int(t_sum["normal_load_errors"])
+        game_smooth = bool(
+            t_fps_med is not None
+            and t_fps_med >= 55.0
+            and (t_fps_min is None or t_fps_min >= 55.0)
+            and t_errs == 0
+            and (t_ft_p95 is None or t_ft_p95 <= 22.0)
+        )
+        video_step_symptoms = bool(
+            black_frame_count == 0
+            and freeze_run_max_ms < 500.0
+            and (freeze_ratio > 0.35 or (150.0 <= freeze_run_max_ms < 500.0) or freeze_events_per_min >= 4.0)
+        )
+        capture_step_limited = bool(game_smooth and video_step_symptoms)
+        if capture_step_limited and t_fps_med is not None:
+            xc_note = (
+                f"游戏内遥测 {t_fps_med:.1f} FPS 流畅 vs 录屏通道有效步进 {effective_fps:.1f} fps"
+                "（通道采样步进受限，不判游戏卡顿）"
+            )
+        elif t_fps_med is not None:
+            xc_note = f"游戏内遥测中位 {t_fps_med:.1f} FPS（最小 {t_fps_min:.1f} FPS） vs 录屏有效步进 {effective_fps:.1f} fps"
+        else:
+            xc_note = "runs.jsonl 未提供有效 fps_avg 遥测字段"
+        telemetry_cross_check = {
+            **t_sum,
+            "video_effective_fps": round(effective_fps, 2),
+            "video_drop_cadence_ratio": round(freeze_ratio, 4),
+            "capture_step_limited": capture_step_limited,
+            "note": xc_note,
+        }
+
     track_a: Dict[str, Any] = {
         "freeze_ratio": round(freeze_ratio, 4),
         "max_freeze_sec": round(max_freeze_sec, 4),
         "freeze_run_max_ms": freeze_run_max_ms,
+        "non_ui_pause_freeze_run_max_ms": freeze_run_max_ms,
         "freeze_events_per_min": freeze_events_per_min,
+        "ui_pause_events": ui_pause_events,
+        "ui_pause_frame_count": ui_pause_frame_count,
         "still_screen_candidate": still_screen_candidate,
         "effective_fps": round(effective_fps, 2),
         "effective_anim_fps": round(effective_fps, 2),
@@ -1920,9 +2216,22 @@ def probe_video(
         "hud_edge_stability": hud_edge_stability,
         "audio": audio_summary,
     }
+    if telemetry_cross_check is not None:
+        track_a["telemetry_cross_check"] = telemetry_cross_check
 
     # Combine unified chronological event list
     unified_events: List[Dict[str, Any]] = []
+    for up in ui_pause_events:
+        unified_events.append(
+            {
+                "track": "A",
+                "type": "ui_pause",
+                "frame": up["entry_frame"],
+                "t": up["t"],
+                "duration_ms": up["duration_ms"],
+                "note": up["note"],
+            }
+        )
     for st in stutter_events:
         unified_events.append(
             {
@@ -1984,6 +2293,9 @@ def probe_video(
             max_sheets=int(max_sheets),
             track_a=track_a,
             track_b=track_b,
+            genre=genre,
+            hit_feel=hit_feel,
+            timeline=timeline,
         )
         cols = 6
         rows_cnt = max(1, int(math.ceil(float(span) / float(cols))))

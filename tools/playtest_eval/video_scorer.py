@@ -204,22 +204,75 @@ def _resolve_hit_feel_mode(
     return True, mode
 
 
+def _as_finite_float(val: Any) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        fval = float(val)
+        return fval if math.isfinite(fval) else None
+    return None
+
+
+def _median_float(values: Sequence[float]) -> Optional[float]:
+    if not values:
+        return None
+    ordered = sorted(float(v) for v in values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[mid]
+    return 0.5 * (ordered[mid - 1] + ordered[mid])
+
+
+def _extract_runs_record_errors(rec: Mapping[str, Any]) -> int:
+    total = 0
+    sources: List[Mapping[str, Any]] = [rec]
+    nested = rec.get("metrics")
+    if isinstance(nested, Mapping):
+        sources.append(nested)
+    for src in sources:
+        sub_total = 0
+        for key in ("errors", "console_errors", "page_errors", "runtime_errors"):
+            val = src.get(key)
+            if isinstance(val, bool):
+                sub_total += int(val)
+            elif isinstance(val, (int, float)):
+                sub_total += max(0, int(val))
+            elif isinstance(val, list):
+                sub_total += len(val)
+        for key in ("error_count", "errors_under_normal_load"):
+            val = src.get(key)
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                sub_total = max(sub_total, max(0, int(val)))
+        total = max(total, sub_total)
+    return total
+
+
 def _extract_runs_signals(runs_records: Optional[Sequence[Mapping[str, Any]]]) -> Dict[str, Any]:
-    """Extract optional telemetry signals (input latency/drops, accessibility settings) from runs.jsonl."""
+    """Extract optional telemetry signals (input latency/drops, FPS, P95 frame time, errors, accessibility) from runs.jsonl."""
     signals: Dict[str, Any] = {
         "input_drops": None,
         "input_latency_frames": None,
         "accessibility_settings": None,
         "scene_transition_slowmo_leak": None,
+        "telemetry_fps_median": None,
+        "telemetry_fps_min": None,
+        "telemetry_frame_time_p95_ms": None,
+        "normal_load_errors": None,
+        "runs_count": 0,
     }
     if not runs_records:
         return signals
     drops_total = 0
     saw_drops = False
     latencies: List[float] = []
+    fps_vals: List[float] = []
+    ft_p95_vals: List[float] = []
+    normal_errors = 0
+    rec_count = 0
     for rec in runs_records:
         if not isinstance(rec, Mapping):
             continue
+        rec_count += 1
         metrics = rec.get("metrics") if isinstance(rec.get("metrics"), Mapping) else rec
         if not isinstance(metrics, Mapping):
             continue
@@ -238,11 +291,145 @@ def _extract_runs_signals(runs_records: Optional[Sequence[Mapping[str, Any]]]) -
             signals["accessibility_settings"] = metrics["accessibility_settings"]
         if "scene_transition_slowmo_leak" in metrics and isinstance(metrics["scene_transition_slowmo_leak"], bool):
             signals["scene_transition_slowmo_leak"] = metrics["scene_transition_slowmo_leak"]
+
+        fps_v = _as_finite_float(rec.get("fps_avg"))
+        if fps_v is None:
+            fps_v = _as_finite_float(metrics.get("fps_avg"))
+        if fps_v is not None and fps_v > 0.0:
+            fps_vals.append(fps_v)
+
+        ft_v: Optional[float] = None
+        for key in ("frame_time_p95_ms", "p95_frame_ms", "frame_ms_p95", "frame_time_ms"):
+            ft_v = _as_finite_float(rec.get(key))
+            if ft_v is None:
+                ft_v = _as_finite_float(metrics.get(key))
+            if ft_v is not None and ft_v >= 0.0:
+                break
+        if ft_v is not None:
+            ft_p95_vals.append(ft_v)
+
+        is_stress = bool(rec.get("stress") is True or rec.get("is_stress") is True)
+        if not is_stress:
+            normal_errors += _extract_runs_record_errors(rec)
+
     if saw_drops:
         signals["input_drops"] = drops_total
     if latencies:
         signals["input_latency_frames"] = max(latencies)
+    if fps_vals:
+        med = _median_float(fps_vals)
+        signals["telemetry_fps_median"] = round(med, 2) if med is not None else None
+        signals["telemetry_fps_min"] = round(min(fps_vals), 2)
+    if ft_p95_vals:
+        signals["telemetry_frame_time_p95_ms"] = round(max(ft_p95_vals), 2)
+    if rec_count > 0:
+        signals["normal_load_errors"] = int(normal_errors)
+        signals["runs_count"] = rec_count
     return signals
+
+
+def _build_telemetry_cross_check(
+    probe: Mapping[str, Any],
+    runs_signals: Mapping[str, Any],
+    g_prof: Mapping[str, Any],
+    redlines: Mapping[str, Any],
+) -> Optional[Dict[str, Any]]:
+    """Cross-check game telemetry FPS / P95 frame time against video capture cadence (P1-03)."""
+    ta = probe.get("track_a") or {}
+    probe_xc = ta.get("telemetry_cross_check") if isinstance(ta.get("telemetry_cross_check"), Mapping) else None
+
+    fps_med = _as_finite_float(runs_signals.get("telemetry_fps_median"))
+    fps_min = _as_finite_float(runs_signals.get("telemetry_fps_min"))
+    ft_p95 = _as_finite_float(runs_signals.get("telemetry_frame_time_p95_ms"))
+    norm_errs = runs_signals.get("normal_load_errors")
+
+    if fps_med is None and probe_xc is not None:
+        fps_med = _as_finite_float(probe_xc.get("telemetry_fps_median"))
+        fps_min = _as_finite_float(probe_xc.get("telemetry_fps_min"))
+        ft_p95 = _as_finite_float(probe_xc.get("telemetry_frame_time_p95_ms"))
+        norm_errs = probe_xc.get("normal_load_errors")
+
+    if fps_med is None:
+        return None
+
+    errs_int = int(norm_errs) if isinstance(norm_errs, (int, float)) and not isinstance(norm_errs, bool) else 0
+    freeze_fault, black_fault, still_exempt = _classify_freeze_fault(ta, g_prof, redlines)
+    non_ui_freeze_ms = float(
+        ta.get("non_ui_pause_freeze_run_max_ms")
+        if _has_valid_numeric_obs(ta, "non_ui_pause_freeze_run_max_ms")
+        else (ta.get("freeze_run_max_ms") or (float(ta.get("max_freeze_sec") or 0.0) * 1000.0))
+    )
+    black_cnt = int(ta.get("black_frame_count") or 0)
+    drop_ratio = float(ta.get("drop_cadence_ratio") or 0.0)
+    freeze_epm = float(ta.get("freeze_events_per_min") or 0.0)
+    eff_fps = float(ta.get("effective_fps") or 0.0)
+    freeze_fail_ms = float(redlines["freeze_fail_ms"])
+    freeze_warn_ms = float(redlines["freeze_warn_ms"])
+
+    game_smooth = bool(
+        fps_med >= 55.0
+        and (fps_min is None or fps_min >= 55.0)
+        and errs_int == 0
+        and (ft_p95 is None or ft_p95 <= 22.0)
+    )
+    no_hard_video_fault = bool(
+        black_cnt == 0
+        and (not black_fault)
+        and (not freeze_fault)
+        and (not still_exempt)
+        and non_ui_freeze_ms < freeze_fail_ms
+    )
+    step_symptoms = bool(
+        drop_ratio > 0.35
+        or (freeze_warn_ms <= non_ui_freeze_ms < freeze_fail_ms)
+        or freeze_epm >= 4.0
+    )
+    capture_step_limited = bool(game_smooth and no_hard_video_fault and step_symptoms)
+
+    if capture_step_limited:
+        note = (
+            f"游戏内遥测 {fps_med:.1f} FPS 流畅 vs 录屏通道有效步进 {eff_fps:.1f} fps"
+            "（通道采样步进受限，不判游戏卡顿）"
+        )
+    else:
+        min_disp = fps_min if fps_min is not None else fps_med
+        note = f"游戏内遥测中位 {fps_med:.1f} FPS（最小 {min_disp:.1f} FPS） vs 录屏有效步进 {eff_fps:.1f} fps"
+
+    return {
+        "telemetry_fps_median": round(fps_med, 2),
+        "telemetry_fps_min": round(fps_min, 2) if fps_min is not None else round(fps_med, 2),
+        "telemetry_frame_time_p95_ms": round(ft_p95, 2) if ft_p95 is not None else None,
+        "normal_load_errors": errs_int,
+        "video_effective_fps": round(eff_fps, 2),
+        "video_drop_cadence_ratio": round(drop_ratio, 4),
+        "capture_step_limited": capture_step_limited,
+        "hitstop_false_positive_suppressed": False,
+        "note": note,
+    }
+
+
+def _all_exceeding_hitstops_in_ui_pause(probe: Mapping[str, Any], h_red: Mapping[str, Any]) -> bool:
+    """Return True if hitstop_candidates exist and every candidate exceeding single limit falls inside ui_pause_events."""
+    ta = probe.get("track_a") or {}
+    tb = probe.get("track_b") or {}
+    ui_pauses = ta.get("ui_pause_events") or []
+    cands = tb.get("hitstop_candidates") or []
+    if not ui_pauses or not cands:
+        return False
+    ui_ranges = [
+        (int(u.get("entry_frame", u.get("start_frame", 0))), int(u.get("end_frame", u.get("start_frame", 0))))
+        for u in ui_pauses
+    ]
+    hs_limit = float(h_red["hitstop_max_ms"])
+    exceeding = [c for c in cands if float(c.get("duration_ms") or 0.0) > hs_limit]
+    if not exceeding:
+        return False
+    for c in exceeding:
+        cf = int(c.get("frame") or 0)
+        ce = int(c.get("end_frame") or cf)
+        if not any(cf >= lo and ce <= hi for lo, hi in ui_ranges):
+            return False
+    return True
 
 
 def _merge_manual_and_runs(
@@ -273,6 +460,7 @@ def _score_track_a_m1_m6(
     overrides: Mapping[str, Any],
     calibrated: bool,
     ignored_manual_overrides: Optional[List[Dict[str, str]]] = None,
+    telemetry_xc: Optional[Mapping[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Compute M1-M6 cross-genre dynamic scorecard and A4 static-area metadata."""
     ta = probe.get("track_a") or {}
@@ -302,6 +490,7 @@ def _score_track_a_m1_m6(
     windowed_only = bool(g_prof.get("windowed_anim_only", False))
     freeze_fault, black_fault, still_exempt = _classify_freeze_fault(ta, g_prof, redlines)
 
+    capture_step_limited = bool(telemetry_xc and telemetry_xc.get("capture_step_limited"))
     m1_score = 5.0
     m1_notes: List[str] = []
     if still_exempt:
@@ -318,13 +507,16 @@ def _score_track_a_m1_m6(
             m1_notes.append(f"最长冻帧 {freeze_ms:.0f}ms >= {freeze_fail_ms:.0f}ms 故障线")
         if black_fault:
             m1_notes.append(f"黑屏占比 {black_ratio * 100:.2f}% > {black_fail_ratio * 100:.1f}%")
+    elif capture_step_limited and telemetry_xc is not None:
+        m1_score = 4.0
+        m1_notes.append(str(telemetry_xc["note"]))
     elif freeze_ms >= freeze_warn_ms or black_cnt > 0:
         m1_score = 3.0
         m1_notes.append(f"存在卡顿({freeze_ms:.0f}ms)或黑屏({black_cnt}帧)")
-    if (not still_exempt) and freeze_epm >= 4.0:
+    if (not still_exempt) and (not capture_step_limited) and freeze_epm >= 4.0:
         m1_score = min(m1_score, 2.5)
         m1_notes.append(f"冻帧频率 {freeze_epm:.1f} 次/分偏高")
-    if (not windowed_only) and drop_ratio > 0.35:
+    if (not windowed_only) and (not capture_step_limited) and drop_ratio > 0.35:
         m1_score = min(m1_score, 2.5)
         m1_notes.append(f"重复帧占比 {drop_ratio * 100:.1f}% 偏高")
     if not m1_notes:
@@ -617,6 +809,8 @@ def _score_track_a_m1_m6(
         "complete": len(untested_metrics) == 0,
         "metrics": metrics_out,
     }
+    if telemetry_xc is not None:
+        scorecard["telemetry_cross_check"] = dict(telemetry_xc)
     return scorecard, a4_meta
 
 
@@ -628,6 +822,7 @@ def _score_track_b_e1_e8(
     overrides: Mapping[str, Any],
     calibrated: bool,
     ignored_manual_overrides: Optional[List[Dict[str, str]]] = None,
+    telemetry_xc: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compute E1-E8 hit-feel scorecard with official formula, E6 independence, and caps."""
     enabled, mode = _resolve_hit_feel_mode(genre, hit_feel_flag, hfe_rules["genre_modes"])
@@ -715,11 +910,16 @@ def _score_track_b_e1_e8(
     hs_vals = [int(h.get("hitstop_frames") or 0) for h in hit_events if int(h.get("hitstop_frames") or 0) > 0]
     distinct_hs = len(set(hs_vals))
     hs_budget_valid, hs_budget_ms, hs_budget_reason = _resolve_hitstop_budget(probe, overrides, redlines)
+    suppress_hs_fp = bool(
+        (telemetry_xc and telemetry_xc.get("capture_step_limited"))
+        or _all_exceeding_hitstops_in_ui_pause(probe, redlines)
+    )
     single_hs_exceeded = bool(
         max_hs_ms > hs_limit
         and not (hs_budget_valid and hs_budget_ms is not None and max_hs_ms <= hs_budget_ms)
+        and not suppress_hs_fp
     )
-    rolling_hs_exceeded = bool(roll_hs_ms > hs_roll_limit)
+    rolling_hs_exceeded = bool(roll_hs_ms > hs_roll_limit and not suppress_hs_fp)
 
     if "E2" in overrides and overrides["E2"] is not None:
         e2_raw = float(overrides["E2"])
@@ -730,6 +930,9 @@ def _score_track_b_e1_e8(
     elif single_hs_exceeded or rolling_hs_exceeded:
         e2_score = _cap_item(2.0 if single_hs_exceeded else 2.5)
         e2_note = f"顿帧超红线（单次 {max_hs_ms:.1f}ms / 滚动 {roll_hs_ms:.1f}ms/s，上限 {hs_limit:.0f}/{hs_roll_limit:.0f}）"
+    elif suppress_hs_fp and (max_hs_ms > hs_limit or roll_hs_ms > hs_roll_limit):
+        e2_score = _cap_item(3.0)
+        e2_note = "录屏通道步进受限或模态界面暂停已抑制顿帧超限误报，需结合 60fps 原生录屏或拼图复核"
     elif max_hs_ms > hs_limit and hs_budget_valid:
         e2_score = _cap_item(4.0)
         e2_note = f"单次顿帧 {max_hs_ms:.1f}ms 在设计预算内（<= {hs_budget_ms:.0f}ms：{hs_budget_reason}），滚动 {roll_hs_ms:.1f}ms/s 合规"
@@ -1021,6 +1224,7 @@ def _collect_findings_and_bridges(
     vde_rules: Mapping[str, Any],
     hfe_rules: Mapping[str, Any],
     overrides: Mapping[str, Any],
+    telemetry_xc: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
     """Generate structured P0/P1/P2/B finding drafts, blocking redlines, and external skill bridge hints."""
     ta = probe.get("track_a") or {}
@@ -1139,12 +1343,19 @@ def _collect_findings_and_bridges(
         max_hs_ms = float(tb.get("max_hitstop_ms") or 0.0)
         roll_hs_ms = float(tb.get("hitstop_rolling_max_ms_per_s") or 0.0)
         hs_budget_valid, hs_budget_ms, _hs_budget_reason = _resolve_hitstop_budget(probe, overrides, h_red)
+        suppress_hs_fp = bool(
+            (telemetry_xc and telemetry_xc.get("capture_step_limited"))
+            or _all_exceeding_hitstops_in_ui_pause(probe, h_red)
+        )
         single_exceeded = bool(
             max_hs_ms > float(h_red["hitstop_max_ms"])
             and not (hs_budget_valid and hs_budget_ms is not None and max_hs_ms <= hs_budget_ms)
         )
         rolling_exceeded = bool(roll_hs_ms > float(h_red["hitstop_rolling_ms_per_s"]))
-        if single_exceeded or rolling_exceeded:
+        if (single_exceeded or rolling_exceeded) and suppress_hs_fp:
+            if telemetry_xc is not None:
+                telemetry_xc["hitstop_false_positive_suppressed"] = True
+        elif single_exceeded or rolling_exceeded:
             drafts.append(
                 {
                     "code": "VF-HITSTOP-EXCEED",
@@ -1252,6 +1463,12 @@ def score_video_probe(
     runs_signals = _extract_runs_signals(runs_records)
     overrides = _merge_manual_and_runs(runs_signals, manual_overrides)
     ignored_manual_overrides: List[Dict[str, str]] = []
+    telemetry_xc = _build_telemetry_cross_check(
+        probe,
+        runs_signals,
+        vde_rules["genre_profiles"][resolved_genre],
+        vde_rules["safety_redlines"],
+    )
 
     dynamic_card, a4_meta = _score_track_a_m1_m6(
         probe,
@@ -1260,6 +1477,7 @@ def score_video_probe(
         overrides,
         calibrated=bool(calibrated),
         ignored_manual_overrides=ignored_manual_overrides,
+        telemetry_xc=telemetry_xc,
     )
     hit_card = _score_track_b_e1_e8(
         probe,
@@ -1269,6 +1487,7 @@ def score_video_probe(
         overrides,
         calibrated=bool(calibrated),
         ignored_manual_overrides=ignored_manual_overrides,
+        telemetry_xc=telemetry_xc,
     )
     drafts, blocking_redlines, bridge_hints = _collect_findings_and_bridges(
         probe,
@@ -1279,7 +1498,10 @@ def score_video_probe(
         vde_rules,
         hfe_rules,
         overrides,
+        telemetry_xc=telemetry_xc,
     )
+    if telemetry_xc is not None:
+        dynamic_card["telemetry_cross_check"] = dict(telemetry_xc)
 
     # Build Scheme A backward-compatible evidence_patch
     ta = probe.get("track_a") or {}
@@ -1376,7 +1598,7 @@ def score_video_probe(
         },
     }
 
-    return {
+    out_payload: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "source_video": str((probe.get("metadata") or {}).get("path") or ""),
         "genre": resolved_genre,
@@ -1391,3 +1613,6 @@ def score_video_probe(
         "bridge_hints": bridge_hints,
         "honest_boundaries": probe.get("honest_boundaries") or {},
     }
+    if telemetry_xc is not None:
+        out_payload["telemetry_cross_check"] = dict(telemetry_xc)
+    return out_payload

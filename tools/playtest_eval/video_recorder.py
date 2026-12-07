@@ -206,19 +206,38 @@ def build_record_command(
     else:
         raise RecordConfigError(f"Unsupported platform for screen recording: {plat}")
 
-    resolved_ff = video_io.resolve_ffmpeg(explicit=ffmpeg_bin, require_encoder=str(profile["vcodec"]))
+    if fmt_key == "mp4":
+        resolved_ff, selected_vcodec, encoder_fallback = video_io.resolve_ffmpeg_with_encoder_fallback(
+            explicit=ffmpeg_bin,
+            encoders=video_io.MP4_ENCODER_FALLBACK_CHAIN,
+        )
+        vcodec_extra_args = video_io.get_mp4_encoder_args(selected_vcodec)
+    else:
+        selected_vcodec = str(profile["vcodec"])
+        encoder_fallback = False
+        resolved_ff = video_io.resolve_ffmpeg(explicit=ffmpeg_bin, require_encoder=selected_vcodec)
+        vcodec_extra_args = list(profile["extra_args"])
     target = Path(out_path)
 
     cmd: List[str] = [resolved_ff, "-hide_banner", "-loglevel", "warning", "-y"]
     has_audio_input = False
+    warnings: List[str] = []
 
     if plat.startswith("win"):
         if src_mode == "window":
-            grab_target = f"title={str(window_title).strip()}"
+            title_clean = str(window_title).strip()
+            grab_target = f"title={title_clean}"
         elif src_mode == "auto" and window_title and str(window_title).strip():
-            grab_target = f"title={str(window_title).strip()}"
+            title_clean = str(window_title).strip()
+            grab_target = f"title={title_clean}"
         else:
+            title_clean = ""
             grab_target = "desktop"
+        if title_clean and any(ord(ch) > 127 for ch in title_clean):
+            warnings.append(
+                "Windows gdigrab 窗口标题包含非 ASCII 字符，实测易匹配失败（退出码 2）；"
+                "建议改为纯 ASCII 窗口标题，或对 Web 游戏优先使用浏览器驱动录屏（playtest_driver.mjs）。"
+            )
         cmd.extend(["-f", "gdigrab", "-framerate", str(capture_fps), "-i", grab_target])
         if audio_mode == "auto" and audio_device and str(audio_device).strip():
             cmd.extend(["-f", "dshow", "-i", f"audio={str(audio_device).strip()}"])
@@ -236,8 +255,8 @@ def build_record_command(
     if duration is not None:
         cmd.extend(["-t", f"{float(duration):g}"])
 
-    cmd.extend(["-c:v", str(profile["vcodec"]), "-pix_fmt", str(profile["pix_fmt"])])
-    cmd.extend(list(profile["extra_args"]))
+    cmd.extend(["-c:v", selected_vcodec, "-pix_fmt", str(profile["pix_fmt"])])
+    cmd.extend(vcodec_extra_args)
     if has_audio_input:
         cmd.extend(
             [
@@ -259,7 +278,8 @@ def build_record_command(
         "platform": platform_label,
         "out_path": str(target),
         "format": fmt_key,
-        "vcodec": str(profile["vcodec"]),
+        "vcodec": selected_vcodec,
+        "encoder_fallback": encoder_fallback,
         "pix_fmt": str(profile["pix_fmt"]),
         "fps": capture_fps,
         "duration_s": float(duration),
@@ -267,6 +287,7 @@ def build_record_command(
         "window_title": window_title,
         "has_audio_input": has_audio_input,
         "ffmpeg_bin": resolved_ff,
+        "warnings": warnings,
     }
 
 
@@ -368,6 +389,7 @@ def record_screen(
     start_ts = time.monotonic()
     size_tripped = False
     timed_out = False
+    stderr_tail = ""
     try:
         while proc.poll() is None:
             if target.is_file():
@@ -385,6 +407,16 @@ def record_screen(
             time.sleep(0.25)
     finally:
         _graceful_stop_ffmpeg(proc, wait_sec=3.0)
+        st_err = getattr(proc, "stderr", None)
+        if st_err is not None:
+            try:
+                raw_err = st_err.read()
+                if isinstance(raw_err, bytes):
+                    stderr_tail = raw_err.decode("utf-8", errors="replace").strip()[-400:]
+                elif isinstance(raw_err, str):
+                    stderr_tail = raw_err.strip()[-400:]
+            except Exception:
+                pass
         for stream_name in ("stdin", "stdout", "stderr"):
             st = getattr(proc, stream_name, None)
             if st is not None:
@@ -406,7 +438,21 @@ def record_screen(
             exit_code=EXIT_RECORD_ERROR,
         )
 
-    validation = validate_recorded_file(target, max_size_mb=max_size_mb, min_bytes=1)
+    try:
+        validation = validate_recorded_file(target, max_size_mb=max_size_mb, min_bytes=1)
+    except RecordingGuardError as exc:
+        if plan["platform"] == "windows" and plan.get("window_title"):
+            hint = (
+                "提示：Windows gdigrab 窗口匹配对含非 ASCII 字符或浏览器后缀的标题易失败；"
+                "建议使用纯 ASCII 窗口标题，或对 Web 游戏改用浏览器驱动录屏（playtest_driver.mjs）。"
+            )
+            detail = f" ffmpeg stderr: {stderr_tail}" if stderr_tail else ""
+            raise RecordingGuardError(
+                f"{exc}。{hint}{detail}",
+                reason=exc.reason,
+                exit_code=exc.exit_code,
+            ) from exc
+        raise
     probed = video_io.probe_video_metadata(target, ffmpeg_bin=plan["ffmpeg_bin"])
     plan["dry_run"] = False
     plan["size_bytes"] = validation["size_bytes"]

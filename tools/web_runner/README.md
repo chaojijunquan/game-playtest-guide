@@ -48,8 +48,45 @@ node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.
 **元数据回写**：录制成功后每局 `runs.jsonl` 行追加 `video_path` / `video_format` / `video_fps` / `video_bytes` / `video_mode` 五个字段，直接衔接 Python 侧逐帧取证：
 
 ```bash
+# 常规分析（160x90）
 python -B tools/playtest_eval_cli.py video-probe output/playtest/videos/r1.mp4 --genre action --out-dir output/video-r1
+# 俯视角小实体动作游戏建议 --width 320，并在评分时传 --runs 交叉校验页面真实 FPS 与 CDP 步进
+python -B tools/playtest_eval_cli.py video-probe output/playtest/videos/r1.mp4 --genre action --width 320 --out-dir output/video-r1
+python -B tools/playtest_eval_cli.py video-score output/video-r1/video-probe.json output/video-r1/video-score.json --runs output/playtest/runs.jsonl
 ```
+
+> **Windows 录屏提示**：若改用 Python 侧 `record` 子命令通过 `gdigrab` 录窗口，请确保目标窗口标题为**纯 ASCII 字符**（含中文或浏览器后缀易匹配失败）；Web 游戏优先使用本目录浏览器驱动精准裁切画布，避免黑边抬高 `static_area_ratio`。
+
+### Web 带声轨采集方案（打通 `M6` / `E5` 音画同步闭环）
+
+Playwright `recordVideo` 与 CDP `Page.startScreencast` 仅采集画面流，不带声轨（`M6` / `E5` 会诚实标 `untested`）。需要实测 `has_audio=true` 与音画偏差 `|Δframes| <= 1` 时，可任选以下两种只读方案：
+
+1. **页面内只读 `AudioContext.createMediaStreamDestination()` + `canvas.captureStream(60)` 经 `MediaRecorder` / `ffmpeg` 合流**：
+   ```js
+   // 仅在只读测试通道旁路镜像主音频总线，不改游戏逻辑与主输出
+   const dest = audioCtx.createMediaStreamDestination();
+   masterGain.connect(dest);
+   const stream = new MediaStream([
+     ...gameCanvas.captureStream(60).getVideoTracks(),
+     ...dest.stream.getAudioTracks(),
+   ]);
+   const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9,opus' });
+   ```
+   录得 `rec_av.webm` 后执行：
+   ```bash
+   ffmpeg -y -i rec_av.webm -r 60 -c:v libx264 -pix_fmt yuv420p -c:a aac -ar 48000 -b:a 128k -movflags +faststart rec_av.mp4
+   ```
+2. **Windows `ffmpeg` WASAPI / 虚拟声卡 loopback 同步合流**：
+   ```powershell
+   # 先列出本机音频设备（如 VB-Cable 或 Stereo Mix）
+   ffmpeg -hide_banner -list_devices true -f dshow -i dummy
+   # 使用纯 ASCII 窗口标题同步采集 60fps 画面与系统环回声轨
+   ffmpeg -hide_banner -y `
+     -f gdigrab -framerate 60 -i "title=MyGame" `
+     -f dshow -i "audio=CABLE Output (VB-Audio Virtual Cable)" `
+     -t 30 -c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 20 `
+     -c:a aac -ar 48000 -b:a 128k -movflags +faststart rec_av.mp4
+   ```
 
 配置样例见 [`templates/video-record.example.json`](../../templates/video-record.example.json)。单元与集成测试见 `tests/test_web_runner_video.mjs`（未安装 Playwright 时端到端用例自动优雅跳过，核心单元照常全跑；按下节装好依赖后则真录一段 mp4 并校验）。
 
