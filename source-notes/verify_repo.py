@@ -99,11 +99,16 @@ def rel(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
 
+# Git-ignored, never-published local dirs (installed deps, venvs, caches). Scanning them
+# would gate the repo on third-party files it does not own.
+LOCAL_ONLY_DIRS = {".git", "__pycache__", "node_modules", ".venv", ".pytest_cache"}
+
+
 def iter_text_files():
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue
-        if ".git" in path.parts or "__pycache__" in path.parts:
+        if LOCAL_ONLY_DIRS.intersection(path.relative_to(ROOT).parts):
             continue
         if path.suffix.lower() in TEXT_EXTS:
             yield path

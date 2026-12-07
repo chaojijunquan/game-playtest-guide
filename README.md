@@ -388,6 +388,8 @@ python -B tools/playtest_eval_cli.py --self-test  # CLI 自包含自检
 python -B source-notes/verify_repo.py           # 全仓门禁：编码 / 死链 / 规则一致 / 视觉资产
 ```
 
+可选的浏览器真跑套件（Node 18+）：`npm ci && npm run browsers && npm run test:web`，会真实录制一段 mp4 并校验，详见 [`tools/web_runner/README.md`](tools/web_runner/README.md)。打分与判闸不依赖它。
+
 其中 `gen_guide_tables.py` 同时负责校验：加 `--check` 时若 `README.md` 或 `游戏试玩评测指南.md` 中的单源表与规则 JSON 不一致即非零退出，防止手抄漂移。
 
 ---

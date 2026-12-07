@@ -51,11 +51,21 @@ node tools/web_runner/playtest_driver.mjs --actions-file templates/video-record.
 python -B tools/playtest_eval_cli.py video-probe output/playtest/videos/r1.mp4 --genre action --out-dir output/video-r1
 ```
 
-配置样例见 [`templates/video-record.example.json`](../../templates/video-record.example.json)。单元与集成测试见 `tests/test_web_runner_video.mjs`（未安装 Playwright 时端到端用例自动优雅跳过，核心单元照常全跑）。
+配置样例见 [`templates/video-record.example.json`](../../templates/video-record.example.json)。单元与集成测试见 `tests/test_web_runner_video.mjs`（未安装 Playwright 时端到端用例自动优雅跳过，核心单元照常全跑；按下节装好依赖后则真录一段 mp4 并校验）。
+
+## 安装与自测
+
+仓库根目录的 `package.json` 只服务本目录，并且把 Playwright 锁在一个确定版本。`node_modules/` 已被忽略，全仓门禁也不会扫描它。
+
+```bash
+npm ci                 # 按 package-lock.json 安装 Playwright
+npm run browsers       # 下载 Chromium（只需一次）
+npm run test:web       # 单元 + 真浏览器录屏端到端，应为 0 跳过
+```
 
 ## 基础用法
 
-在仓库根目录、并且已经安装 Playwright 时：
+在仓库根目录、并且已经按上节安装好依赖时：
 
 ```bash
 node tools/web_runner/playtest_driver.mjs --actions-file templates/actions-sequence.example.json --out-dir output/playtest
