@@ -1,0 +1,25 @@
+{
+  "platform_profile": "internal",
+  "passed": true,
+  "pass_rate": 1.0,
+  "checks": [
+    {
+      "id": "runtime_console_zero_error",
+      "label": "正常负载零报错",
+      "status": "pass",
+      "detail": "完整运行 12 局，控制台 0 error / 0 uncaught exception"
+    },
+    {
+      "id": "viewport_resize_no_clip",
+      "label": "视口缩放无裁切",
+      "status": "pass",
+      "detail": "1280x720 与 1920x1080 关键 HUD 均在安全区内"
+    },
+    {
+      "id": "audio_toggle_clean",
+      "label": "音频与静音切换正常",
+      "status": "pass",
+      "detail": "静音开关与重开局后音频状态保持一致"
+    }
+  ]
+}

@@ -56,6 +56,20 @@ def _as_bool(value: Any) -> Optional[bool]:
     return None
 
 
+_REASON_KEYS: Tuple[str, ...] = ("reason", "deduction_note", "note")
+_REF_KEYS: Tuple[str, ...] = ("reference", "citation", "evidence_ref")
+
+
+def _pick_first_text(mapping: Optional[Mapping[str, Any]], keys: Sequence[str]) -> str:
+    if not isinstance(mapping, Mapping):
+        return ""
+    for k in keys:
+        val = mapping.get(k)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
+
+
 def _extract_evidence_metric(
     metrics_map: Optional[Mapping[str, Any]],
     keys: Sequence[str],
@@ -70,8 +84,8 @@ def _extract_evidence_metric(
         raw = metrics_map[key]
         if isinstance(raw, Mapping) and "value" in raw:
             val = raw.get("value")
-            ref = str(raw.get("reference") or "").strip()
-            reason = str(raw.get("reason") or "").strip()
+            ref = _pick_first_text(raw, _REF_KEYS)
+            reason = _pick_first_text(raw, _REASON_KEYS)
             if require_refs and (not ref or not reason):
                 return None, ref or None, reason or None, dict(raw)
             return val, ref or None, reason or None, dict(raw)
@@ -99,16 +113,16 @@ def _extract_entry_evidence_and_reason(
         ev_candidates.extend(
             entry.get(k) for k in ("evidence", "reference", "citation", "evidence_ref")
         )
-        rs_candidates.extend(entry.get(k) for k in ("reason", "note", "notes", "comment"))
+        rs_candidates.extend(entry.get(k) for k in ("reason", "deduction_note", "note", "notes", "comment"))
     if isinstance(parent_entry, Mapping):
         ev_candidates.extend(
             parent_entry.get(k) for k in ("evidence", "reference", "citation", "evidence_ref")
         )
         rs_candidates.extend(
-            parent_entry.get(k) for k in ("reason", "note", "notes", "comment")
+            parent_entry.get(k) for k in ("reason", "deduction_note", "note", "notes", "comment")
         )
     ev_candidates.extend(rec.get(k) for k in ("evidence", "reference", "citation", "evidence_ref"))
-    rs_candidates.extend(rec.get(k) for k in ("reason", "note", "notes", "comment"))
+    rs_candidates.extend(rec.get(k) for k in ("reason", "deduction_note", "note", "notes", "comment"))
 
     has_ev = any(_has_non_empty_text(v) for v in ev_candidates)
     has_rs = any(_has_non_empty_text(v) for v in rs_candidates)
@@ -456,8 +470,8 @@ def _score_a1_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A1 缺证据引用或理由，按未测处理")
@@ -544,8 +558,8 @@ def _score_a2_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A2 缺证据引用或理由，按未测处理")
@@ -628,8 +642,8 @@ def _score_a3_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A3 缺证据引用或理由，按未测处理")
@@ -718,8 +732,8 @@ def _score_a4_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A4 缺证据引用或理由，按未测处理")
@@ -811,8 +825,8 @@ def _score_a5_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A5 缺证据引用或理由，按未测处理")
@@ -893,8 +907,8 @@ def _score_a6_from_metrics(
     if direct_entry is not None:
         raw_score = _as_float(direct_entry.get("score"))
         if require_refs and raw_score is not None:
-            ref = str(direct_entry.get("reference") or "").strip()
-            reason = str(direct_entry.get("reason") or "").strip()
+            ref = _pick_first_text(direct_entry, _REF_KEYS)
+            reason = _pick_first_text(direct_entry, _REASON_KEYS)
             if not ref or not reason:
                 raw_score = None
                 note_parts.append("A6 缺证据引用或理由，按未测处理")
@@ -1517,8 +1531,8 @@ def score_evaluation(
             return (
                 _as_float(entry.get("score")),
                 entry.get("rater"),
-                entry.get("reason"),
-                entry.get("reference"),
+                _pick_first_text(entry, _REASON_KEYS) or None,
+                _pick_first_text(entry, _REF_KEYS) or None,
             )
         return None, None, None, None
 
@@ -2110,7 +2124,7 @@ def evaluate_payload(
             ev_lvl = entry.get("evidence_level") or entry.get("evidence")
             miss_sub = bool(entry.get("missing_submetric", False))
             rater = entry.get("rater")
-            note = str(entry.get("deduction_note") or entry.get("reason") or "")
+            note = _pick_first_text(entry, ("deduction_note", "reason", "note"))
         elif entry is not None:
             raw_s = _as_float(entry)
             ev_lvl = "E3" if raw_s is not None else "E0"
@@ -2209,12 +2223,17 @@ def evaluate_payload(
     combined_evidence: Optional[Dict[str, Any]] = None
     has_explicit_evidence = any(
         k in payload
-        for k in ("evidence", "veto", "steam_evidence", "wechat_evidence", "wechat")
+        for k in ("evidence", "veto", "vetoes", "steam_evidence", "wechat_evidence", "wechat")
     ) or bool(payload.get("strict_evidence", False))
 
     if has_explicit_evidence:
         combined_evidence = dict(ev_obj) if isinstance(ev_obj, Mapping) else {}
-        if isinstance(payload.get("veto"), Mapping):
+        if isinstance(payload.get("vetoes"), Mapping):
+            merged_v = dict(payload["vetoes"])
+            if isinstance(payload.get("veto"), Mapping):
+                merged_v.update(payload["veto"])
+            combined_evidence["veto"] = merged_v
+        elif isinstance(payload.get("veto"), Mapping):
             combined_evidence["veto"] = dict(payload["veto"])
         if isinstance(payload.get("wechat_evidence"), Mapping):
             combined_evidence["wechat"] = dict(payload["wechat_evidence"])
