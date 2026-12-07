@@ -1690,9 +1690,9 @@ def _exercise_video_v11_pipeline(tmp: Path) -> None:
 
     parser = build_parser()
     sub_actions = [a for a in parser._actions if getattr(a, "choices", None) and isinstance(a.choices, dict)]
-    if not sub_actions or len(sub_actions[0].choices) != 17:
+    if not sub_actions or len(sub_actions[0].choices) != 18:
         raise AssertionError(
-            "v1.1 CLI must expose 17 subcommands, got "
+            "v1.2 CLI must expose 18 subcommands (17 + advise), got "
             + str(len(sub_actions[0].choices) if sub_actions else 0)
         )
 

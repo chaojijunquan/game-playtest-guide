@@ -32,6 +32,7 @@ from . import video_probe
 from . import video_recorder
 from . import video_scorer
 from .whatif import parse_set_expr, run_whatif_batch, run_whatif_single
+from .advice import build_advice, render_advice_markdown
 
 
 def _write_json(data: Any, out_path: Optional[str]) -> None:
@@ -203,6 +204,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_wf.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
     p_wf.add_argument("--improvements", default=None, help="Improvements JSON file for batch simulation.")
     p_wf.add_argument("--set", dest="set_exprs", action="append", default=[], help="Single override k=v (repeatable).")
+
+    # 8b. advise (v1.2): draft the improvement plan from scores + findings (+ video)
+    p_ad = sub.add_parser("advise", help="Draft a ranked improvement plan (improvements.json + advice.md).")
+    p_ad.add_argument("metrics", help="Metrics JSON file.")
+    p_ad.add_argument("scores", help="Primary or merged scores JSON file.")
+    p_ad.add_argument("out_dir", nargs="?", default=None, help="Output dir for improvements.json and advice.md (stdout JSON if omitted).")
+    p_ad.add_argument("--config", default=None, help="Platform config YAML/JSON file (sets the platform line).")
+    p_ad.add_argument("--evidence", default=None, help="Evidence YAML/JSON file (reasons are cited in each item).")
+    p_ad.add_argument("--findings", default=None, help="Findings JSON file.")
+    p_ad.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
+    p_ad.add_argument("--video", default=None, help="Optional video-score.json to sharpen hit-feel/dynamic advice.")
+    p_ad.add_argument("--gate", default=None, help="Optional gate result JSON (computed from --config when omitted).")
+    p_ad.add_argument("--genre", default=None, help="Genre profile (action/card-rpg/management/puzzle).")
+    p_ad.add_argument("--quality-bar", type=float, default=4.0, help="Advise on any dimension below this bar (default 4.0).")
+    p_ad.add_argument("--max-items", type=int, default=15, help="Maximum ranked items to keep (default 15).")
 
     # 9. tasks
     p_tk = sub.add_parser("tasks", help="Generate sanitized improvement task cards (tasks/Ixx.md).")
@@ -482,6 +498,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 calibration=cal,
             )
         _write_json(res, args.out)
+        return 0
+
+    if cmd == "advise":
+        met = load_json_or_yaml(args.metrics)
+        sc = load_json_or_yaml(args.scores)
+        cfg = _load_optional_doc(args.config, is_config=True)
+        ev = _load_optional_doc(args.evidence)
+        fnd = _load_optional_doc(args.findings)
+        cal = _load_optional_doc(args.calibration)
+        vid = _load_optional_doc(args.video)
+        gt = _load_optional_doc(args.gate)
+        if gt is None and cfg is not None:
+            gt = evaluate_gate(met, sc, cfg, evidence=ev, findings=fnd, calibration=cal, video_eval=vid)
+        res = build_advice(
+            met, sc, config=cfg, evidence=ev, findings=fnd, calibration=cal, video=vid, gate=gt,
+            genre=args.genre, quality_bar=args.quality_bar, max_items=args.max_items,
+        )
+        if args.out_dir:
+            out_dir = Path(args.out_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            _write_json(res, str(out_dir / "improvements.json"))
+            _write_text(render_advice_markdown(res), str(out_dir / "advice.md"))
+        else:
+            _write_json(res, None)
         return 0
 
     if cmd == "tasks":

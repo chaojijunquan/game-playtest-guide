@@ -1,11 +1,11 @@
 <div align="center">
 
-# 游戏试玩评测指南（v1.1）
+# 游戏试玩评测指南（v1.2）
 
 **Game Playtest Guide** · 方案 A 加权 D1–D12 × 七档平台门槛 × 三层可玩性梯次 × 真人校准：把「好不好玩、能不能上架」变成可复算的证据链
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ef29d?style=flat-square)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2017%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
+[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2018%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-4%20%C2%B7%20brief%2Frun%2Feval%2Fgate-f3c969?style=flat-square)](skills)
 [![Rules](https://img.shields.io/badge/%E8%A7%84%E5%88%99-v1.2%20%C2%B7%20%E6%96%B9%E6%A1%88%20A-8f5cf7?style=flat-square)](data/playtest-rules.v1.2.json)
 [![Playtest Lab](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E4%BA%A4%E4%BA%92%E5%AE%9E%E9%AA%8C%E5%AE%A4-%E9%9B%B6%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-5ce1e6?style=flat-square)](demo/playtest-lab.html)
@@ -29,6 +29,7 @@
 - **四仓协同去重**：同一问题只进一个施工仓。D3 扣分桥接打击感深评（E1–E8 七通道），D11A·A5 扣分桥接 UI 深评（U1–U10），立项与流程问题桥接游戏开发指南；评测仓只留证据编号。
 - **诚实边界一句话**：机器只证「技术可玩」与「无已知体验硬伤」，**证不了「好玩」**——主观四维（D3 / D10 / D11A / D11B）纯 Bot 封顶 4.0，乐趣结论与 Steam S2 放行必须具备同轮真人校准证据。
 - **v1.1 统一视频管线**：一条命令录屏（桌面/引擎 `record` 或 Web `playtest_driver.mjs --record-video`，默认 H.264 `.mp4`，通用 30fps、打击感精测 60fps，保留 MPEG-4 / MPEG-2 `.mpg` 可选），单遍 O(1) 内存、零 NumPy 逐帧分析同出通用动态分卡（M1–M6，含 WCAG 光敏安全与 16×9 实测静止占比）与打击感分卡（E1–E8，含顿帧 / 震屏 / 音画同步与五条红线）；`score` / `gate` / `report` 加 `--video` 平滑回填方案 A，不传时与 v1.0 及全部 G1–G6 金样例 100% 一致。详见[指南第 14 章](游戏试玩评测指南.md#第-14-章--视频录制逐帧动态评测m1m6与打击感专项e1e8)。
+- **v1.2 改进方案与意见**：评测不只给分数。`advise` 读本轮分数、发现台账、视频分卡和平台配置，起草按 What-If 优先分排序的改进清单：必须先修、提分最快的项、逐维「问题与证据 → 怎么改 → 验收」、保持项和下一轮验证。主观维被 Bot 封顶时只建议真人校准并照实写 +0，未测维只建议补测。详见[指南第 8 章](游戏试玩评测指南.md#第-8-章--改进清单what-if-提分沙盘最短到门槛路径与跨仓桥接)。
 
 ---
 
@@ -308,7 +309,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 
 ## 零依赖 CLI 速查
 
-`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 17 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
+`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 18 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
 
 | 子命令 | 作用 |
 | --- | --- |
@@ -320,6 +321,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 | `merge` | 主评与复评逐维取低合并，默认要求引证（`--require-citations`） |
 | `gate` | 七档平台门槛判定，未通过时退出码 2 |
 | `whatif` | What-If 封顶告警、批量提分模拟与 `path_to_gate` 最短到门槛路径 |
+| `advise` | v1.2 起草改进方案与意见：按分数、发现、视频分卡和平台线生成排好序的 `improvements.json` 与 `advice.md` |
 | `tasks` | 由改进清单写出 `tasks/Ixx.md` 施工卡（默认不覆盖已有文件） |
 | `report` | 生成固定十节 Markdown 评测报告 |
 | `calibration` | 三层真人校准分析（四问 / miniPXI / D11A 逐项）并导出 CSV |
@@ -332,7 +334,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 
 `score` / `gate` / `report` 均新增可选 `--video <video-score.json>` 回填参数：传入时为 D11A·A4 / D3 / D4 / D12 注入可追溯的视频实测证据（未真人校准仍受主观维 4.0 封顶），不传时与 v1.0 行为及全部 G1–G6 金样例完全一致。
 
-> **版本号对照**：仓库里有三个各自独立的版本号。指南与仓库是 **v1.1**（本次加入视频管线），评分规则是 **v1.2**（`data/playtest-rules.v1.2.json`，方案 A），CLI 的 `-h` 显示 **Toolkit v2.1**，那是打分引擎自己的内部版本。三者不需要相等，复现结果时请同时记下这三个版本号。
+> **版本号对照**：仓库里有三个各自独立的版本号。指南与仓库是 **v1.2**（v1.1 加入视频管线，v1.2 加入 `advise` 改进方案），评分规则是 **v1.2**（`data/playtest-rules.v1.2.json`，方案 A），CLI 的 `-h` 显示 **Toolkit v2.1**，那是打分引擎自己的内部版本。三者不需要相等，复现结果时请同时记下这三个版本号。
 
 核心示例：
 
@@ -360,6 +362,14 @@ python -B tools/playtest_eval_cli.py record --out rec.mp4 --duration 30 --genre 
 python -B tools/playtest_eval_cli.py video-probe rec.mp4 --genre action --out-dir output/video-r1
 python -B tools/playtest_eval_cli.py video-score output/video-r1/video-probe.json --genre action
 python -B tools/playtest_eval_cli.py score metrics.json primary.json --video output/video-r1/video-score.json
+
+# v1.2 改进方案：起草排序好的改进清单 → 施工卡 → 报告第 8 节
+python -B tools/playtest_eval_cli.py advise metrics.json merged.json advice/ \
+  --config configs/art-first-internal.yaml --evidence evidence.json --findings findings.json \
+  --video output/video-r1/video-score.json --genre action
+python -B tools/playtest_eval_cli.py tasks advice/improvements.json tasks/
+python -B tools/playtest_eval_cli.py report metrics.json primary.json merged.json gate.json report.md \
+  --findings findings.json --improvements advice/improvements.json
 ```
 
 `--evidence` 否决台账的字段形状见 [`templates/evidence.example.json`](templates/evidence.example.json)：`veto` 节逐项登记否决键的布尔结果，`metrics` 节带 `value` / `reference` / `reason` 三字段引证。注意按平台拆开 `--config`（`configs/art-first*.yaml` 共八份），不要用一条默认命令把七档都跑成同一档。

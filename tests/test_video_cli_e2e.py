@@ -24,7 +24,7 @@ from playtest_eval.config_loader import load_rules  # noqa: E402
 from playtest_eval.scorer import evaluate_payload  # noqa: E402
 
 
-EXPECTED_17_SUBCOMMANDS = {
+EXPECTED_SUBCOMMANDS = {
     "art-gate",
     "validate",
     "metrics",
@@ -42,6 +42,7 @@ EXPECTED_17_SUBCOMMANDS = {
     "record",
     "video-probe",
     "video-score",
+    "advise",
 }
 
 
@@ -61,16 +62,16 @@ def _run_pkg_cli(args, cwd=None):
     )
 
 
-class TestCli17SubcommandsAndG1G6Regression(unittest.TestCase):
-    """Verify exact 17-subcommand surface and 100% G1-G6 zero regression without --video."""
+class TestCliSubcommandsAndG1G6Regression(unittest.TestCase):
+    """Verify the exact 18-subcommand surface (v1.2 adds `advise`) and G1-G6 zero regression without --video."""
 
-    def test_parser_exposes_exact_17_subcommands(self) -> None:
+    def test_parser_exposes_exact_subcommands(self) -> None:
         parser = eval_cli.build_parser()
         sub_actions = [a for a in parser._actions if getattr(a, "choices", None) and isinstance(a.choices, dict)]
         self.assertTrue(sub_actions, "Subparsers action not found")
         actual = set(sub_actions[0].choices.keys())
-        self.assertEqual(len(actual), 17, f"Expected 17 subcommands, got {len(actual)}: {sorted(actual)}")
-        self.assertEqual(actual, EXPECTED_17_SUBCOMMANDS)
+        self.assertEqual(len(actual), 18, f"Expected 18 subcommands, got {len(actual)}: {sorted(actual)}")
+        self.assertEqual(actual, EXPECTED_SUBCOMMANDS)
 
     def test_g1_to_g6_golden_invariants_unchanged_without_video(self) -> None:
         rules = load_rules()
