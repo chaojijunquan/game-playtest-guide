@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+import zlib
 
 
 EXIT_OK: int = 0
@@ -73,6 +74,37 @@ RECORDING_FORMAT_PROFILES: Dict[str, Dict[str, Any]] = {
         "extra_args": ["-b:v", "6000k"],
     },
 }
+
+MP4_ENCODER_FALLBACK_CHAIN: Tuple[str, ...] = (
+    "libx264",
+    "libopenh264",
+    "h264_nvenc",
+    "h264_qsv",
+    "h264_mf",
+    "h264_videotoolbox",
+    "h264_vaapi",
+    "mpeg4",
+)
+
+MP4_ENCODER_EXTRA_ARGS: Dict[str, Tuple[str, ...]] = {
+    "libx264": ("-preset", "veryfast", "-crf", "20", "-movflags", "+faststart"),
+    "libopenh264": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "h264_nvenc": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "h264_qsv": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "h264_mf": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "h264_videotoolbox": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "h264_vaapi": ("-b:v", "6000k", "-movflags", "+faststart"),
+    "mpeg4": ("-qscale:v", "4", "-movflags", "+faststart"),
+}
+
+
+def get_mp4_encoder_args(vcodec: str) -> List[str]:
+    """Return ffmpeg extra video flags matched to the selected MP4 encoder."""
+    key = (vcodec or "libx264").strip().lower()
+    args = MP4_ENCODER_EXTRA_ARGS.get(key)
+    if args is not None:
+        return list(args)
+    return ["-b:v", "6000k", "-movflags", "+faststart"]
 
 _PLAYWRIGHT_FFMPEG_NAMES: Tuple[str, ...] = (
     "ffmpeg-win64.exe",
@@ -418,6 +450,50 @@ def resolve_ffmpeg(
     )
 
 
+def resolve_ffmpeg_with_encoder_fallback(
+    explicit: Optional[str] = None,
+    env: Optional[Mapping[str, str]] = None,
+    search_paths: Optional[Sequence[Path]] = None,
+    allow_imageio: bool = True,
+    encoders: Sequence[str] = MP4_ENCODER_FALLBACK_CHAIN,
+    require_decoder: Optional[str] = None,
+) -> Tuple[str, str, bool]:
+    """Resolve ffmpeg trying encoders in fallback order; returns (ffmpeg_bin, selected_vcodec, encoder_fallback).
+
+    Prefers the first encoder in `encoders` (default: libx264). Only raises exit code 3
+    (FfmpegCapabilityError / FfmpegNotFoundError) if no ffmpeg binary exists or none of the
+    encoders in the fallback chain are supported.
+    """
+    chain = [str(e).strip() for e in encoders if str(e).strip()]
+    if not chain:
+        chain = list(MP4_ENCODER_FALLBACK_CHAIN)
+    primary = chain[0]
+    last_cap_err: Optional[FfmpegCapabilityError] = None
+    for idx, vcodec in enumerate(chain):
+        try:
+            ff_bin = resolve_ffmpeg(
+                explicit=explicit,
+                env=env,
+                search_paths=search_paths,
+                allow_imageio=allow_imageio,
+                require_encoder=vcodec,
+                require_decoder=require_decoder,
+            )
+            return ff_bin, vcodec, (idx > 0 or vcodec != primary)
+        except FfmpegCapabilityError as exc:
+            last_cap_err = exc
+            continue
+    tried = ", ".join(chain)
+    if last_cap_err is not None:
+        raise FfmpegCapabilityError(
+            f"No discovered ffmpeg build supports any encoder in fallback chain [{tried}]. "
+            f"Last detail: {last_cap_err}"
+        )
+    raise FfmpegCapabilityError(
+        f"No discovered ffmpeg build supports any encoder in fallback chain [{tried}]."
+    )
+
+
 def resolve_ffprobe(
     ffmpeg_bin: Optional[str] = None,
     env: Optional[Mapping[str, str]] = None,
@@ -667,6 +743,275 @@ def read_png_dimensions(png_path: Union[str, Path]) -> Tuple[int, int]:
         raise InvalidMediaError(f"Not a valid PNG image: {png_path}")
     width, height = struct.unpack(">II", raw[16:24])
     return int(width), int(height)
+
+
+_PNG_SIG: bytes = b"\x89PNG\r\n\x1a\n"
+
+# 5x7 crisp pixel bitmap font (each row is a 5-bit mask, MSB on the left)
+_FONT_5X7: Dict[str, Tuple[int, ...]] = {
+    "0": (0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110),
+    "1": (0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110),
+    "2": (0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111),
+    "3": (0b11110, 0b00001, 0b00001, 0b01110, 0b00001, 0b00001, 0b11110),
+    "4": (0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010),
+    "5": (0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110),
+    "6": (0b01110, 0b10000, 0b11110, 0b10001, 0b10001, 0b10001, 0b01110),
+    "7": (0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000),
+    "8": (0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110),
+    "9": (0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100),
+    "F": (0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b10000),
+    "f": (0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b01000),
+    "s": (0b00000, 0b00000, 0b01110, 0b10000, 0b01110, 0b00001, 0b11110),
+    "S": (0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110),
+    ".": (0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01100, 0b01100),
+    ":": (0b00000, 0b01100, 0b01100, 0b00000, 0b01100, 0b01100, 0b00000),
+    "-": (0b00000, 0b00000, 0b00000, 0b11111, 0b00000, 0b00000, 0b00000),
+    "/": (0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b00000, 0b00000),
+    " ": (0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000),
+}
+
+
+def _paeth_predictor(a: int, b: int, c: int) -> int:
+    p = a + b - c
+    pa = p - a if p >= a else a - p
+    pb = p - b if p >= b else b - p
+    pc = p - c if p >= c else c - p
+    if pa <= pb and pa <= pc:
+        return a
+    if pb <= pc:
+        return b
+    return c
+
+
+def _decode_png_image(png_path: Union[str, Path]) -> Tuple[int, int, int, bytearray]:
+    """Decode an 8-bit non-interlaced RGB (2) or RGBA (6) PNG supporting all 5 filters (0..4)."""
+    raw = Path(png_path).read_bytes()
+    if len(raw) < 33 or raw[:8] != _PNG_SIG:
+        raise InvalidMediaError(f"Not a valid PNG image: {png_path}")
+
+    pos = 8
+    width = 0
+    height = 0
+    bit_depth = 0
+    color_type = -1
+    interlace = 0
+    idat_chunks: List[bytes] = []
+
+    while pos + 12 <= len(raw):
+        length = struct.unpack(">I", raw[pos : pos + 4])[0]
+        ctype = raw[pos + 4 : pos + 8]
+        data_start = pos + 8
+        data_end = data_start + length
+        if data_end + 4 > len(raw):
+            raise InvalidMediaError(f"Truncated PNG chunk {ctype!r} in {png_path}")
+        payload = raw[data_start:data_end]
+        pos = data_end + 4
+
+        if ctype == b"IHDR":
+            if length < 13:
+                raise InvalidMediaError(f"Malformed IHDR in {png_path}")
+            width, height, bit_depth, color_type, compression, flt_method, interlace = struct.unpack(
+                ">IIBBBBB", payload[:13]
+            )
+            if compression != 0 or flt_method != 0:
+                raise InvalidMediaError(f"Unsupported PNG compression/filter method in {png_path}")
+        elif ctype == b"IDAT":
+            idat_chunks.append(payload)
+        elif ctype == b"IEND":
+            break
+
+    if width <= 0 or height <= 0 or bit_depth != 8 or color_type not in (2, 6) or interlace != 0:
+        raise InvalidMediaError(
+            f"Unsupported PNG format ({width}x{height}, depth={bit_depth}, ct={color_type}, interlace={interlace})"
+        )
+    if not idat_chunks:
+        raise InvalidMediaError(f"PNG missing IDAT payload: {png_path}")
+
+    try:
+        decompressed = zlib.decompress(b"".join(idat_chunks))
+    except zlib.error as exc:
+        raise InvalidMediaError(f"Corrupt PNG IDAT stream in {png_path}: {exc}") from exc
+
+    bpp = 3 if color_type == 2 else 4
+    stride = width * bpp
+    expected = height * (stride + 1)
+    if len(decompressed) < expected:
+        raise InvalidMediaError(
+            f"PNG scanline data shorter than expected ({len(decompressed)} < {expected}) in {png_path}"
+        )
+
+    out = bytearray(height * stride)
+    in_off = 0
+    for y in range(height):
+        flt = decompressed[in_off]
+        in_off += 1
+        row_off = y * stride
+        prev_off = (y - 1) * stride
+
+        if flt == 0:
+            out[row_off : row_off + stride] = decompressed[in_off : in_off + stride]
+        elif flt == 1:
+            for i in range(stride):
+                left = out[row_off + i - bpp] if i >= bpp else 0
+                out[row_off + i] = (decompressed[in_off + i] + left) & 0xFF
+        elif flt == 2:
+            if y == 0:
+                out[row_off : row_off + stride] = decompressed[in_off : in_off + stride]
+            else:
+                for i in range(stride):
+                    out[row_off + i] = (decompressed[in_off + i] + out[prev_off + i]) & 0xFF
+        elif flt == 3:
+            for i in range(stride):
+                left = out[row_off + i - bpp] if i >= bpp else 0
+                up = out[prev_off + i] if y > 0 else 0
+                out[row_off + i] = (decompressed[in_off + i] + ((left + up) >> 1)) & 0xFF
+        elif flt == 4:
+            for i in range(stride):
+                left = out[row_off + i - bpp] if i >= bpp else 0
+                up = out[prev_off + i] if y > 0 else 0
+                ul = out[prev_off + i - bpp] if (y > 0 and i >= bpp) else 0
+                out[row_off + i] = (decompressed[in_off + i] + _paeth_predictor(left, up, ul)) & 0xFF
+        else:
+            raise InvalidMediaError(f"Unknown PNG scanline filter {flt} at row {y} in {png_path}")
+        in_off += stride
+
+    return width, height, color_type, out
+
+
+def _png_chunk(tag: bytes, payload: bytes) -> bytes:
+    crc = zlib.crc32(tag)
+    crc = zlib.crc32(payload, crc) & 0xFFFFFFFF
+    return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
+
+
+def _encode_png_image(width: int, height: int, pixels: Union[bytes, bytearray], color_type: int = 2) -> bytes:
+    """Encode an 8-bit RGB (2) or RGBA (6) pixel buffer into a valid PNG byte string."""
+    bpp = 3 if color_type == 2 else 4
+    stride = width * bpp
+    raw = bytearray(height * (stride + 1))
+    mv = memoryview(pixels)
+    dst = 0
+    for y in range(height):
+        raw[dst] = 0
+        dst += 1
+        src = y * stride
+        raw[dst : dst + stride] = mv[src : src + stride]
+        dst += stride
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
+    idat = zlib.compress(bytes(raw), level=6)
+    return _PNG_SIG + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", idat) + _png_chunk(b"IEND", b"")
+
+
+def _draw_bitmap_label(
+    buf: bytearray,
+    img_w: int,
+    img_h: int,
+    bpp: int,
+    tx: int,
+    ty: int,
+    tile_w: int,
+    tile_h: int,
+    label: str,
+    scale: int = 1,
+) -> None:
+    """Blend a dark top-left badge and draw crisp white 5x7 bitmap text onto an RGB/RGBA buffer."""
+    sc = max(1, int(scale))
+    glyph_w = 5 * sc
+    glyph_h = 7 * sc
+    char_step = 6 * sc
+    pad_x = 3 * sc
+    pad_y = 3 * sc
+    text_w = max(0, len(label) * char_step - sc)
+    bar_w = min(tile_w, text_w + 2 * pad_x)
+    bar_h = min(tile_h, glyph_h + 2 * pad_y)
+    if bar_w <= 0 or bar_h <= 0:
+        return
+
+    x0 = max(0, tx)
+    y0 = max(0, ty)
+    x1 = min(img_w, tx + bar_w)
+    y1 = min(img_h, ty + bar_h)
+    stride = img_w * bpp
+
+    # Semi-transparent dark banner (65% black overlay)
+    for y in range(y0, y1):
+        row_base = y * stride
+        for x in range(x0, x1):
+            p = row_base + x * bpp
+            buf[p] = (buf[p] * 35) // 100
+            buf[p + 1] = (buf[p + 1] * 35) // 100
+            buf[p + 2] = (buf[p + 2] * 35) // 100
+
+    # Crisp pure white 5x7 pixel font glyphs
+    cur_x = tx + pad_x
+    base_y = ty + pad_y
+    clip_x1 = min(img_w, tx + tile_w)
+    clip_y1 = min(img_h, ty + tile_h)
+    for ch in label:
+        glyph = _FONT_5X7.get(ch) or _FONT_5X7.get(ch.upper()) or _FONT_5X7[" "]
+        for gy, row_mask in enumerate(glyph):
+            if row_mask == 0:
+                continue
+            for gx in range(5):
+                if row_mask & (1 << (4 - gx)):
+                    px0 = cur_x + gx * sc
+                    py0 = base_y + gy * sc
+                    for sy in range(sc):
+                        py = py0 + sy
+                        if py < y0 or py >= clip_y1:
+                            continue
+                        r_base = py * stride
+                        for sx in range(sc):
+                            px = px0 + sx
+                            if px < x0 or px >= clip_x1:
+                                continue
+                            p = r_base + px * bpp
+                            buf[p] = 255
+                            buf[p + 1] = 255
+                            buf[p + 2] = 255
+                            if bpp == 4:
+                                buf[p + 3] = 255
+        cur_x += char_step
+        if cur_x >= clip_x1:
+            break
+
+
+def stamp_contact_sheet_png(
+    png_path: Union[str, Path],
+    tiles: Sequence[Mapping[str, Any]],
+    cols: int,
+    rows: int,
+    *,
+    padding: int = 2,
+    margin: int = 2,
+    scale: int = 1,
+) -> Tuple[int, int]:
+    """Stamp `F0123 2.05s` top-left frame badges onto an 8-bit RGB/RGBA contact-sheet PNG via pure stdlib."""
+    target = Path(png_path)
+    img_w, img_h, color_type, buf = _decode_png_image(target)
+    bpp = 3 if color_type == 2 else 4
+    c_cnt = max(1, int(cols))
+    r_cnt = max(1, int(rows))
+    pad = max(0, int(padding))
+    mar = max(0, int(margin))
+    tile_w = max(1, (img_w - 2 * mar - max(0, c_cnt - 1) * pad) // c_cnt)
+    tile_h = max(1, (img_h - 2 * mar - max(0, r_cnt - 1) * pad) // r_cnt)
+
+    for idx, tile in enumerate(tiles):
+        row = int(tile.get("row", idx // c_cnt))
+        col = int(tile.get("col", idx % c_cnt))
+        if row < 0 or row >= r_cnt or col < 0 or col >= c_cnt:
+            continue
+        frame_idx = int(tile.get("frame_index", idx))
+        ts = float(tile.get("timestamp_s", 0.0))
+        label = f"F{frame_idx:04d} {ts:.2f}s"
+        tx = mar + col * (tile_w + pad)
+        ty = mar + row * (tile_h + pad)
+        _draw_bitmap_label(buf, img_w, img_h, bpp, tx, ty, tile_w, tile_h, label, scale=scale)
+
+    encoded = _encode_png_image(img_w, img_h, buf, color_type=color_type)
+    target.write_bytes(encoded)
+    return img_w, img_h
 
 
 def _read_exact(stream: Any, size: int) -> bytes:
@@ -1012,11 +1357,15 @@ class FfmpegSubprocessAdapter(MediaRuntimeAdapter):
             return proc.returncode, (proc.stderr or "").strip()
 
         used_annotate = bool(annotate)
+        annotation_backend = "ffmpeg_drawtext" if used_annotate else "none"
         fallback_reason: Optional[str] = None
+        drawtext_failed = False
         rc, err = _run_ffmpeg_sheet(with_text=used_annotate)
         if rc != 0 and used_annotate:
             fallback_reason = err or "drawtext unavailable"
+            drawtext_failed = True
             used_annotate = False
+            annotation_backend = "none"
             rc, err = _run_ffmpeg_sheet(with_text=False)
 
         if rc != 0 or not out_path.is_file() or out_path.stat().st_size == 0:
@@ -1037,6 +1386,22 @@ class FfmpegSubprocessAdapter(MediaRuntimeAdapter):
                     "timestamp_s": round(float(frame_idx) / eff_fps, 4),
                 }
             )
+        if annotate and drawtext_failed:
+            try:
+                png_w, png_h = stamp_contact_sheet_png(
+                    out_path,
+                    tiles=tiles,
+                    cols=int(cols),
+                    rows=int(rows),
+                    padding=2,
+                    margin=2,
+                )
+                used_annotate = True
+                annotation_backend = "python_bitmap_fallback"
+            except InvalidMediaError:
+                used_annotate = False
+                annotation_backend = "none"
+
         sidecar_payload: Dict[str, Any] = {
             "source_video": str(self.video_path),
             "sheet_png": str(out_path),
@@ -1048,6 +1413,7 @@ class FfmpegSubprocessAdapter(MediaRuntimeAdapter):
             "end_frame": end_frame,
             "fps": round(eff_fps, 4),
             "annotated": used_annotate,
+            "annotation_backend": annotation_backend,
             "fallback_reason": fallback_reason,
             "tiles": tiles,
         }
@@ -1062,6 +1428,7 @@ class FfmpegSubprocessAdapter(MediaRuntimeAdapter):
             "start_frame": safe_start,
             "end_frame": end_frame,
             "annotated": used_annotate,
+            "annotation_backend": annotation_backend,
             "fallback_reason": fallback_reason,
         }
 
@@ -1197,35 +1564,98 @@ class SyntheticFrameStreamAdapter(MediaRuntimeAdapter):
         annotate: bool = True,
         sidecar_json: Optional[Union[str, Path]] = None,
     ) -> Dict[str, Any]:
-        sidecar_path = Path(sidecar_json) if sidecar_json else Path(out_png).with_suffix(".json")
+        out_path = Path(out_png)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        sidecar_path = Path(sidecar_json) if sidecar_json else out_path.with_suffix(".json")
         sidecar_path.parent.mkdir(parents=True, exist_ok=True)
-        safe_start = max(0, int(start_frame))
-        safe_count = max(1, min(int(count), len(self._frames) - safe_start))
-        tiles = [
-            {
-                "slot": idx,
-                "row": idx // int(cols),
-                "col": idx % int(cols),
-                "frame_index": safe_start + idx,
-                "timestamp_s": round(float(safe_start + idx) / self._fps, 4),
-            }
-            for idx in range(safe_count)
-        ]
+
+        c_cnt = max(1, int(cols))
+        r_cnt = max(1, int(rows))
+        safe_start = max(0, min(len(self._frames) - 1, int(start_frame)))
+        safe_count = max(1, min(int(count), c_cnt * r_cnt, len(self._frames) - safe_start))
+        eff_fps = float(fps) if (fps is not None and fps > 0.0) else self._fps
+        if eff_fps <= 0.0:
+            eff_fps = 30.0
+
+        tile_w = max(16, int(tile_width))
+        tile_h = max(9, int(round(float(tile_w) * float(self._height) / float(max(1, self._width)))))
+        if tile_h % 2 != 0:
+            tile_h += 1
+        padding = 2
+        margin = 2
+        sheet_w = 2 * margin + c_cnt * tile_w + max(0, c_cnt - 1) * padding
+        sheet_h = 2 * margin + r_cnt * tile_h + max(0, r_cnt - 1) * padding
+        canvas = bytearray(sheet_w * sheet_h * 3)
+        sheet_stride = sheet_w * 3
+        tile_stride = tile_w * 3
+
+        tiles: List[Dict[str, Any]] = []
+        for idx in range(safe_count):
+            frame_idx = safe_start + idx
+            row = idx // c_cnt
+            col = idx % c_cnt
+            tiles.append(
+                {
+                    "slot": idx,
+                    "row": row,
+                    "col": col,
+                    "frame_index": frame_idx,
+                    "timestamp_s": round(float(frame_idx) / eff_fps, 4),
+                }
+            )
+            resized = _resize_rgb_nearest(self._frames[frame_idx], self._width, self._height, tile_w, tile_h)
+            tx = margin + col * (tile_w + padding)
+            ty = margin + row * (tile_h + padding)
+            for y in range(tile_h):
+                dst_off = (ty + y) * sheet_stride + tx * 3
+                src_off = y * tile_stride
+                canvas[dst_off : dst_off + tile_stride] = resized[src_off : src_off + tile_stride]
+
+        out_path.write_bytes(_encode_png_image(sheet_w, sheet_h, canvas, color_type=2))
+        used_annotate = False
+        annotation_backend = "none"
+        fallback_reason: Optional[str] = "in-memory renderer"
+        if annotate:
+            stamp_contact_sheet_png(
+                out_path,
+                tiles=tiles,
+                cols=c_cnt,
+                rows=r_cnt,
+                padding=padding,
+                margin=margin,
+            )
+            used_annotate = True
+            annotation_backend = "python_bitmap_fallback"
+            fallback_reason = "in-memory adapter using python bitmap fallback"
+
         payload = {
             "source_video": self._name,
-            "sheet_png": None,
-            "annotated": False,
-            "fallback_reason": "in-memory adapter without ffmpeg renderer",
+            "sheet_png": str(out_path),
+            "width": sheet_w,
+            "height": sheet_h,
+            "cols": c_cnt,
+            "rows": r_cnt,
+            "start_frame": safe_start,
+            "end_frame": safe_start + safe_count - 1,
+            "fps": round(eff_fps, 4),
+            "annotated": used_annotate,
+            "annotation_backend": annotation_backend,
+            "fallback_reason": fallback_reason,
             "tiles": tiles,
         }
         with sidecar_path.open("w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
         return {
-            "sheet_png": None,
+            "sheet_png": str(out_path),
             "sidecar_json": str(sidecar_path),
+            "width": sheet_w,
+            "height": sheet_h,
             "tile_count": len(tiles),
-            "annotated": False,
-            "fallback_reason": "in-memory adapter without ffmpeg renderer",
+            "start_frame": safe_start,
+            "end_frame": safe_start + safe_count - 1,
+            "annotated": used_annotate,
+            "annotation_backend": annotation_backend,
+            "fallback_reason": fallback_reason,
         }
 
 
@@ -1652,7 +2082,17 @@ class SyntheticVideoFactory:
         if fmt not in RECORDING_FORMAT_PROFILES:
             raise InvalidMediaError(f"Unsupported format profile: {fmt}")
         profile = RECORDING_FORMAT_PROFILES[fmt]
-        ff_bin = resolve_ffmpeg(explicit=self._ffmpeg_bin, require_encoder=str(profile["vcodec"]))
+        if fmt == "mp4":
+            ff_bin, selected_vcodec, encoder_fallback = resolve_ffmpeg_with_encoder_fallback(
+                explicit=self._ffmpeg_bin,
+                encoders=MP4_ENCODER_FALLBACK_CHAIN,
+            )
+            extra_args = get_mp4_encoder_args(selected_vcodec)
+        else:
+            selected_vcodec = str(profile["vcodec"])
+            encoder_fallback = False
+            ff_bin = resolve_ffmpeg(explicit=self._ffmpeg_bin, require_encoder=selected_vcodec)
+            extra_args = list(profile["extra_args"])
         frames, fps, audio = self.generate_preset_data(
             preset,
             width=width,
@@ -1703,12 +2143,12 @@ class SyntheticVideoFactory:
             cmd.extend(
                 [
                     "-c:v",
-                    str(profile["vcodec"]),
+                    selected_vcodec,
                     "-pix_fmt",
                     str(profile["pix_fmt"]),
                 ]
             )
-            cmd.extend(list(profile["extra_args"]))
+            cmd.extend(extra_args)
             if include_audio:
                 cmd.extend(
                     [
@@ -1755,6 +2195,8 @@ class SyntheticVideoFactory:
             "preset": preset,
             "path": str(target),
             "format": fmt,
+            "vcodec": selected_vcodec,
+            "encoder_fallback": encoder_fallback,
             "width": width,
             "height": height,
             "fps": fps,
