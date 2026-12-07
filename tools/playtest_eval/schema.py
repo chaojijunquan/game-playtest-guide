@@ -145,6 +145,107 @@ STEAM_STAGES: Tuple[str, ...] = ("S0", "S1", "S2")
 
 UNIVERSAL_CORE_DIMS: Tuple[str, ...] = ("D1", "D2", "D11A", "D12")
 
+VALID_GENRES: Tuple[str, ...] = (
+    "action",
+    "platformer",
+    "shooter",
+    "card-rpg",
+    "tower-defense",
+    "management",
+    "survival-crafting",
+    "puzzle",
+    "narrative",
+    "pvp-party",
+)
+
+GENRE_ALIASES: Dict[str, str] = {
+    "roguelite": "action",
+    "roguelike": "action",
+    "bullet-heaven": "action",
+    "survivors": "action",
+    "arpg": "action",
+    "hack-and-slash": "action",
+    "beat-em-up": "action",
+    "metroidvania": "platformer",
+    "side-scroller": "platformer",
+    "parkour": "platformer",
+    "precision-platformer": "platformer",
+    "fps": "shooter",
+    "tps": "shooter",
+    "twin-stick": "shooter",
+    "shmup": "shooter",
+    "shoot-em-up": "shooter",
+    "extraction-shooter": "shooter",
+    "card": "card-rpg",
+    "deckbuilder": "card-rpg",
+    "dbg": "card-rpg",
+    "rpg": "card-rpg",
+    "jrpg": "card-rpg",
+    "turn-based": "card-rpg",
+    "turnbased": "card-rpg",
+    "srpg": "card-rpg",
+    "tactics": "card-rpg",
+    "td": "tower-defense",
+    "auto-battler": "tower-defense",
+    "autobattler": "tower-defense",
+    "auto-chess": "tower-defense",
+    "base-defense": "tower-defense",
+    "sim": "management",
+    "simulation": "management",
+    "tycoon": "management",
+    "city-builder": "management",
+    "factory": "management",
+    "colony-sim": "management",
+    "idle": "management",
+    "strategy": "management",
+    "survival": "survival-crafting",
+    "sandbox": "survival-crafting",
+    "crafting": "survival-crafting",
+    "open-world-survival": "survival-crafting",
+    "logic": "puzzle",
+    "match3": "puzzle",
+    "match-3": "puzzle",
+    "sokoban": "puzzle",
+    "casual": "puzzle",
+    "physics-puzzle": "puzzle",
+    "visual-novel": "narrative",
+    "vn": "narrative",
+    "avg": "narrative",
+    "adventure": "narrative",
+    "interactive-fiction": "narrative",
+    "walking-sim": "narrative",
+    "dating-sim": "narrative",
+    "pvp": "pvp-party",
+    "competitive": "pvp-party",
+    "moba": "pvp-party",
+    "fighting": "pvp-party",
+    "party": "pvp-party",
+    "co-op": "pvp-party",
+    "coop": "pvp-party",
+    "battle-royale": "pvp-party",
+    "sports": "pvp-party",
+    "racing": "pvp-party",
+}
+
+
+def normalize_genre(raw: Optional[str], default: str = "action") -> str:
+    """Normalize a genre string or alias to one of the 10 canonical VALID_GENRES."""
+    if not isinstance(raw, str):
+        return default
+    text = raw.strip().lower()
+    if not text:
+        return default
+    kebab = text.replace("_", "-").replace(" ", "-")
+    if text in VALID_GENRES:
+        return text
+    if kebab in VALID_GENRES:
+        return kebab
+    if text in GENRE_ALIASES:
+        return GENRE_ALIASES[text]
+    if kebab in GENRE_ALIASES:
+        return GENRE_ALIASES[kebab]
+    return default
+
 STEAM_EXTERNAL_ACTION_NOTICE: str = (
     "放行不等于批准。Steamworks、付 $100、开商店页、上传构建、报名 Next Fest、发售，"
     "均须「制作人 / 项目负责人（Owner）」逐次批准。"
@@ -272,7 +373,8 @@ def get_core_dims(
     if config and isinstance(config.get("core_dims"), Sequence) and not isinstance(config.get("core_dims"), str):
         core.extend(str(d) for d in config["core_dims"])
     if genre and rules and isinstance(rules.get("genres"), Mapping):
-        g_spec = rules["genres"].get(genre)
+        norm_genre = normalize_genre(str(genre))
+        g_spec = rules["genres"].get(norm_genre)
         if isinstance(g_spec, Mapping) and isinstance(g_spec.get("core_dims"), Sequence):
             for d in g_spec["core_dims"]:
                 if str(d) not in core:

@@ -31,6 +31,7 @@
 - **v1.1 统一视频管线**：一条命令录屏（桌面/引擎 `record` 或 Web `playtest_driver.mjs --record-video`，默认 H.264 `.mp4`，通用 30fps、打击感精测 60fps，保留 MPEG-4 / MPEG-2 `.mpg` 可选），单遍 O(1) 内存、零 NumPy 逐帧分析同出通用动态分卡（M1–M6，含 WCAG 光敏安全与 16×9 实测静止占比）与打击感分卡（E1–E8，含顿帧 / 震屏 / 音画同步与五条红线）；`score` / `gate` / `report` 加 `--video` 平滑回填方案 A，不传时与 v1.0 及全部 G1–G6 金样例 100% 一致。详见[指南第 14 章](游戏试玩评测指南.md#第-14-章--视频录制逐帧动态评测m1m6与打击感专项e1e8)。
 - **v1.2+ 改进方案与五仓交接**：评测不只给分数。`advise` 读本轮分数、发现台账、视频分卡和平台配置，先给出「可玩度（D1/D2/D4/D12）vs 好玩度（D3/D5/D6/D7/D8/D9/D10）」双轴定性诊断，再起草按 What-If 优先分排序的改进清单与 `design_prescription_handoff` 交接命令（传入 `--video` 时自动附带 `--playtest-video video-score.json --playtest-brief brief.json`）：必须先修、提分最快的项、逐维「问题与证据 → 怎么改 → 验收」、保持项和下一轮验证。主观维被 Bot 封顶时只建议真人校准并照实写 +0，未测维只建议补测。详见[指南第 8 章](游戏试玩评测指南.md#第-8-章--改进清单what-if-提分沙盘最短到门槛路径与跨仓桥接)。
 - **v1.4 实战精进**：`D5` 增加小败局样本贝叶斯收缩（仅在 `scored_runs >= 10`、`0 < deaths < 10` 且总胜率 ≥ 25% 时平滑，少跑或全灭零放宽）与四画像技巧梯度双子项；`D7` 识别实遇敌种（`enemy_archetypes_seen`）与局内升级/事件遥测，无额外遥测时保留原有 4.5 缺项封顶；`playtest_driver.mjs` 新增 `--record-audio auto|off` 自动探测 `window.__PLAYTEST_AUDIO_STREAM__` 按毫秒偏移混流同步声轨并补齐 `shift` / `1–9` / 常用动作键。
+- **v1.5 全品类覆盖与短局分档**：与 `game-design-guide` v1.2 100% 同名对齐 **10 大统一主干品类**（`action` / `platformer` / `shooter` / `card-rpg` / `tower-defense` / `management` / `survival-crafting` / `puzzle` / `narrative` / `pvp-party` + 60+ 别名自动归一），打通主评 `D4` 替代指标、`narrative` 默认 `D3`/`D8` 不适用自动重归一、10 品类视频防误杀/打击感模式、10 品类 `advise` 改法库与交互实验室页签；同时为 `D9` 补齐快节奏短局（15–75 秒）败局/胜局比例分档，既有 4 类与 14 套黄金 Fixture 保持 100% 数值兼容。
 
 ---
 
@@ -276,7 +277,7 @@
 
 | 顺序 | Skill | 职责 | 什么时候用 | 仓内路径 |
 |:---:|---|---|---|---|
-| **1** | **`game-playtest-brief`** | 锁定试玩简报：美术先行概念闸门、四品类替代指标与手感词、七档平台线、五仓去重路由 | 立项定靶、选品类与平台档、过概念闸门 | [`skills/game-playtest-brief/`](skills/game-playtest-brief/) |
+| **1** | **`game-playtest-brief`** | 锁定试玩简报：美术先行概念闸门、10 大统一品类替代指标与手感词、七档平台线、五仓去重路由 | 立项定靶、选品类与平台档、过概念闸门 | [`skills/game-playtest-brief/`](skills/game-playtest-brief/) |
 | **2** | **`game-playtest-run`** | 三层试玩采集只读证据：真实输入采样、画像与序贯停样、发现台账与盲玩记录 | 采样局记录、截图与遥测快照，校验 `runs.jsonl` | [`skills/game-playtest-run/`](skills/game-playtest-run/) |
 | **3** | **`game-playtest-eval`** | 方案 A 十三维与 D11A 六子锚点打分、带引证匿名复评取低、轮次退步告警、advise 排序改进方案与意见、What-If 到门槛路径 | 主评、合并、封顶分析与十节报告 | [`skills/game-playtest-eval/`](skills/game-playtest-eval/) |
 | **4** | **`game-playtest-gate`** | 七档平台线、否决项与 Steam S0/S1/S2 证据矩阵放行判断；缺证据记 `untested`，不把未测当通过 | 放行判闸、Steam 送审前检查、阈值变更审计 | [`skills/game-playtest-gate/`](skills/game-playtest-gate/) |

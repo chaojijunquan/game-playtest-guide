@@ -21,6 +21,7 @@ import math
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
+from playtest_eval import schema
 from playtest_eval import video_io
 
 # C-level sum-of-squares on 3.12+ (math.sumprod) avoids boxing every PCM sample;
@@ -268,16 +269,24 @@ def _clamp(val: float, lo: float, hi: float) -> float:
 
 def _resolve_hit_feel_mode(genre: str, hit_feel: str) -> Tuple[bool, str]:
     flag = (hit_feel or "auto").strip().lower()
-    g = (genre or "action").strip().lower()
+    g = schema.normalize_genre(genre, default="action")
     if flag == "off":
         return False, "off"
     if flag == "on":
         return True, "full"
-    if g == "action":
-        return True, "full"
-    if g == "card-rpg":
-        return True, "turnbased_four_beat"
-    return False, "not_applicable"
+    try:
+        modes = (schema.load_rules_json().get("hit_feel_eval") or {}).get("genre_modes") or {}
+        mode = str(modes.get(g, "full"))
+    except Exception:
+        if g in ("action", "platformer", "shooter", "survival-crafting", "pvp-party"):
+            mode = "full"
+        elif g in ("card-rpg", "tower-defense"):
+            mode = "turnbased_four_beat"
+        else:
+            mode = "not_applicable"
+    if mode in ("not_applicable", "off"):
+        return False, "not_applicable"
+    return True, mode
 
 
 def _parse_roi(

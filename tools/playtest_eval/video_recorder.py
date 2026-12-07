@@ -24,6 +24,7 @@ import sys
 import time
 from typing import Any, Dict, List, Optional, Sequence, Union
 
+from playtest_eval import schema
 from playtest_eval import video_io
 
 
@@ -54,10 +55,21 @@ class RecordingGuardError(video_io.VideoIOError):
 
 
 def default_fps_for_genre(genre: Optional[str] = None, hit_feel: Optional[str] = None) -> int:
-    """Select default capture FPS: 60fps for action/hit-feel precision, 30fps for general genres."""
-    g = (genre or "").strip().lower()
+    """Select default capture FPS from genre profile (60fps for action/platformer/shooter/pvp-party, 30fps otherwise)."""
     hf = (hit_feel or "auto").strip().lower()
-    if hf == "on" or g == "action":
+    if hf == "on":
+        return 60
+    if not genre:
+        return 30
+    g = schema.normalize_genre(genre, default="action")
+    try:
+        profiles = (schema.load_rules_json().get("video_dynamic_eval") or {}).get("genre_profiles") or {}
+        prof = profiles.get(g)
+        if isinstance(prof, dict) and prof.get("default_record_fps") is not None:
+            return int(prof["default_record_fps"])
+    except Exception:
+        pass
+    if g in ("action", "platformer", "shooter", "pvp-party"):
         return 60
     return 30
 

@@ -1,0 +1,20 @@
+{
+  "profile": "narrative",
+  "extends": "anchors-default",
+  "D4_substitute": {
+    "metric": "choice_consequence_foreshadow_rate",
+    "bands": {
+      "5": 0.9,
+      "4": 0.75,
+      "3": 0.6,
+      "2": 0.45
+    }
+  },
+  "default_not_applicable_dims": [
+    "D3",
+    "D8"
+  ],
+  "win_band": {
+    "mid_first_chapter_complete_min": 0.9
+  }
+}

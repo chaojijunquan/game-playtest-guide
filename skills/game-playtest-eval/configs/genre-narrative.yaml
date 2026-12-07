@@ -1,0 +1,35 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "narrative",
+  "zh": "剧情叙事 / 视觉小说 / 冒险互动",
+  "core_dims": [
+    "D1",
+    "D6",
+    "D9",
+    "D11B"
+  ],
+  "example_labels": [
+    "示例视觉小说",
+    "示例互动叙事"
+  ],
+  "win_band": {
+    "mid_first_chapter_complete_min": 0.9
+  },
+  "d4_substitute": {
+    "metric": "choice_consequence_foreshadow_rate",
+    "bands": {
+      "5": 0.9,
+      "4": 0.75,
+      "3": 0.6,
+      "2": 0.45
+    }
+  },
+  "default_not_applicable_dims": [
+    "D3",
+    "D8"
+  ],
+  "profiles_min_l1": [
+    "novice",
+    "mid"
+  ]
+}

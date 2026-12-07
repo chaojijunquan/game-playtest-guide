@@ -5,8 +5,9 @@
 Implements Seam 3 (DynamicScorer) for playtest_eval v1.1:
 - Single-source-of-truth weights, genre profiles, caps, and redlines loaded from
   `data/playtest-rules.v1.2.json` via `playtest_eval.schema.load_rules_json()`.
-- Track A: Cross-genre M1-M6 scorecard (25/20/20/15/10/10) with 4-genre adaptation
-  (`action`, `card-rpg`, `management`, `puzzle`) and honest `untested` renormalization when silent.
+- Track A: Cross-genre M1-M6 scorecard (25/20/20/15/10/10) with 10-genre adaptation
+  (`action`, `platformer`, `shooter`, `card-rpg`, `tower-defense`, `management`,
+  `survival-crafting`, `puzzle`, `narrative`, `pvp-party`) and honest `untested` renormalization when silent.
 - Track B: Action/combat E1-E8 scorecard following `round_to_half(0.5*avg(E1..E5) + 0.3*E7 + 0.2*E8)`
   with `E6` strictly independent, single-sample 3.5 cap, AI 4.5 cap, and Scheme A D3 4.0 Bot cap.
 - Safety & hit-feel redline finding drafts (`P0`/`P1`/`P2`/`B`) and Scheme A `evidence_patch`.
@@ -24,7 +25,7 @@ from playtest_eval import video_io
 
 
 SCHEMA_VERSION: str = "1.1"
-VALID_GENRES: Tuple[str, ...] = ("action", "card-rpg", "management", "puzzle")
+VALID_GENRES: Tuple[str, ...] = schema.VALID_GENRES
 
 # Required visual observation groups per dynamic metric (R2-P1-2): every group must have at
 # least one field present in track_a; otherwise the metric is honestly `untested`/None and
@@ -176,16 +177,7 @@ def _score_step(val: float, lo: float = 0.0, hi: float = 5.0) -> float:
 
 
 def _normalize_genre(raw: Optional[str]) -> str:
-    text = (raw or "action").strip().lower()
-    if text in VALID_GENRES:
-        return text
-    if text in ("card", "rpg", "turnbased", "turn-based"):
-        return "card-rpg"
-    if text in ("sim", "tycoon", "strategy", "idle"):
-        return "management"
-    if text in ("casual", "match3", "logic"):
-        return "puzzle"
-    return "action"
+    return schema.normalize_genre(raw, default="action")
 
 
 def _resolve_hit_feel_mode(
@@ -655,7 +647,7 @@ def _score_track_a_m1_m6(
                 m4_score = a4_cap_value
             m4_score = min(m4_score, a4_cap_value)
             m4_notes.append(
-                f"action 品类静止面积占比 {static_ratio * 100:.1f}% > {static_max * 100:.0f}%，触发 D11A·A4 {a4_cap_value:.1f} 硬封顶"
+                f"{genre} 品类静止面积占比 {static_ratio * 100:.1f}% > {static_max * 100:.0f}%，触发 D11A·A4 {a4_cap_value:.1f} 硬封顶"
             )
     else:
         # Non-action genres (card-rpg / management / puzzle): exempt from 40% action cap
@@ -1336,15 +1328,16 @@ def _collect_findings_and_bridges(
             }
         )
 
-    # 4. Action static_area_ratio > 0.40 -> P1 (A4 cap 3.0)
+    # 4. High-motion genre static_area_ratio > genre_limit -> P1 (A4 cap 3.0)
     if a4_meta.get("a4_cap_triggered"):
+        limit_pct = float(a4_meta.get("genre_limit") or 0.4) * 100.0
         drafts.append(
             {
                 "code": "VF-STATIC-AREA",
                 "severity": "P1",
                 "dimension": "D11A.A4/M4",
                 "verification": "machine_objective",
-                "title": f"action 品类静止面积占比 {float(a4_meta['static_area_ratio']) * 100:.1f}% > 40%，触发 A4 3.0 硬封顶",
+                "title": f"{genre} 品类静止面积占比 {float(a4_meta['static_area_ratio']) * 100:.1f}% > {limit_pct:.0f}%，触发 A4 3.0 硬封顶",
                 "evidence_ref": _make_ref(probe),
                 "blocking": False,
                 "remediation_bridge": "design-game",

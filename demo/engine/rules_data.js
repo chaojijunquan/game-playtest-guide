@@ -144,6 +144,74 @@ window.PLAYTEST_RULES = {
       "ui_overflow_max": 0
     }
   ],
+  "genre_aliases": {
+    "adventure": "narrative",
+    "arpg": "action",
+    "auto-battler": "tower-defense",
+    "auto-chess": "tower-defense",
+    "autobattler": "tower-defense",
+    "avg": "narrative",
+    "base-defense": "tower-defense",
+    "battle-royale": "pvp-party",
+    "beat-em-up": "action",
+    "bullet-heaven": "action",
+    "card": "card-rpg",
+    "casual": "puzzle",
+    "city-builder": "management",
+    "co-op": "pvp-party",
+    "colony-sim": "management",
+    "competitive": "pvp-party",
+    "coop": "pvp-party",
+    "crafting": "survival-crafting",
+    "dating-sim": "narrative",
+    "dbg": "card-rpg",
+    "deckbuilder": "card-rpg",
+    "extraction-shooter": "shooter",
+    "factory": "management",
+    "fighting": "pvp-party",
+    "fps": "shooter",
+    "hack-and-slash": "action",
+    "idle": "management",
+    "interactive-fiction": "narrative",
+    "jrpg": "card-rpg",
+    "logic": "puzzle",
+    "match-3": "puzzle",
+    "match3": "puzzle",
+    "metroidvania": "platformer",
+    "moba": "pvp-party",
+    "open-world-survival": "survival-crafting",
+    "parkour": "platformer",
+    "party": "pvp-party",
+    "physics-puzzle": "puzzle",
+    "precision-platformer": "platformer",
+    "pvp": "pvp-party",
+    "racing": "pvp-party",
+    "roguelike": "action",
+    "roguelite": "action",
+    "rpg": "card-rpg",
+    "sandbox": "survival-crafting",
+    "shmup": "shooter",
+    "shoot-em-up": "shooter",
+    "side-scroller": "platformer",
+    "sim": "management",
+    "simulation": "management",
+    "sokoban": "puzzle",
+    "sports": "pvp-party",
+    "srpg": "card-rpg",
+    "strategy": "management",
+    "survival": "survival-crafting",
+    "survivors": "action",
+    "tactics": "card-rpg",
+    "td": "tower-defense",
+    "tps": "shooter",
+    "turn-based": "card-rpg",
+    "turnbased": "card-rpg",
+    "twin-stick": "shooter",
+    "tycoon": "management",
+    "visual-novel": "narrative",
+    "vn": "narrative",
+    "walking-sim": "narrative"
+  },
   "genres": {
     "action": {
       "core_dims": [
@@ -217,6 +285,64 @@ window.PLAYTEST_RULES = {
         "mid_first_goal_min": 0.8
       }
     },
+    "narrative": {
+      "core_dims": [
+        "D1",
+        "D6",
+        "D9",
+        "D11B"
+      ],
+      "d4_substitute": {
+        "bands": {
+          "2": 0.45,
+          "3": 0.6,
+          "4": 0.75,
+          "5": 0.9
+        },
+        "metric": "choice_consequence_foreshadow_rate"
+      },
+      "default_not_applicable_dims": [
+        "D3",
+        "D8"
+      ],
+      "example_labels": [
+        "示例视觉小说",
+        "示例互动叙事"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid"
+      ],
+      "win_band": {
+        "mid_first_chapter_complete_min": 0.9
+      },
+      "zh": "剧情叙事 / 视觉小说 / 冒险互动"
+    },
+    "platformer": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D4",
+        "D5"
+      ],
+      "example_labels": [
+        "示例平台跳跃",
+        "示例银河城"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "serious",
+        "learning"
+      ],
+      "win_band": {
+        "attempt_5_min": 0.5,
+        "mid_first_clear_max": 0.45,
+        "mid_first_clear_min": 0.15,
+        "unfair_death_max": 0.05
+      },
+      "zh": "平台跳跃 / 银河城"
+    },
     "puzzle": {
       "core_dims": [
         "D1",
@@ -235,6 +361,109 @@ window.PLAYTEST_RULES = {
       "win_band": {
         "mid_first_level_clear_min": 0.85
       }
+    },
+    "pvp-party": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D5",
+        "D6"
+      ],
+      "example_labels": [
+        "示例派对乱斗",
+        "示例多人竞技"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "serious",
+        "learning"
+      ],
+      "win_band": {
+        "match_balance_winrate_max": 0.58,
+        "match_balance_winrate_min": 0.42,
+        "unfair_death_max": 0.05
+      },
+      "zh": "多人竞技 / 合作派对"
+    },
+    "shooter": {
+      "core_dims": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "example_labels": [
+        "示例俯视角射击",
+        "示例战术射击"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "serious",
+        "learning"
+      ],
+      "win_band": {
+        "attempt_5_min": 0.4,
+        "mid_first_clear_max": 0.35,
+        "mid_first_clear_min": 0.1,
+        "unfair_death_max": 0.05
+      },
+      "zh": "射击 / 战术对抗"
+    },
+    "survival-crafting": {
+      "core_dims": [
+        "D1",
+        "D6",
+        "D7",
+        "D10"
+      ],
+      "example_labels": [
+        "示例生存建造",
+        "示例沙盒探索"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "learning"
+      ],
+      "win_band": {
+        "mid_first_goal_min": 0.7,
+        "unfair_death_max": 0.08
+      },
+      "zh": "生存建造 / 沙盒探索"
+    },
+    "tower-defense": {
+      "core_dims": [
+        "D1",
+        "D5",
+        "D6",
+        "D9"
+      ],
+      "d4_substitute": {
+        "bands": {
+          "2": 0.5,
+          "3": 0.7,
+          "4": 0.85,
+          "5": 0.95
+        },
+        "metric": "wave_preview_and_counter_readability"
+      },
+      "example_labels": [
+        "示例路径塔防",
+        "示例自走棋"
+      ],
+      "profiles_min_l1": [
+        "novice",
+        "mid",
+        "learning"
+      ],
+      "win_band": {
+        "attempt_5_min": 0.6,
+        "gate_first_clear_max": 0.5,
+        "gate_first_clear_min": 0.2
+      },
+      "zh": "塔防 / 自走棋"
     }
   },
   "groups": {
@@ -283,7 +512,13 @@ window.PLAYTEST_RULES = {
       "action": "full",
       "card-rpg": "turnbased_four_beat",
       "management": "not_applicable",
-      "puzzle": "not_applicable"
+      "narrative": "not_applicable",
+      "platformer": "full",
+      "puzzle": "not_applicable",
+      "pvp-party": "full",
+      "shooter": "full",
+      "survival-crafting": "full",
+      "tower-defense": "turnbased_four_beat"
     },
     "independent_items": [
       "E6"
@@ -1110,6 +1345,26 @@ window.PLAYTEST_RULES = {
         "static_area_ratio_warn": 0.85,
         "windowed_anim_only": true
       },
+      "narrative": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 12.0,
+        "effective_anim_fps_low": 4.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.85,
+        "static_area_ratio_warn": 0.95,
+        "windowed_anim_only": true
+      },
+      "platformer": {
+        "a4_cap_on_exceed": 3.0,
+        "default_record_fps": 60,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.45,
+        "static_area_ratio_warn": 0.45,
+        "windowed_anim_only": false
+      },
       "puzzle": {
         "a4_cap_on_exceed": null,
         "default_record_fps": 30,
@@ -1118,6 +1373,46 @@ window.PLAYTEST_RULES = {
         "effective_anim_fps_low_cap": 2.5,
         "static_area_ratio_max": 0.75,
         "static_area_ratio_warn": 0.9,
+        "windowed_anim_only": true
+      },
+      "pvp-party": {
+        "a4_cap_on_exceed": 3.0,
+        "default_record_fps": 60,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.45,
+        "static_area_ratio_warn": 0.45,
+        "windowed_anim_only": false
+      },
+      "shooter": {
+        "a4_cap_on_exceed": 3.0,
+        "default_record_fps": 60,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.4,
+        "static_area_ratio_warn": 0.4,
+        "windowed_anim_only": false
+      },
+      "survival-crafting": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 20.0,
+        "effective_anim_fps_low": 6.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.55,
+        "static_area_ratio_warn": 0.75,
+        "windowed_anim_only": false
+      },
+      "tower-defense": {
+        "a4_cap_on_exceed": null,
+        "default_record_fps": 30,
+        "effective_anim_fps_good": 18.0,
+        "effective_anim_fps_low": 6.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "static_area_ratio_max": 0.6,
+        "static_area_ratio_warn": 0.75,
         "windowed_anim_only": true
       }
     },

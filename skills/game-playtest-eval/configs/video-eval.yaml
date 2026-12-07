@@ -154,9 +154,39 @@
         "windowed_anim_only": false,
         "default_record_fps": 60
       },
+      "platformer": {
+        "static_area_ratio_max": 0.45,
+        "static_area_ratio_warn": 0.45,
+        "a4_cap_on_exceed": 3.0,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": false,
+        "default_record_fps": 60
+      },
+      "shooter": {
+        "static_area_ratio_max": 0.4,
+        "static_area_ratio_warn": 0.4,
+        "a4_cap_on_exceed": 3.0,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": false,
+        "default_record_fps": 60
+      },
       "card-rpg": {
         "static_area_ratio_max": 0.65,
         "static_area_ratio_warn": 0.8,
+        "a4_cap_on_exceed": null,
+        "effective_anim_fps_good": 18.0,
+        "effective_anim_fps_low": 6.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": true,
+        "default_record_fps": 30
+      },
+      "tower-defense": {
+        "static_area_ratio_max": 0.6,
+        "static_area_ratio_warn": 0.75,
         "a4_cap_on_exceed": null,
         "effective_anim_fps_good": 18.0,
         "effective_anim_fps_low": 6.0,
@@ -174,6 +204,16 @@
         "windowed_anim_only": true,
         "default_record_fps": 30
       },
+      "survival-crafting": {
+        "static_area_ratio_max": 0.55,
+        "static_area_ratio_warn": 0.75,
+        "a4_cap_on_exceed": null,
+        "effective_anim_fps_good": 20.0,
+        "effective_anim_fps_low": 6.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": false,
+        "default_record_fps": 30
+      },
       "puzzle": {
         "static_area_ratio_max": 0.75,
         "static_area_ratio_warn": 0.9,
@@ -183,6 +223,26 @@
         "effective_anim_fps_low_cap": 2.5,
         "windowed_anim_only": true,
         "default_record_fps": 30
+      },
+      "narrative": {
+        "static_area_ratio_max": 0.85,
+        "static_area_ratio_warn": 0.95,
+        "a4_cap_on_exceed": null,
+        "effective_anim_fps_good": 12.0,
+        "effective_anim_fps_low": 4.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": true,
+        "default_record_fps": 30
+      },
+      "pvp-party": {
+        "static_area_ratio_max": 0.45,
+        "static_area_ratio_warn": 0.45,
+        "a4_cap_on_exceed": 3.0,
+        "effective_anim_fps_good": 24.0,
+        "effective_anim_fps_low": 8.0,
+        "effective_anim_fps_low_cap": 2.5,
+        "windowed_anim_only": false,
+        "default_record_fps": 60
       }
     }
   },
@@ -239,9 +299,15 @@
     },
     "genre_modes": {
       "action": "full",
+      "platformer": "full",
+      "shooter": "full",
       "card-rpg": "turnbased_four_beat",
+      "tower-defense": "turnbased_four_beat",
       "management": "not_applicable",
-      "puzzle": "not_applicable"
+      "survival-crafting": "full",
+      "puzzle": "not_applicable",
+      "narrative": "not_applicable",
+      "pvp-party": "full"
     },
     "turnbased_optional_items": [
       "E3",

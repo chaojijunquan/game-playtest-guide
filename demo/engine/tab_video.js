@@ -2,12 +2,13 @@
 (function (global) {
   "use strict";
   if (!global.PlaytestTabs || !global.LabUI || !global.LabState) return;
-  var UI = global.LabUI, LS = global.LabState, doc = global.document;
+  var UI = global.LabUI, LS = global.LabState, doc = global.document, el = UI.el;
   var R = global.PLAYTEST_RULES || {}, VDE = R.video_dynamic_eval || {}, HFE = R.hit_feel_eval || {};
-  var GENRES = [{ value: "action", label: "动作" }, { value: "card-rpg", label: "卡牌" }, { value: "management", label: "经营" }, { value: "puzzle", label: "解谜" }];
+  var G_LBL = { action: "动作", platformer: "平台", shooter: "射击", "card-rpg": "卡牌", "tower-defense": "塔防", management: "经营", "survival-crafting": "生存", puzzle: "解谜", narrative: "叙事", "pvp-party": "竞技" };
+  var GENRES = Object.keys(G_LBL).filter(function (k) { return !VDE.genre_profiles || VDE.genre_profiles[k]; }).map(function (k) { return { value: k, label: G_LBL[k] }; });
 
   function roundHalfUp(v, d) {
-    if (v === null || v === undefined || !isFinite(Number(v))) return null;
+    if (v == null || !isFinite(Number(v))) return null;
     var dd = d === undefined ? 2 : d;
     if (dd >= 6) return Number(v);
     var x = Number(v), s = Math.abs(x).toFixed(6), dot = s.indexOf(".");
@@ -21,15 +22,14 @@
     var out = Number(fp ? ip + "." + fp : ip);
     return x < 0 ? -out : out;
   }
-  function roundToHalf(v) { return (v === null || v === undefined || !isFinite(Number(v))) ? null : roundHalfUp(Number(v) * 2, 0) / 2; }
+  function roundToHalf(v) { return (v == null || !isFinite(Number(v))) ? null : roundHalfUp(Number(v) * 2, 0) / 2; }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
-  function fmt(v, d) { return (v === null || v === undefined || !isFinite(Number(v))) ? "未测" : Number(v).toFixed(d === undefined ? 1 : d); }
+  function fmt(v, d) { return (v == null || !isFinite(Number(v))) ? "未测" : Number(v).toFixed(d === undefined ? 1 : d); }
   function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
   function num(v, dflt) { var n = Number(v); return isFinite(n) ? n : (dflt || 0); }
 
   var SAMPLES = (global.VideoCharts && global.VideoCharts.demoSamples) || {};
 
-  // Faithful port of video_scorer.score_video_probe (M1-M6 + E1-E8 + evidence_patch).
   function scoreProbe(probe, opts) {
     var o = opts || {};
     var ta = probe.track_a || {}, tb = probe.track_b || {}, au = ta.audio || {};
@@ -94,7 +94,6 @@
     var a4Rule = gp.a4_cap_on_exceed;
     var a4Cap = false, a4CapVal = null, exempt = false, m4 = null;
     if (!hasSr) {
-      // missing/invalid obs stays untested
     } else if (a4Rule !== null && a4Rule !== undefined) {
       if (staticRatio <= staticMax) m4 = staticRatio <= 0.25 ? 5.0 : 4.5;
       else {
@@ -225,7 +224,7 @@
     if (freezeFault || blackFault) drafts.push({ code: "VF-FREEZE-BLACK", severity: "B", title: "冻帧/黑屏，触发 D12 阻断" });
     else if (stillExempt) drafts.push({ code: "VF-STILL-SCREEN-CANDIDATE", severity: "P2", title: "纯静止画面（静态候选）" });
     if (overexp > ovLim) drafts.push({ code: "VF-OVEREXPOSED", severity: "P1", title: "过曝 p95=" + Math.round(overexp * 100) + "% > 35%" });
-    if (a4Cap) drafts.push({ code: "VF-STATIC-AREA", severity: "P1", title: "静止占比 " + (staticRatio * 100).toFixed(1) + "% > 40%，A4 封顶" });
+    if (a4Cap) drafts.push({ code: "VF-STATIC-AREA", severity: "P1", title: "静止占比 " + (staticRatio * 100).toFixed(1) + "% > " + Math.round(staticMax * 100) + "%，A4 封顶" });
     if (hfApp && (num(tb.max_hitstop_ms) > num(hrl.hitstop_max_ms, 120) || num(tb.hitstop_rolling_max_ms_per_s) > num(hrl.hitstop_rolling_ms_per_s, 300))) drafts.push({ code: "VF-HITSTOP-EXCEED", severity: "P1", title: "顿帧超红线" });
     if (hfApp && eItems.E8.score !== null && eItems.E8.score <= 3.5) drafts.push({ code: "VF-ACCESSIBILITY-MISSING", severity: "P2", title: "缺减震/减闪证据" });
 
@@ -341,14 +340,14 @@
   function buildControls(host) {
     host.textContent = "";
     V.genreSeg = UI.seg({ label: "品类（防误杀）", options: GENRES, value: S.genre, testId: "video-genre-seg", onChange: function (g) {
-      if (S.imported && S.imported.kind === "score") { S.feedback = "分数卡无逐帧数据；换品类请导入探针"; renderAll(); return; }
+      if (S.imported && S.imported.kind === "score") { S.feedback = "分数卡无逐帧数据；换品类请导探针"; renderAll(); return; }
       S.genre = g; S.feedback = ""; renderAll();
     } });
     V.calToggle = UI.toggle({ label: "真人校准（预览试算·不写账本）", checked: S.calibrated, testId: "video-cal-toggle", onChange: function (v) {
-      if (S.imported && S.imported.kind === "score") { S.feedback = "分数卡按导入时校准展示；预览仅作用于重算"; renderAll(); return; }
+      if (S.imported && S.imported.kind === "score") { S.feedback = "分数卡按导入校准展示；重算需导探针"; renderAll(); return; }
       S.calibrated = v; S.feedback = ""; renderAll();
     } });
-    var fileInput = UI.el("input", { type: "file", accept: ".json,application/json", "data-test": "video-import-file", style: "width:100%;font-size:12px" });
+    var fileInput = el("input", { type: "file", accept: ".json,application/json", "data-test": "video-import-file", style: "width:100%;font-size:12px" });
     fileInput.addEventListener("change", function () {
       var f = fileInput.files && fileInput.files[0];
       if (!f) return;
@@ -356,29 +355,24 @@
       rd.onload = function () {
         try {
           var norm = normalizeImported(JSON.parse(String(rd.result || "{}")));
-          if (norm && norm.kind === "score") {
-            S.imported = norm; S.feedback = "已导入分数卡：" + norm.view.source_video;
-          } else if (norm && norm.kind === "probe") {
-            S.imported = norm; S.genre = norm.genre; S.calibrated = false;
-            S.feedback = "已导入探针：" + norm.source;
-          } else {
-            S.feedback = "JSON 不匹配 video-probe/score";
-          }
+          if (norm && norm.kind === "score") { S.imported = norm; S.feedback = "已导入分数卡：" + norm.view.source_video; }
+          else if (norm && norm.kind === "probe") { S.imported = norm; S.genre = norm.genre; S.calibrated = false; S.feedback = "已导入探针：" + norm.source; }
+          else S.feedback = "JSON 不匹配 video-probe/score";
         } catch (err) { S.feedback = "JSON 解析失败：" + String(err.message || err); }
         renderAll();
       };
       rd.readAsText(f, "utf-8");
     });
-    V.feedbackEl = UI.el("div", { class: "vd-fb", "data-test": "video-feedback" });
+    V.feedbackEl = el("div", { class: "vd-fb", "data-test": "video-feedback" });
     host.appendChild(UI.card({
       title: "视频动态 · 参数与导入",
       body: [
         V.genreSeg, V.calToggle,
-        UI.el("div", { class: "ctl" }, [UI.el("label", null, "导入 video-probe/score JSON"), fileInput]),
-        UI.el("div", { class: "card-actions" }, [
-          UI.el("button", { type: "button", class: "btn", "data-test": "video-apply-score", onclick: applyBackfillToLab }, "一键回写 ③A4 与 ④D3"),
-          UI.el("button", { type: "button", class: "btn", onclick: function () { global.__PLAYTEST_LAB__.setTab("art"); } }, "③ 美术"),
-          UI.el("button", { type: "button", class: "btn", onclick: function () { global.__PLAYTEST_LAB__.setTab("score"); } }, "④ 方案 A")
+        el("div", { class: "ctl" }, [el("label", null, "导入 video-probe/score JSON"), fileInput]),
+        el("div", { class: "card-actions" }, [
+          el("button", { type: "button", class: "btn", "data-test": "video-apply-score", onclick: applyBackfillToLab }, "一键回写 ③A4 与 ④D3"),
+          el("button", { type: "button", class: "btn", onclick: function () { global.__PLAYTEST_LAB__.setTab("art"); } }, "③ 美术"),
+          el("button", { type: "button", class: "btn", onclick: function () { global.__PLAYTEST_LAB__.setTab("score"); } }, "④ 方案 A")
         ]),
         V.feedbackEl
       ]
@@ -387,34 +381,30 @@
 
   function buildStage(host) {
     host.textContent = "";
-    host.appendChild(UI.el("div", { class: "tabpanel-head" }, [
-      UI.el("h2", null, "⑨ 视频动态评测（M1–M6）× 打击感取证（E1–E8）"),
-      UI.el("p", null, "热图、波形、双分卡与回填。")
-    ]));
-    V.srcLabel = UI.el("span", { class: "rule-badge", "data-test": "video-source-label" });
-    V.kpiDyn = UI.el("div", { class: "vd-kpi-num", "data-test": "video-dyn-score" });
-    V.kpiHf = UI.el("div", { class: "vd-kpi-num", "data-test": "video-hf-score" });
-    V.hfBadgeHost = UI.el("div");
-    V.kpiD3 = UI.el("div", { class: "vd-kpi-num", "data-test": "video-d3-suggested" });
-    V.kpiA4 = UI.el("div", { class: "vd-kpi-num", "data-test": "video-a4-cap" });
+    host.appendChild(el("div", { class: "tabpanel-head" }, [el("h2", null, "⑨ 视频动态评测（M1–M6）× 打击感取证（E1–E8）"), el("p", null, "热图、波形、双分卡与回填。")]));
+    V.srcLabel = el("span", { class: "rule-badge", "data-test": "video-source-label" });
+    V.kpiDyn = el("div", { class: "vd-kpi-num", "data-test": "video-dyn-score" });
+    V.kpiHf = el("div", { class: "vd-kpi-num", "data-test": "video-hf-score" });
+    V.hfBadgeHost = el("div");
+    V.kpiD3 = el("div", { class: "vd-kpi-num", "data-test": "video-d3-suggested" });
+    V.kpiA4 = el("div", { class: "vd-kpi-num", "data-test": "video-a4-cap" });
+    var kpi = function (lbl, kids) { return el("div", { class: "vd-kpi" }, [el("div", { class: "vd-kpi-lbl" }, lbl)].concat(kids)); };
     host.appendChild(UI.card({
       title: "双分卡与回填总览", badge: V.srcLabel,
-      body: UI.el("div", { class: "vd-grid" }, [
-        UI.el("div", { class: "vd-kpi" }, [UI.el("div", { class: "vd-kpi-lbl" }, "M1–M6 动态加权分"), V.kpiDyn]),
-        UI.el("div", { class: "vd-kpi" }, [UI.el("div", { class: "vd-kpi-lbl" }, "E1–E8 综合分（E6 独立）"), V.kpiHf, V.hfBadgeHost]),
-        UI.el("div", { class: "vd-kpi" }, [UI.el("div", { class: "vd-kpi-lbl" }, "回填 ④ D3 建议分"), V.kpiD3]),
-        UI.el("div", { class: "vd-kpi" }, [UI.el("div", { class: "vd-kpi-lbl" }, "回填 ③ A4 静止占比"), V.kpiA4])
+      body: el("div", { class: "vd-grid" }, [
+        kpi("M1–M6 动态加权分", [V.kpiDyn]), kpi("E1–E8 综合分（E6 独立）", [V.kpiHf, V.hfBadgeHost]),
+        kpi("回填 ④ D3 建议分", [V.kpiD3]), kpi("回填 ③ A4 静止占比", [V.kpiA4])
       ])
     }));
-    V.heatmapHost = UI.el("div", { "data-test": "video-heatmap" });
-    V.waveHost = UI.el("div", { "data-test": "video-waveforms" });
+    V.heatmapHost = el("div", { "data-test": "video-heatmap" });
+    V.waveHost = el("div", { "data-test": "video-waveforms" });
     host.appendChild(UI.card({ title: "16×9 动静热图（M4 static_area_ratio）", body: V.heatmapHost }));
     host.appendChild(UI.card({ title: "四轨逐帧波形（运动/闪白/震屏/音强）", body: V.waveHost }));
-    V.mTableHost = UI.el("div", { class: "tbl-wrap", "data-test": "video-m-table" });
-    V.eTableHost = UI.el("div", { class: "tbl-wrap", "data-test": "video-e-table" });
+    V.mTableHost = el("div", { class: "tbl-wrap", "data-test": "video-m-table" });
+    V.eTableHost = el("div", { class: "tbl-wrap", "data-test": "video-e-table" });
     host.appendChild(UI.card({ title: "轨道 A · 通用动态分卡（M1–M6）", body: V.mTableHost }));
     host.appendChild(UI.card({ title: "轨道 B · 打击感分卡（E1–E8）", body: V.eTableHost }));
-    V.draftsHost = UI.el("div", { "data-test": "video-drafts" });
+    V.draftsHost = el("div", { "data-test": "video-drafts" });
     host.appendChild(UI.card({ title: "红线草稿与整改桥接", body: V.draftsHost }));
   }
 
@@ -464,9 +454,9 @@
 
     V.draftsHost.textContent = "";
     var drafts = ev.findings_drafts || [];
-    if (!drafts.length) V.draftsHost.appendChild(UI.el("p", { class: "card-sub", style: "margin:0" }, "无红线违例草稿；机器指标处于安全区间。"));
+    if (!drafts.length) V.draftsHost.appendChild(el("p", { class: "card-sub", style: "margin:0" }, "无红线违例草稿；机器指标处于安全区间。"));
     else drafts.forEach(function (d) {
-      V.draftsHost.appendChild(UI.el("div", { class: "vd-draft" }, [UI.statusBadge(d.severity === "P0" || d.severity === "B" ? "fail" : "warning", { label: d.severity }), UI.el("code", null, d.code), UI.el("span", null, d.title)]));
+      V.draftsHost.appendChild(el("div", { class: "vd-draft" }, [UI.statusBadge(d.severity === "P0" || d.severity === "B" ? "fail" : "warning", { label: d.severity }), el("code", null, d.code), el("span", null, d.title)]));
     });
   }
 

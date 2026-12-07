@@ -1,0 +1,27 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "platformer",
+  "zh": "平台跳跃 / 银河城",
+  "core_dims": [
+    "D1",
+    "D2",
+    "D4",
+    "D5"
+  ],
+  "example_labels": [
+    "示例平台跳跃",
+    "示例银河城"
+  ],
+  "win_band": {
+    "mid_first_clear_min": 0.15,
+    "mid_first_clear_max": 0.45,
+    "attempt_5_min": 0.5,
+    "unfair_death_max": 0.05
+  },
+  "profiles_min_l1": [
+    "novice",
+    "mid",
+    "serious",
+    "learning"
+  ]
+}

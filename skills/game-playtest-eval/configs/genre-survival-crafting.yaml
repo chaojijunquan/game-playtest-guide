@@ -1,0 +1,24 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "survival-crafting",
+  "zh": "生存建造 / 沙盒探索",
+  "core_dims": [
+    "D1",
+    "D6",
+    "D7",
+    "D10"
+  ],
+  "example_labels": [
+    "示例生存建造",
+    "示例沙盒探索"
+  ],
+  "win_band": {
+    "mid_first_goal_min": 0.7,
+    "unfair_death_max": 0.08
+  },
+  "profiles_min_l1": [
+    "novice",
+    "mid",
+    "learning"
+  ]
+}

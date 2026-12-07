@@ -35,6 +35,7 @@ from .schema import (
     WEIGHTS_SCHEME_A,
     get_core_dims,
     load_rules_json,
+    normalize_genre,
     round_half_up,
     round_to_half,
 )
@@ -1487,7 +1488,8 @@ def score_evaluation(
 
     rules = load_rules_json()
     scoring_version = str(cfg.get("scoring_version") or SCORING_VERSION_SCHEME_A)
-    genre = cfg.get("genre") or anc.get("profile")
+    raw_genre = cfg.get("genre") or anc.get("profile")
+    genre = normalize_genre(str(raw_genre)) if raw_genre else None
     gate_cfg = cfg.get("gate") if isinstance(cfg.get("gate"), Mapping) else {}
     min_reviewers = int(gate_cfg.get("human_calibration_min_reviewers", 3))
     target_round = next(
@@ -1513,6 +1515,36 @@ def score_evaluation(
     not_applicable: List[str] = []
     if isinstance(gate_cfg.get("not_applicable"), Sequence) and not isinstance(gate_cfg.get("not_applicable"), str):
         not_applicable.extend(str(d) for d in gate_cfg["not_applicable"])
+
+    # Auto-exclude genre default_not_applicable_dims (e.g., narrative D3/D8) unless explicitly scored or video-applicable
+    default_na_dims: List[str] = []
+    g_rules_spec = (rules.get("genres") or {}).get(genre) if genre and isinstance(rules.get("genres"), Mapping) else None
+    for src_map in (g_rules_spec, cfg, anc):
+        if isinstance(src_map, Mapping):
+            dna = src_map.get("default_not_applicable_dims")
+            if isinstance(dna, Sequence) and not isinstance(dna, str):
+                for item in dna:
+                    s_item = str(item)
+                    if s_item not in default_na_dims:
+                        default_na_dims.append(s_item)
+    video_hit_applicable = bool(
+        isinstance(video_eval, Mapping)
+        and isinstance(video_eval.get("hit_feel_scorecard"), Mapping)
+        and video_eval["hit_feel_scorecard"].get("applicable") is True
+    )
+    for d_na in default_na_dims:
+        if d_na in not_applicable:
+            continue
+        has_ev_score = (
+            d_na in ev_dims
+            and isinstance(ev_dims[d_na], Mapping)
+            and _as_float(ev_dims[d_na].get("score")) is not None
+        )
+        if has_ev_score:
+            continue
+        if d_na == "D3" and video_hit_applicable:
+            continue
+        not_applicable.append(d_na)
 
     dim_results: Dict[str, Dict[str, Any]] = {}
 
@@ -1618,7 +1650,7 @@ def score_evaluation(
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D3")
     v_d3 = v_dim_ev.get("D3") if isinstance(v_dim_ev.get("D3"), Mapping) else None
     d3_from_video = False
-    if ev_s is None and v_d3 is not None and v_d3.get("suggested_score") is not None:
+    if ev_s is None and "D3" not in not_applicable and v_d3 is not None and v_d3.get("suggested_score") is not None:
         raw_v_d3 = v_d3.get("raw_hit_feel_composite")
         ev_s = _as_float(raw_v_d3) if raw_v_d3 is not None else _as_float(v_d3.get("suggested_score"))
         d3_from_video = ev_s is not None
@@ -1652,7 +1684,35 @@ def score_evaluation(
     d4_anc = anc_dims.get("D4", {}) if isinstance(anc_dims, Mapping) else {}
     d4_auto: Optional[float] = None
     d4_notes: List[str] = []
-    if genre == "card-rpg" or "D4_substitute" in anc:
+    if genre == "tower-defense":
+        sub_spec = anc.get("D4_substitute") or (
+            (g_rules_spec.get("d4_substitute") if isinstance(g_rules_spec, Mapping) else None) or {}
+        )
+        metric_name = sub_spec.get("metric", "wave_preview_and_counter_readability")
+        v, _, _, _ = _extract_evidence_metric(
+            ev_metrics, (metric_name, "wave_preview_and_counter_readability", "enemy_intent_visible_rate")
+        )
+        fv = _as_float(v)
+        if fv is not None:
+            d4_auto = _score_band_higher_better(
+                fv, sub_spec.get("bands", {"5": 0.95, "4": 0.85, "3": 0.70, "2": 0.50})
+            )
+            d4_notes.append(f"手工替代指标 {metric_name}={fv:.2f}（{d4_auto:.0f}分档）")
+    elif genre == "narrative":
+        sub_spec = anc.get("D4_substitute") or (
+            (g_rules_spec.get("d4_substitute") if isinstance(g_rules_spec, Mapping) else None) or {}
+        )
+        metric_name = sub_spec.get("metric", "choice_consequence_foreshadow_rate")
+        v, _, _, _ = _extract_evidence_metric(
+            ev_metrics, (metric_name, "choice_consequence_foreshadow_rate", "foreshadow_readability_rate")
+        )
+        fv = _as_float(v)
+        if fv is not None:
+            d4_auto = _score_band_higher_better(
+                fv, sub_spec.get("bands", {"5": 0.90, "4": 0.75, "3": 0.60, "2": 0.45})
+            )
+            d4_notes.append(f"手工替代指标 {metric_name}={fv:.2f}（{d4_auto:.0f}分档）")
+    elif genre == "card-rpg" or "D4_substitute" in anc:
         sub_spec = anc.get("D4_substitute", {})
         metric_name = sub_spec.get("metric", "enemy_intent_visible_rate")
         v, _, _, _ = _extract_evidence_metric(ev_metrics, (metric_name, "intent_visibility_rate"))
@@ -1895,10 +1955,21 @@ def score_evaluation(
     d9_auto: Optional[float] = None
     d9_notes: List[str] = []
     loss_p25 = _as_float(summary.get("loss_duration_p25_s"))
+    win_p50 = _as_float(summary.get("win_duration_p50_s"))
+    if win_p50 is None:
+        v_ts, _, _, _ = _extract_evidence_metric(ev_metrics, ("target_session_s",))
+        win_p50 = _as_float(v_ts)
     if loss_p25 is not None:
-        d9_auto = _score_band_higher_better(loss_p25, {"5": 90, "4": 60, "3": 35, "2": 15})
-        d9_missing = _as_float(summary.get("win_duration_p50_s")) is None
-        d9_notes.append(f"败局时长 P25={loss_p25:.1f}s（{d9_auto:.0f}分档）")
+        d9_missing = win_p50 is None
+        if win_p50 is not None and 15.0 <= win_p50 <= 75.0:
+            ratio = loss_p25 / win_p50
+            d9_auto = _score_band_higher_better(ratio, {"5": 0.75, "4": 0.60, "3": 0.40, "2": 0.25})
+            d9_notes.append(
+                f"短局比例分档：败局时长 P25={loss_p25:.1f}s / 胜局 P50={win_p50:.1f}s（占比 {ratio:.0%}，{d9_auto:.0f}分档）"
+            )
+        else:
+            d9_auto = _score_band_higher_better(loss_p25, {"5": 90, "4": 60, "3": 35, "2": 15})
+            d9_notes.append(f"败局时长 P25={loss_p25:.1f}s（{d9_auto:.0f}分档）")
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D9")
     d9_raw = ev_s if ev_s is not None else d9_auto
     d9_ev = _get_ev_level("D9", "E3" if d9_auto is not None else "E0")
@@ -2174,7 +2245,8 @@ def evaluate_payload(
     )
 
     # Determine core dims & not_applicable
-    genre = payload.get("genre")
+    raw_genre = payload.get("genre")
+    genre = normalize_genre(str(raw_genre)) if raw_genre else None
     core_dims = get_core_dims(rules_dict, genre=genre) if genre else ("D1", "D2", "D11A", "D12")
     raw_na = payload.get("not_applicable") or []
     na_list = [str(d) for d in raw_na] if isinstance(raw_na, Sequence) and not isinstance(raw_na, str) else []
@@ -2185,6 +2257,23 @@ def evaluate_payload(
             if isinstance(d_entry, Mapping) and d_entry.get("not_applicable") is True:
                 if str(d_name) not in na_list:
                     na_list.append(str(d_name))
+
+    if genre and isinstance(rules_dict.get("genres"), Mapping):
+        g_spec_p = rules_dict["genres"].get(genre)
+        if isinstance(g_spec_p, Mapping) and isinstance(g_spec_p.get("default_not_applicable_dims"), Sequence):
+            for d_na in g_spec_p["default_not_applicable_dims"]:
+                d_str = str(d_na)
+                if d_str in na_list:
+                    continue
+                entry_p = dims_in.get(d_str) if isinstance(dims_in, Mapping) else None
+                has_score_p = False
+                if isinstance(entry_p, Mapping):
+                    ev_p = str(entry_p.get("evidence_level") or entry_p.get("evidence") or "").upper()
+                    has_score_p = (_as_float(entry_p.get("score")) is not None) and (ev_p != "E0")
+                elif entry_p is not None:
+                    has_score_p = _as_float(entry_p) is not None
+                if not has_score_p:
+                    na_list.append(d_str)
 
     ev_obj = payload.get("evidence") if isinstance(payload.get("evidence"), Mapping) else None
     metrics_obj = payload.get("metrics") if isinstance(payload.get("metrics"), Mapping) else None

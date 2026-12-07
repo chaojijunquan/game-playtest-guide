@@ -1,0 +1,26 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "pvp-party",
+  "zh": "多人竞技 / 合作派对",
+  "core_dims": [
+    "D1",
+    "D2",
+    "D5",
+    "D6"
+  ],
+  "example_labels": [
+    "示例派对乱斗",
+    "示例多人竞技"
+  ],
+  "win_band": {
+    "match_balance_winrate_min": 0.42,
+    "match_balance_winrate_max": 0.58,
+    "unfair_death_max": 0.05
+  },
+  "profiles_min_l1": [
+    "novice",
+    "mid",
+    "serious",
+    "learning"
+  ]
+}

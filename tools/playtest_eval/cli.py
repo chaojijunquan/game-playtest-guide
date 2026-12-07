@@ -22,8 +22,10 @@ from .review import merge_review, pack_review
 from .runtime_ops import guard_memory, probe_target, sequential_check
 from .schema import (
     D11A_SUB_WEIGHTS,
+    VALID_GENRES,
     WEIGHTS_SCHEME_A,
     combine_statuses,
+    normalize_genre,
     round_half_up,
 )
 from .scorer import evaluate_payload, score_evaluation
@@ -255,7 +257,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
     p_ad.add_argument("--video", default=None, help="Optional video-score.json to sharpen hit-feel/dynamic advice.")
     p_ad.add_argument("--gate", default=None, help="Optional gate result JSON (computed from --config when omitted).")
-    p_ad.add_argument("--genre", default=None, help="Genre profile (action/card-rpg/management/puzzle).")
+    p_ad.add_argument("--genre", default=None, help=f"Genre profile ({'/'.join(VALID_GENRES)} or alias).")
     p_ad.add_argument("--quality-bar", type=float, default=4.0, help="Advise on any dimension below this bar (default 4.0).")
     p_ad.add_argument("--max-items", type=int, default=15, help="Maximum ranked items to keep (default 15).")
 
@@ -339,7 +341,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rc.add_argument("--out", required=True, help="Output video path (.mp4 or .mpg).")
     p_rc.add_argument("--duration", type=float, default=30.0, help="Recording duration in seconds (default 30).")
     p_rc.add_argument("--fps", type=int, default=None, help="Capture frame rate (default 60 action / 30 general).")
-    p_rc.add_argument("--genre", default=None, help="Optional genre hint for default FPS (action/card-rpg/management/puzzle).")
+    p_rc.add_argument("--genre", default=None, help=f"Optional genre hint for default FPS ({'/'.join(VALID_GENRES)} or alias).")
     p_rc.add_argument("--source", choices=("auto", "desktop", "window"), default="auto", help="Capture source mode.")
     p_rc.add_argument("--window", "--window-title", dest="window_title", default=None, help="Target window title.")
     p_rc.add_argument(
@@ -368,7 +370,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_vp.add_argument("--out-dir", default=None, help="Output directory for video-probe.json, timeline.csv, events, sheets.")
     p_vp.add_argument("--out", default=None, help="Optional single JSON output path when --out-dir is omitted.")
-    p_vp.add_argument("--genre", default="action", help="Game genre (action/card-rpg/management/puzzle/simulation).")
+    p_vp.add_argument("--genre", default="action", help=f"Game genre ({'/'.join(VALID_GENRES)} or alias).")
     p_vp.add_argument("--mode", choices=("auto", "general", "hitfeel"), default="auto", help="Analysis track mode.")
     p_vp.add_argument("--hit-feel", dest="hit_feel", choices=("auto", "on", "off"), default=None, help="Hit-feel track toggle.")
     p_vp.add_argument("--fps", type=float, default=None, help="Optional decode FPS override.")
@@ -395,7 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_vs.add_argument("out_pos", nargs="?", default=None, help="Optional output video-score.json path.")
     p_vs.add_argument("--probe", dest="probe_opt", default=None, help="Input video-probe.json file (named alias).")
     p_vs.add_argument("--out", dest="out_opt", default=None, help="Output video-score.json path (named alias).")
-    p_vs.add_argument("--genre", default=None, help="Genre profile (action/card-rpg/management/puzzle/simulation).")
+    p_vs.add_argument("--genre", default=None, help=f"Genre profile ({'/'.join(VALID_GENRES)} or alias).")
     p_vs.add_argument("--hit-feel", dest="hit_feel", choices=("auto", "on", "off"), default=None, help="Hit-feel mode toggle.")
     p_vs.add_argument("--runs", default=None, help="Optional runs.jsonl for input drop/latency correlation.")
     p_vs.add_argument("--manual", default=None, help="Optional manual overrides JSON/YAML file.")
@@ -741,7 +743,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             else:
                 hf_flag = "auto"
         gen_sheets = (not args.no_sheets) and (args.out_dir is not None or args.contact_sheet)
-        genre_norm = "management" if str(args.genre).strip().lower() == "simulation" else args.genre
+        genre_norm = normalize_genre(args.genre, default="action")
         try:
             source_obj: Any = (
                 video_io.SyntheticVideoFactory.build_memory_adapter(args.synthetic, width=args.width)
@@ -794,9 +796,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         probe_doc = load_json_or_yaml(probe_path)
         runs_recs = load_runs(args.runs) if args.runs else None
         manual_doc = _load_optional_doc(args.manual)
-        genre_arg = args.genre
-        if genre_arg and str(genre_arg).strip().lower() == "simulation":
-            genre_arg = "management"
+        genre_arg = normalize_genre(args.genre, default="action") if args.genre else None
         try:
             res = video_scorer.score_video_probe(
                 probe_doc,

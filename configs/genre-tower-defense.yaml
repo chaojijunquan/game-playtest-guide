@@ -1,0 +1,34 @@
+{
+  "scoring_version": "v2.1-art-first",
+  "genre": "tower-defense",
+  "zh": "塔防 / 自走棋",
+  "core_dims": [
+    "D1",
+    "D5",
+    "D6",
+    "D9"
+  ],
+  "example_labels": [
+    "示例路径塔防",
+    "示例自走棋"
+  ],
+  "win_band": {
+    "gate_first_clear_min": 0.2,
+    "gate_first_clear_max": 0.5,
+    "attempt_5_min": 0.6
+  },
+  "d4_substitute": {
+    "metric": "wave_preview_and_counter_readability",
+    "bands": {
+      "5": 0.95,
+      "4": 0.85,
+      "3": 0.7,
+      "2": 0.5
+    }
+  },
+  "profiles_min_l1": [
+    "novice",
+    "mid",
+    "learning"
+  ]
+}

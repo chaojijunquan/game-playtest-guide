@@ -1,0 +1,18 @@
+{
+  "profile": "tower-defense",
+  "extends": "anchors-default",
+  "D4_substitute": {
+    "metric": "wave_preview_and_counter_readability",
+    "bands": {
+      "5": 0.95,
+      "4": 0.85,
+      "3": 0.7,
+      "2": 0.5
+    }
+  },
+  "win_band": {
+    "gate_first_clear_min": 0.2,
+    "gate_first_clear_max": 0.5,
+    "attempt_5_min": 0.6
+  }
+}

@@ -21,8 +21,11 @@
   };
   var GROUP_ORDER = ["art", "gameplay", "uxtech"];
   var GENRES = [
-    { value: "action", label: "动作" }, { value: "card-rpg", label: "卡牌 RPG" },
-    { value: "management", label: "经营" }, { value: "puzzle", label: "解谜" }
+    { value: "action", label: "动作" }, { value: "platformer", label: "平台" },
+    { value: "shooter", label: "射击" }, { value: "card-rpg", label: "卡牌 RPG" },
+    { value: "tower-defense", label: "塔防" }, { value: "management", label: "经营" },
+    { value: "survival-crafting", label: "生存" }, { value: "puzzle", label: "解谜" },
+    { value: "narrative", label: "叙事" }, { value: "pvp-party", label: "竞技派对" }
   ];
   var EVIDENCE = ["E3", "E2", "E1", "E0"];
   var SUBS = ["A1", "A2", "A3", "A4", "A5", "A6"];
