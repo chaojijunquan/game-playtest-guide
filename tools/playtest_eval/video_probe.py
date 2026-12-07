@@ -502,6 +502,32 @@ def _extract_frame_features(
     )
 
 
+# Freeze (duplicate-frame) thresholds. Mirrored in configs/video-eval.yaml ->
+# safety_redlines (and its skill copy / the rules JSON); a drift test keeps them equal.
+FREEZE_DIFF_MAX: float = 0.8
+FREEZE_CHANGED_RATIO_MAX: float = 0.003
+# Absolute floor of changed ROI pixels (d > 18) at the 160x90 analysis baseline. A small
+# sprite moving on a static background changes only ~6-15 pixels per frame, far below
+# the 0.3% ratio, so the ratio alone misread live small-sprite games as frozen.
+FREEZE_MIN_CHANGED_PIXELS: int = 4
+_FREEZE_BASELINE_AREA: int = 160 * 90
+
+
+def _min_changed_pixels_for(ana_w: int, ana_h: int) -> int:
+    """Scale the absolute changed-pixel floor with the analysis area (never below 1)."""
+    scaled = float(FREEZE_MIN_CHANGED_PIXELS) * float(ana_w * ana_h) / float(_FREEZE_BASELINE_AREA)
+    return max(1, int(round(scaled)))
+
+
+def _is_static_pair(comp: Mapping[str, Any], min_changed_px: int) -> bool:
+    """True when two consecutive frames are effectively identical (a frozen/duplicate frame)."""
+    return bool(
+        comp["raw_diff"] < FREEZE_DIFF_MAX
+        and comp["changed_ratio"] < FREEZE_CHANGED_RATIO_MAX
+        and int(comp.get("changed_pixels", 0)) < min_changed_px
+    )
+
+
 def _compare_luma_frames(
     prev_luma: bytearray,
     curr_luma: bytearray,
@@ -565,6 +591,7 @@ def _compare_luma_frames(
     final_dy = 0
     aligned_diff = roi_raw_diff
     changed_ratio = float(raw_changed_roi) / float(max(1, roi_pixels))
+    changed_pixels = raw_changed_roi
     nf_diff = float(raw_nf_sum) / float(max(1, raw_nf_pixels))
     nf_changed = float(raw_nf_changed) / float(max(1, raw_nf_pixels))
     motion_cx: Optional[float] = (cx_sum / float(c_cnt)) if c_cnt >= 6 else None
@@ -619,6 +646,7 @@ def _compare_luma_frames(
                 final_dy = cand_dy
                 aligned_diff = cand_al_diff
                 changed_ratio = float(al_changed) / float(al_cnt)
+                changed_pixels = al_changed
                 nf_diff = cand_al_nf
                 nf_changed = float(al_nf_changed) / float(max(1, al_nf_cnt))
                 motion_cx = (acx_sum / float(ac_cnt)) if ac_cnt >= 6 else None
@@ -630,6 +658,7 @@ def _compare_luma_frames(
         "roi_raw_diff": roi_raw_diff,
         "aligned_diff": aligned_diff,
         "changed_ratio": changed_ratio,
+        "changed_pixels": changed_pixels,
         "non_flash_diff": nf_diff,
         "non_flash_changed": nf_changed,
         "dx": final_dx,
@@ -1439,6 +1468,7 @@ def probe_video(
     hud_h = max(2, int(round(ana_h * hud_border_ratio)))
     roi_box = _parse_roi(roi, meta.width, meta.height, ana_w, ana_h, hud_border_ratio=hud_border_ratio)
     max_shift = max(16, int(round(16.0 * float(ana_w) / 160.0)))
+    min_changed_px = _min_changed_pixels_for(ana_w, ana_h)
 
     # Precompute 16x9 spatial cell index lookup tables & pixel counts per cell
     gx_table = [min(GRID_COLS - 1, (x * GRID_COLS) // ana_w) for x in range(ana_w)]
@@ -1518,6 +1548,7 @@ def probe_video(
                     "roi_raw_diff": 0.0,
                     "aligned_diff": 0.0,
                     "changed_ratio": 0.0,
+                    "changed_pixels": 0,
                     "non_flash_diff": 0.0,
                     "non_flash_changed": 0.0,
                     "dx": 0,
@@ -1547,8 +1578,7 @@ def probe_video(
             is_freeze = bool(
                 pkt.index > 0
                 and (not is_black)
-                and comp["raw_diff"] < 0.8
-                and comp["changed_ratio"] < 0.003
+                and _is_static_pair(comp, min_changed_px)
             )
             timeline.append(
                 luma_mean=luma_mean,
@@ -1678,9 +1708,8 @@ def probe_video(
     # Effective update rate & stepped animation detection (M2)
     non_dup_updates = 0
     for idx_f in range(1, frame_count):
-        if (not (flags_col[idx_f] & _FLAG_BLACK)) and (
-            float(raw_diff_col[idx_f]) >= 0.8 or float(chg_col[idx_f]) >= 0.003
-        ):
+        # Same criterion as the per-frame freeze flag (single source: _is_static_pair).
+        if not (flags_col[idx_f] & (_FLAG_BLACK | _FLAG_FREEZE)):
             non_dup_updates += 1
     effective_fps = float(non_dup_updates + 1) / max(duration_s, 1e-6)
     stepped_hold_frames = sum(r["frames"] for r in freeze_runs if r["frames"] >= 3)

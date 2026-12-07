@@ -24,6 +24,7 @@ CLI 自动按以下顺序定位 `ffmpeg`，未安装 `ffprobe` 时直接解析 `
   ```bash
   node playtest_driver.mjs --url http://127.0.0.1:4173 --record-video rec.mp4 --record-mode playwright --record-fps 30 --record-format mp4 --max-video-mb 1024
   ```
+  `playwright` 模式的原生采样约 25fps，适合通用试玩。动作与打击感要 60fps 精测时改用 `--record-mode cdp --record-fps 60`。
 - **防孤儿与空录守卫**：进程托管在 `try/finally` 中，终止时优先向 `ffmpeg` 发送 `q\n` 等待 ≤ 3s 完整落盘 MP4 `moov` 原子；0 字节空录或超 `--max-mb` 立即熔断报错（退出码 `2`）。
 
 ## 3. 单遍 O(1) 内存逐帧取证（`video-probe`）

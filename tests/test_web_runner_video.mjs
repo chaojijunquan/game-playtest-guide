@@ -273,6 +273,7 @@ setInterval(() => { ctx.fillStyle = "#123"; ctx.fillRect(0, 0, 320, 180); ctx.fi
   assert.equal(row.video_mode, "playwright");
   assert.ok(row.video_bytes > 0);
   assert.ok(String(row.video_path).endsWith("r1.mp4"));
+  assert.equal(await stat(path.join(outDir, "videos", ".capture")).catch(() => null), null, "empty .capture dir must not be left behind");
 });
 
 // ---------- V11-FIX-2 regressions (P2-3 / P1-8 / P1-10 / P1-11) ----------
@@ -433,4 +434,35 @@ test("P1-11 tail: cleanupFuseArtifacts removes oversized mp4 and capture webm wi
   await drv.cleanupFuseArtifacts({ targets: [target], dirs: [capDir] });
   assert.equal(await stat(target).catch(() => null), null, "oversized mp4 must be deleted");
   assert.equal(await stat(path.join(capDir, "abc.webm")).catch(() => null), null, "capture webm must be deleted");
+});
+
+// ---------- V11-FIX-3: successful playwright-mode runs leave no empty videos/.capture ----------
+
+test("V11-FIX-3: cleanupCaptureDir removes leftover files and the .capture directory itself", async (t) => {
+  const drv = await import("../tools/web_runner/playtest_driver.mjs");
+  assert.equal(typeof drv.cleanupCaptureDir, "function", "cleanupCaptureDir must be exported");
+  const dir = await mkdtemp(path.join(tmpdir(), "capclean-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const capDir = path.join(dir, "videos", ".capture");
+  await mkdirp(capDir);
+  await writeFile(path.join(capDir, "page@1.webm"), "z".repeat(1024));
+  await writeFile(path.join(dir, "videos", "r1.mp4"), "keep");
+  await drv.cleanupCaptureDir(capDir);
+  assert.equal(await stat(capDir).catch(() => null), null, ".capture directory must be removed");
+  assert.ok(await stat(path.join(dir, "videos", "r1.mp4")), "final video must be kept");
+  await drv.cleanupCaptureDir(capDir); // idempotent on a missing dir
+});
+
+// ---------- V11-FIX-3: trim Playwright's ~1s padded tail so it is not scored as a freeze ----------
+
+test("V11-FIX-3: buildFfmpegArgs playwright mode trims to the active window when trimS is given", () => {
+  const args = buildFfmpegArgs({ mode: "playwright", input: "a.webm", output: "a.mp4", format: "h264", fps: 60, trimS: 2.0456 });
+  const i = args.indexOf("-t");
+  assert.ok(i > args.indexOf("-i"), "-t must be an output option placed after -i");
+  assert.equal(args[i + 1], "2.046");
+  assert.equal(args[args.length - 1], "a.mp4");
+  const untrimmed = buildFfmpegArgs({ mode: "playwright", input: "a.webm", output: "a.mp4", format: "h264", fps: 60 });
+  assert.equal(untrimmed.indexOf("-t"), -1, "no trim unless requested");
+  const bad = buildFfmpegArgs({ mode: "playwright", input: "a.webm", output: "a.mp4", format: "h264", fps: 60, trimS: 0 });
+  assert.equal(bad.indexOf("-t"), -1, "non-positive trim is ignored");
 });

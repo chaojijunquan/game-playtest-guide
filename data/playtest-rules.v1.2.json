@@ -1095,6 +1095,8 @@
       "black_frame_p95_max": 20.0,
       "black_frame_ratio_fail": 0.02,
       "freeze_diff_max": 0.8,
+      "freeze_changed_ratio_max": 0.003,
+      "freeze_min_changed_pixels": 4,
       "freeze_warn_ms": 150,
       "freeze_fail_ms": 500,
       "audio_active_dbfs_min": -45.0,

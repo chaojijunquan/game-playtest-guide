@@ -57,7 +57,7 @@ export function extForFormat(format) {
   return canonical === "h264" ? "mp4" : "mpg";
 }
 
-export function buildFfmpegArgs({ mode = "playwright", input = "", output, format = "h264", fps = 30 }) {
+export function buildFfmpegArgs({ mode = "playwright", input = "", output, format = "h264", fps = 30, trimS = null }) {
   const codec = CODEC_ARGS[normalizeFormat(format)];
   if (mode === "cdp") {
     return [
@@ -72,9 +72,13 @@ export function buildFfmpegArgs({ mode = "playwright", input = "", output, forma
   if (!input) {
     throw new Error("buildFfmpegArgs playwright mode requires input");
   }
+  // Playwright pads ~1s of the last frame after page.close(); trimming to the active
+  // window keeps that padding from being scored as a frozen frame (V11-FIX-3).
+  const trim = Number(trimS) > 0 ? ["-t", Number(trimS).toFixed(3)] : [];
   return [
     "-y", "-hide_banner", "-loglevel", "error",
     "-i", input,
+    ...trim,
     "-r", String(fps),
     ...codec, "-an", output,
   ];
@@ -248,6 +252,11 @@ async function rmWithRetry(target, { retries = 6, delayMs = 200 } = {}) {
 export async function cleanupFuseArtifacts({ targets = [], dirs = [] } = {}) {
   for (const d of dirs) await rmWithRetry(d);
   for (const f of targets) await rmWithRetry(f);
+}
+
+/** Remove the Playwright recordVideo staging dir (files and the dir itself) after a successful transcode. */
+export async function cleanupCaptureDir(captureDir) {
+  await rmWithRetry(captureDir);
 }
 
 function parsePositiveInt(raw, flag) {
@@ -538,7 +547,7 @@ function videoTargetFor(options, outDir, runId, totalRuns) {
   return path.join(dir, `${base}-${runId}.${ext}`);
 }
 
-async function transcodeTo(ffmpegPath, webmPath, target, options, activeChildren, fuse) {
+async function transcodeTo(ffmpegPath, webmPath, target, options, activeChildren, fuse, trimS = null) {
   await mkdir(path.dirname(target), { recursive: true });
   const args = buildFfmpegArgs({
     mode: "playwright",
@@ -546,6 +555,7 @@ async function transcodeTo(ffmpegPath, webmPath, target, options, activeChildren
     output: target,
     format: options.recordFormat,
     fps: options.recordFps,
+    trimS,
   });
   const watcher = watchFileSize({
     paths: [target],
@@ -793,6 +803,8 @@ export async function runDriver(options) {
           if (runWatcher) runWatcher.stop();
         }
       }
+      // Video timeline starts with the page (just after `started`); the actions end here.
+      const activeS = (Date.now() - started) / 1000;
       const observed = await readObservations(page);
       const elapsedS = Math.max(0, Math.round((Date.now() - started) / 1000));
       const shotName = `${runId}_t${elapsedS}.png`;
@@ -809,7 +821,7 @@ export async function runDriver(options) {
         await page.close();
         const webmPath = await page.video().path();
         try {
-          await transcodeTo(ffmpegPath, webmPath, target, options, activeChildren, fuse);
+          await transcodeTo(ffmpegPath, webmPath, target, options, activeChildren, fuse, activeS);
         } catch (err) {
           await unlink(target).catch(() => {});
           await unlink(webmPath).catch(() => {});
@@ -864,6 +876,10 @@ export async function runDriver(options) {
   process.removeListener("SIGINT", onSignal);
   process.removeListener("SIGTERM", onSignal);
   await cleanup();
+  if (!thrown && recording && options.recordMode !== "cdp") {
+    // The browser context (shared by all runs) is closed now, so the staging dir can go.
+    await cleanupCaptureDir(path.join(outDir, "videos", ".capture"));
+  }
   if (thrown) {
     if (thrown && thrown.isVideoFuse) {
       await cleanupFuseArtifacts(fuseArtifacts);
