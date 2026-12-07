@@ -6,6 +6,7 @@ Pure Python 3.9+ standard library (zero third-party dependencies).
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -124,6 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ag = sub.add_parser("art-gate", help="Evaluate Art-First concept gate and optional live fade.")
     p_ag.add_argument("concept", help="Concept art gate JSON/YAML file.")
     p_ag.add_argument("out", nargs="?", default=None, help="Output JSON path (stdout if omitted).")
+    p_ag.add_argument("--out", dest="out_opt", default=None, help="Output JSON path (named alias).")
     p_ag.add_argument("--live", default=None, help="Merged live scores JSON/YAML for fade check.")
     p_ag.add_argument("--threshold", type=float, default=4.0, help="Concept minimum per item (default 4.0).")
     p_ag.add_argument("--drop-threshold", type=float, default=0.5, help="Fade drop threshold (default 0.5).")
@@ -139,6 +141,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_met = sub.add_parser("metrics", help="Compute persona metrics, Wilson 95%% CIs, and optional SVG.")
     p_met.add_argument("runs", help="Runs JSONL/JSON file.")
     p_met.add_argument("out_dir", nargs="?", default=None, help="Output directory or JSON file.")
+    p_met.add_argument(
+        "--out",
+        "--out-dir",
+        dest="out_dir_opt",
+        default=None,
+        help="Output directory or JSON file (named alias).",
+    )
     p_met.add_argument("--config", default=None, help="Config YAML/JSON file.")
     p_met.add_argument("--previous", default=None, help="Previous metrics JSON for Wilson comparison.")
     p_met.add_argument("--svg", action="store_true", help="Also emit metrics.svg chart.")
@@ -147,6 +156,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sc = sub.add_parser("score", help="Compute Scheme A primary dimension scores.")
     p_sc.add_argument("metrics", help="Metrics JSON file.")
     p_sc.add_argument("out", nargs="?", default=None, help="Output primary scores JSON path.")
+    p_sc.add_argument("--out", dest="out_opt", default=None, help="Output primary scores JSON path (named alias).")
     p_sc.add_argument("--config", default=None, help="Config YAML/JSON file.")
     p_sc.add_argument("--anchors", default=None, help="Anchors YAML/JSON file.")
     p_sc.add_argument("--evidence", default=None, help="Evidence YAML/JSON file.")
@@ -158,16 +168,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr = sub.add_parser("pack-review", help="Build anonymous blind review pack.")
     p_pr.add_argument("runs", help="Runs JSONL/JSON file.")
     p_pr.add_argument("out_dir", nargs="?", default=None, help="Output directory (or stdout if omitted).")
+    p_pr.add_argument(
+        "--out",
+        "--out-dir",
+        dest="out_dir_opt",
+        default=None,
+        help="Output directory (named alias).",
+    )
     p_pr.add_argument("--config", default=None, help="Config YAML/JSON file.")
     p_pr.add_argument("--anchors", default=None, help="Anchors YAML/JSON file.")
     p_pr.add_argument("--evidence", default=None, help="Evidence YAML/JSON file.")
     p_pr.add_argument("--platform", default=None, help="Platform check JSON file.")
     p_pr.add_argument("--findings", default=None, help="Findings JSON file (facts only kept).")
+    p_pr.add_argument(
+        "--attachments",
+        nargs="*",
+        action="extend",
+        default=[],
+        help="Optional extra evidence files to copy/sanitize into out_dir/attachments/.",
+    )
+    p_pr.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit code 2 if leak_warnings is non-empty.",
+    )
 
     # 6. merge
     p_mg = sub.add_parser("merge", help="Conservatively merge primary and blind review scores.")
     p_mg.add_argument("primary", help="Primary scores JSON file.")
     p_mg.add_argument("out", nargs="?", default=None, help="Output merged JSON path.")
+    p_mg.add_argument("--out", dest="out_opt", default=None, help="Output merged JSON path (named alias).")
     p_mg.add_argument("--review", required=True, help="Independent review YAML/JSON file.")
     p_mg.add_argument("--config", default=None, help="Config YAML/JSON file.")
     p_mg.add_argument("--calibration", default=None, help="Human calibration YAML/JSON file.")
@@ -183,6 +213,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gt.add_argument("metrics", help="Metrics JSON file.")
     p_gt.add_argument("merged", help="Merged (or primary) scores JSON file.")
     p_gt.add_argument("out", nargs="?", default=None, help="Output gate result JSON path.")
+    p_gt.add_argument("--out", dest="out_opt", default=None, help="Output gate result JSON path (named alias).")
     p_gt.add_argument("--config", default=None, help="Platform config YAML/JSON file.")
     p_gt.add_argument("--evidence", default=None, help="Evidence YAML/JSON file.")
     p_gt.add_argument("--findings", default=None, help="Findings JSON file.")
@@ -196,6 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_wf.add_argument("metrics", help="Metrics JSON file.")
     p_wf.add_argument("primary", help="Primary scores JSON file.")
     p_wf.add_argument("out", nargs="?", default=None, help="Output whatif JSON path.")
+    p_wf.add_argument("--out", dest="out_opt", default=None, help="Output whatif JSON path (named alias).")
     p_wf.add_argument("--config", default=None, help="Config YAML/JSON file.")
     p_wf.add_argument("--anchors", default=None, help="Anchors YAML/JSON file.")
     p_wf.add_argument("--evidence", default=None, help="Evidence YAML/JSON file.")
@@ -210,6 +242,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad.add_argument("metrics", help="Metrics JSON file.")
     p_ad.add_argument("scores", help="Primary or merged scores JSON file.")
     p_ad.add_argument("out_dir", nargs="?", default=None, help="Output dir for improvements.json and advice.md (stdout JSON if omitted).")
+    p_ad.add_argument(
+        "--out",
+        "--out-dir",
+        dest="out_dir_opt",
+        default=None,
+        help="Output dir for improvements.json and advice.md (named alias).",
+    )
     p_ad.add_argument("--config", default=None, help="Platform config YAML/JSON file (sets the platform line).")
     p_ad.add_argument("--evidence", default=None, help="Evidence YAML/JSON file (reasons are cited in each item).")
     p_ad.add_argument("--findings", default=None, help="Findings JSON file.")
@@ -223,7 +262,14 @@ def build_parser() -> argparse.ArgumentParser:
     # 9. tasks
     p_tk = sub.add_parser("tasks", help="Generate sanitized improvement task cards (tasks/Ixx.md).")
     p_tk.add_argument("improvements", help="Improvements JSON file.")
-    p_tk.add_argument("out_dir", help="Output directory for task cards.")
+    p_tk.add_argument("out_dir", nargs="?", default=None, help="Output directory for task cards.")
+    p_tk.add_argument(
+        "--out",
+        "--out-dir",
+        dest="out_dir_opt",
+        default=None,
+        help="Output directory for task cards (named alias).",
+    )
     p_tk.add_argument("--whatif", default=None, help="Optional whatif-batch.json for real gain data.")
     p_tk.add_argument("--findings", default=None, help="Optional findings.json for L highlights & P0 bridging.")
     p_tk.add_argument("--project", default="<project-dir>", help="Sanitized project directory placeholder.")
@@ -236,6 +282,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rp.add_argument("merged", help="Merged scores JSON file.")
     p_rp.add_argument("gate", help="Gate result JSON file.")
     p_rp.add_argument("out", nargs="?", default=None, help="Output Markdown path (stdout if omitted).")
+    p_rp.add_argument("--out", dest="out_opt", default=None, help="Output Markdown path (named alias).")
     p_rp.add_argument("--art-gate", default=None, help="Art-gate JSON file.")
     p_rp.add_argument("--brief", default=None, help="Brief JSON file.")
     p_rp.add_argument("--findings", default=None, help="Findings JSON file.")
@@ -325,7 +372,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_vp.add_argument("--contact-sheet", action="store_true", help="Explicitly enable contact sheet rendering.")
     p_vp.add_argument("--no-sheets", action="store_true", help="Disable contact sheet rendering.")
     p_vp.add_argument("--exclude-hud-border", action="store_true", help="Exclude top HUD row from static_area_ratio.")
-    p_vp.add_argument("--input-log", default=None, help="Optional runs.jsonl input telemetry reference path.")
+    p_vp.add_argument(
+        "--input-log",
+        "--runs",
+        dest="input_log",
+        default=None,
+        help="Optional runs.jsonl input telemetry reference path.",
+    )
     p_vp.add_argument("--ffmpeg", dest="ffmpeg_bin", default=None, help="Optional explicit ffmpeg binary path.")
 
     # 17. video-score
@@ -367,7 +420,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             threshold=args.threshold,
             drop_threshold=args.drop_threshold,
         )
-        _write_json(res, args.out)
+        _write_json(res, args.out_opt or args.out)
         if args.require_pass and res["status"] != "pass":
             return 2
         return 0
@@ -381,8 +434,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cfg = _load_optional_doc(args.config, is_config=True)
         prev = _load_optional_doc(args.previous)
         res = compute_metrics(args.runs, config=cfg, previous=prev)
-        if args.out_dir:
-            out_p = Path(args.out_dir)
+        out_dir_arg = args.out_dir_opt or args.out_dir
+        if out_dir_arg:
+            out_p = Path(out_dir_arg)
             if out_p.suffix.lower() == ".json":
                 _write_json(res, str(out_p))
                 if args.svg:
@@ -405,7 +459,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cal = _load_optional_doc(args.calibration)
         vid = _load_optional_doc(args.video)
         res = score_evaluation(met, cfg, anc, evidence=ev, platform=plat, calibration=cal, video_eval=vid)
-        _write_json(res, args.out)
+        _write_json(res, args.out_opt or args.out)
         return 0
 
     if cmd == "pack-review":
@@ -414,9 +468,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ev = _load_optional_doc(args.evidence)
         plat = _load_optional_doc(args.platform)
         fnd = _load_optional_doc(args.findings)
-        pack = pack_review(args.runs, cfg, anc, evidence=ev, platform=plat, findings=fnd)
-        if args.out_dir:
-            out_dir = Path(args.out_dir)
+        out_dir_arg = args.out_dir_opt or args.out_dir
+        pack = pack_review(
+            args.runs,
+            cfg,
+            anc,
+            evidence=ev,
+            platform=plat,
+            findings=fnd,
+            attachments=args.attachments or None,
+            out_dir=out_dir_arg,
+        )
+        if out_dir_arg:
+            out_dir = Path(out_dir_arg)
             out_dir.mkdir(parents=True, exist_ok=True)
             _write_json(pack, str(out_dir / "review-pack.json"))
             _write_json(pack["findings_facts"], str(out_dir / "findings-facts.json"))
@@ -424,6 +488,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             _write_text(pack["review_instructions"], str(out_dir / "review-instructions.md"))
         else:
             _write_json(pack, None)
+        leak_warnings = pack.get("leak_warnings") or []
+        for warn in leak_warnings:
+            sys.stderr.write(f"[pack-review leak-warning] {warn}\n")
+        if args.strict and leak_warnings:
+            return 2
         return 0
 
     if cmd == "merge":
@@ -432,7 +501,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cfg = _load_optional_doc(args.config, is_config=True)
         cal = _load_optional_doc(args.calibration)
         res = merge_review(prim, rev, cfg, calibration=cal, require_citations=args.require_citations)
-        _write_json(res, args.out)
+        _write_json(res, args.out_opt or args.out)
         return 0
 
     if cmd == "gate":
@@ -454,7 +523,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             steam_evidence=sev,
             video_eval=vid,
         )
-        _write_json(res, args.out)
+        _write_json(res, args.out_opt or args.out)
         if args.require_pass and res["status"] != "pass":
             return 2
         return 0
@@ -497,7 +566,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 findings=fnd,
                 calibration=cal,
             )
-        _write_json(res, args.out)
+        _write_json(res, args.out_opt or args.out)
         return 0
 
     if cmd == "advise":
@@ -515,8 +584,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             met, sc, config=cfg, evidence=ev, findings=fnd, calibration=cal, video=vid, gate=gt,
             genre=args.genre, quality_bar=args.quality_bar, max_items=args.max_items,
         )
-        if args.out_dir:
-            out_dir = Path(args.out_dir)
+        out_dir_arg = args.out_dir_opt or args.out_dir
+        if out_dir_arg:
+            out_dir = Path(out_dir_arg)
             out_dir.mkdir(parents=True, exist_ok=True)
             _write_json(res, str(out_dir / "improvements.json"))
             _write_text(render_advice_markdown(res), str(out_dir / "advice.md"))
@@ -525,12 +595,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if cmd == "tasks":
+        out_dir_arg = args.out_dir_opt or args.out_dir
+        if not out_dir_arg:
+            _write_json({"error": "Provide <out_dir> or --out/--out-dir for task cards.", "exit_code": 2}, None)
+            return 2
         imp = load_json_or_yaml(args.improvements)
         wf = _load_optional_doc(args.whatif)
         fnd = _load_optional_doc(args.findings)
         res = generate_task_cards(
             imp,
-            args.out_dir,
+            out_dir_arg,
             whatif=wf,
             findings=fnd,
             project_dir=args.project,
@@ -573,7 +647,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             tier=args.tier,
             video_eval=vid_doc,
         )
-        _write_text(md, args.out)
+        _write_text(md, args.out_opt or args.out)
         return 0
 
     if cmd == "calibration":
@@ -665,21 +739,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if args.synthetic
                 else args.video
             )
-            res = video_probe.probe_video(
-                source_obj,
-                out_dir=args.out_dir,
-                genre=genre_norm,
-                hit_feel=hf_flag,
-                fps=args.fps,
-                width=args.width,
-                roi=args.roi,
-                around=args.around,
-                span=args.span,
-                max_sheets=args.max_sheets,
-                generate_sheets=gen_sheets,
-                exclude_hud_border=args.exclude_hud_border,
-                ffmpeg_bin=args.ffmpeg_bin,
-            )
+            probe_kwargs: Dict[str, Any] = {
+                "out_dir": args.out_dir,
+                "genre": genre_norm,
+                "hit_feel": hf_flag,
+                "fps": args.fps,
+                "width": args.width,
+                "roi": args.roi,
+                "around": args.around,
+                "span": args.span,
+                "max_sheets": args.max_sheets,
+                "generate_sheets": gen_sheets,
+                "exclude_hud_border": args.exclude_hud_border,
+                "ffmpeg_bin": args.ffmpeg_bin,
+            }
+            if args.input_log and "runs_path" in inspect.signature(video_probe.probe_video).parameters:
+                probe_kwargs["runs_path"] = args.input_log
+            res = video_probe.probe_video(source_obj, **probe_kwargs)
             if args.input_log:
                 res["config"]["input_log"] = str(args.input_log)
         except video_io.VideoIOError as exc:

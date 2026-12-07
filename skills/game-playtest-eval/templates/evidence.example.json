@@ -1,0 +1,186 @@
+{
+  "round": "r1",
+  "tier": "L1",
+  "game": "示例评测样例",
+  "dimensions": {
+    "D1": {
+      "score": 4.0,
+      "evidence_level": "E3",
+      "reason": "新手画像首个正反馈 P50 为 12 秒，开局引导清晰",
+      "reference": "runs.jsonl#novice"
+    },
+    "D2": {
+      "score": 4.5,
+      "evidence_level": "E3",
+      "reason": "输入到反馈 P95 为 1.5 帧，无吞键",
+      "reference": "runs.jsonl#input_latency"
+    },
+    "D3": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "命中闪白、顿帧与分层命中音配合到位",
+      "reference": "rec/combat-01.mp4#00:18"
+    },
+    "D4": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "致死攻击前均有清晰预警与可读意图提示",
+      "reference": "shots/telegraph-01.png"
+    },
+    "D5": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "难度曲线平滑，无单一死因占比超过 45%",
+      "reference": "metrics.json#death_causes"
+    },
+    "D6": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "站位与技能冷却存在明显取舍",
+      "reference": "runs.jsonl#mid-02"
+    },
+    "D7": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "前 5 分钟出现 4 类以上敌人与波次变化",
+      "reference": "runs.jsonl#expert-01"
+    },
+    "D8": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "三套主流构筑均有清晰联动与通关心得",
+      "reference": "metrics.json#build_entropy"
+    },
+    "D9": {
+      "score": 4.0,
+      "evidence_level": "E3",
+      "reason": "单局节奏紧凑，败局时长 P25 超过 60 秒",
+      "reference": "metrics.json#duration"
+    },
+    "D10": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "局外解锁与高分冲击动机明确",
+      "reference": "shots/progression-01.png"
+    },
+    "D11A": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "实机美术六子锚点均达 4.0 分档，无掉色与模板雷同",
+      "reference": "shots/live-scene-01.png",
+      "subanchors": {
+        "A1": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "主色调统一，92% 像素落在设定色板内",
+          "reference": "shots/live-palette.png"
+        },
+        "A2": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "主角与敌怪剪影区分明确，无竞品一眼像问题",
+          "reference": "shots/silhouette-check.png"
+        },
+        "A3": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "关键素材满足 2x DPR，无明显穿模或毛边",
+          "reference": "shots/closeup-2x.png"
+        },
+        "A4": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "待机、受击、结算与背景环境动效齐备，静区占比 0.22",
+          "reference": "rec/combat-01.mp4#00:12"
+        },
+        "A5": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "HUD 与弹窗贴合游戏世界观，无默认表单感",
+          "reference": "shots/hud-overlay.png"
+        },
+        "A6": {
+          "score": 4.0,
+          "evidence_level": "E2",
+          "reason": "128px 缩略图主体轮廓与标题清晰可辨",
+          "reference": "shots/thumb-128.png"
+        }
+      }
+    },
+    "D11B": {
+      "score": 4.0,
+      "evidence_level": "E2",
+      "reason": "题材文案一致率 95%，背景音与音效氛围契合",
+      "reference": "rec/combat-01.mp4#audio"
+    },
+    "D12": {
+      "score": 4.5,
+      "evidence_level": "E3",
+      "reason": "正常负载 0 报错，P95 帧时间稳定低于 16.7ms",
+      "reference": "metrics.json#frame_time"
+    }
+  },
+  "metrics": {
+    "first_success_p50_s": {
+      "value": 12,
+      "reference": "runs.jsonl#novice",
+      "reason": "示例：新手画像首个有反馈动作"
+    },
+    "enemy_intent_visible_rate": {
+      "value": 0.9,
+      "reference": "shots/telegraph-01.png",
+      "reason": "示例：致死行动前可见意图"
+    },
+    "art_palette_in_ratio": {
+      "value": 0.92,
+      "reference": "shots/live-palette.png",
+      "reason": "示例：主色板占比达标"
+    },
+    "art_lookalike_majority": {
+      "value": false,
+      "reference": "shots/silhouette-check.png",
+      "reason": "示例：盲评未过半判定雷同"
+    },
+    "art_lowres_assets": {
+      "value": 0,
+      "reference": "shots/closeup-2x.png",
+      "reason": "示例：无低 2x DPR 关键素材"
+    },
+    "art_static_area_ratio": {
+      "value": 0.22,
+      "reference": "rec/combat-01.mp4#00:12",
+      "reason": "示例：动态画面静区占比低于 0.40"
+    },
+    "art_ui_form_like": {
+      "value": false,
+      "reference": "shots/hud-overlay.png",
+      "reason": "示例：UI 无网页表单感"
+    },
+    "art_thumb_128_ok": {
+      "value": true,
+      "reference": "shots/thumb-128.png",
+      "reason": "示例：128px 缩略图清晰可读"
+    },
+    "normal_load_errors": {
+      "value": 0,
+      "reference": "runs.jsonl#console",
+      "reason": "示例：正常负载 0 报错"
+    }
+  },
+  "veto": {
+    "error_or_crash": false,
+    "lookalike_majority": false,
+    "ai_watermark_or_garbled_text": false,
+    "chinese_only_ui": false,
+    "d11a_below_floor_or_core_untested": false,
+    "active_p0_or_blocking_bug": false
+  },
+  "evidence_levels": {
+    "D1": "E3",
+    "D2": "E3",
+    "D3": "E2",
+    "D4": "E2",
+    "D11A": "E2",
+    "D12": "E3"
+  }
+}

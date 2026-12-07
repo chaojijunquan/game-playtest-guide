@@ -11,9 +11,12 @@ Implements:
 from __future__ import annotations
 
 import copy
+import json
+from pathlib import Path
 import re
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import AbstractSet, Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from .config_loader import load_json_or_yaml
 from .metrics import RunsInput, load_runs
 from .schema import (
     ALL_DIMS,
@@ -67,6 +70,20 @@ _STRIP_KEYS = frozenset(
     }
 )
 
+_RUN_TELEMETRY_PRESERVE_KEYS = frozenset(
+    {
+        "score",
+        "final_score",
+        "rank",
+        "status",
+        "type",
+    }
+)
+
+_RUN_STRIP_KEYS = _STRIP_KEYS - _RUN_TELEMETRY_PRESERVE_KEYS
+
+_STRUCTURED_ATTACHMENT_EXTS = frozenset({".json", ".yaml", ".yml"})
+
 _FINDING_FACT_FIELDS = (
     "id",
     "location",
@@ -95,6 +112,63 @@ _CITATION_RE = re.compile(
 
 _BARE_EVIDENCE_LEVEL_RE = re.compile(r"^\s*E[0-3]\s*$", re.IGNORECASE)
 
+_LEAK_SCAN_FIELDS = ("fact", "evidence", "counter_evidence")
+
+_LEAK_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+    (
+        "泄分",
+        re.compile(
+            r"(主评|(?:扣至|压至|评为|封顶至?)\s*\d+(?:\.\d+)?\s*分|"
+            r"(?:primary[_\s-]*score|effective[_\s-]*score|weighted[_\s-]*score)\s*[:=]\s*\d)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "泄级",
+        re.compile(r"(?<![A-Za-z0-9_-])(?:P0|P1|P2)(?![A-Za-z0-9_-])"),
+    ),
+    (
+        "源码行号",
+        re.compile(r"(?<![A-Za-z0-9_])[\w./\\-]+\.(?:js|mjs|ts|py|cs|gd)(?:#L?|:)\d+\b", re.IGNORECASE),
+    ),
+)
+
+
+def _iter_text_values(val: Any) -> List[str]:
+    if isinstance(val, str):
+        return [val] if val.strip() else []
+    if isinstance(val, Mapping):
+        out: List[str] = []
+        for v in val.values():
+            out.extend(_iter_text_values(v))
+        return out
+    if isinstance(val, Sequence) and not isinstance(val, (str, bytes)):
+        out = []
+        for item in val:
+            out.extend(_iter_text_values(item))
+        return out
+    return []
+
+
+def _scan_findings_facts_leaks(findings_facts: Sequence[Mapping[str, Any]]) -> List[str]:
+    """Detect primary score, severity label, or source file:line leaks inside findings_facts."""
+    warnings: List[str] = []
+    for entry in findings_facts:
+        fid = str(entry.get("id") or "F???")
+        for field_name in _LEAK_SCAN_FIELDS:
+            if field_name not in entry:
+                continue
+            for text in _iter_text_values(entry[field_name]):
+                for category, pattern in _LEAK_RULES:
+                    matches = list(dict.fromkeys(m.group(0) for m in pattern.finditer(text)))
+                    if matches:
+                        joined_hits = ", ".join(matches)
+                        warnings.append(
+                            f"[{fid}.{field_name}] 疑似{category}（命中：{joined_hits}）："
+                            "findings_facts 严禁泄露主评分数、问题级别或源码行号"
+                        )
+    return warnings
+
 
 def _is_valid_citation_text(text: str) -> bool:
     """Return True only when text contains a concrete verifiable citation (not bare E0-E3)."""
@@ -112,16 +186,16 @@ def _as_float(value: Any) -> Optional[float]:
     return None
 
 
-def _strip_primary_fields(obj: Any) -> Any:
+def _strip_primary_fields(obj: Any, strip_keys: AbstractSet[str] = _STRIP_KEYS) -> Any:
     if isinstance(obj, Mapping):
         cleaned: Dict[str, Any] = {}
         for k, v in obj.items():
-            if str(k) in _STRIP_KEYS:
+            if str(k) in strip_keys:
                 continue
-            cleaned[str(k)] = _strip_primary_fields(v)
+            cleaned[str(k)] = _strip_primary_fields(v, strip_keys=strip_keys)
         return cleaned
     if isinstance(obj, list):
-        return [_strip_primary_fields(item) for item in obj]
+        return [_strip_primary_fields(item, strip_keys=strip_keys) for item in obj]
     return copy.deepcopy(obj)
 
 
@@ -157,10 +231,12 @@ def pack_review(
     evidence: Optional[Mapping[str, Any]] = None,
     platform: Optional[Mapping[str, Any]] = None,
     findings: Optional[Any] = None,
+    attachments: Optional[Sequence[Union[str, Path]]] = None,
+    out_dir: Optional[Union[str, Path]] = None,
 ) -> Dict[str, Any]:
     """Build a blind independent review pack with primary scores/severities/suggestions stripped."""
     loaded_runs = load_runs(runs) if runs is not None else []
-    sanitized_runs = [_strip_primary_fields(r) for r in loaded_runs]
+    sanitized_runs = [_strip_primary_fields(r, strip_keys=_RUN_STRIP_KEYS) for r in loaded_runs]
 
     sanitized_config = _strip_primary_fields(config or {})
     sanitized_anchors = copy.deepcopy(dict(anchors)) if isinstance(anchors, Mapping) else {}
@@ -174,6 +250,45 @@ def pack_review(
             evidence_facts[k] = _strip_primary_fields(v)
 
     platform_facts = _strip_primary_fields(platform) if isinstance(platform, Mapping) else None
+
+    attachments_manifest: List[Dict[str, Any]] = []
+    if attachments:
+        used_names: set[str] = set()
+        att_root = (Path(out_dir) / "attachments") if out_dir is not None else None
+        if att_root is not None:
+            att_root.mkdir(parents=True, exist_ok=True)
+        for raw_att in attachments:
+            src_path = Path(raw_att)
+            if not src_path.exists() or not src_path.is_file():
+                raise FileNotFoundError(f"Attachment file not found: {src_path}")
+            base_name = src_path.name
+            target_name = base_name
+            if target_name in used_names:
+                stem = src_path.stem
+                suffix = src_path.suffix
+                idx = 2
+                while f"{stem}_{idx}{suffix}" in used_names:
+                    idx += 1
+                target_name = f"{stem}_{idx}{suffix}"
+            used_names.add(target_name)
+            is_structured = src_path.suffix.lower() in _STRUCTURED_ATTACHMENT_EXTS
+            if att_root is not None:
+                dest_path = att_root / target_name
+                if is_structured:
+                    parsed = load_json_or_yaml(src_path)
+                    sanitized_att = _strip_primary_fields(parsed)
+                    text = json.dumps(sanitized_att, ensure_ascii=False, indent=2) + "\n"
+                    with dest_path.open("w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(text)
+                else:
+                    dest_path.write_bytes(src_path.read_bytes())
+            attachments_manifest.append(
+                {
+                    "name": target_name,
+                    "rel_path": f"attachments/{target_name}",
+                    "sanitized": is_structured,
+                }
+            )
 
     findings_facts: List[Dict[str, Any]] = []
     findings_opinion_template: Dict[str, Dict[str, str]] = {}
@@ -228,6 +343,8 @@ def pack_review(
         "6. **保守合并规则**：主评与复评逐维取较低分 `min(primary, review)`，绝不取平均；若均值差 > 0.3 或任一单项差 > 1.0，将标记 `disputed=True` 并阻断放行，须针对争议点补测。\n"
     )
 
+    leak_warnings = _scan_findings_facts_leaks(findings_facts)
+
     return {
         "blind": True,
         "runs": sanitized_runs,
@@ -236,6 +353,8 @@ def pack_review(
         "evidence_facts": evidence_facts,
         "platform_facts": platform_facts,
         "findings_facts": findings_facts,
+        "attachments": attachments_manifest,
+        "leak_warnings": leak_warnings,
         "review_template": review_template,
         "review_instructions": review_instructions,
     }

@@ -1997,15 +1997,32 @@ def evaluate_gate(
 
     # --- 3. Platform Veto Checks ---
     veto_map: Dict[str, Any] = {}
-    if isinstance(ev.get("veto"), Mapping):
-        veto_map.update(ev["veto"])
-    if isinstance(cfg.get("veto"), Mapping):
-        for k, v in cfg["veto"].items():
-            veto_map.setdefault(k, v)
+    for src_map in (ev.get("veto"), ev.get("vetoes"), cfg.get("veto"), cfg.get("vetoes")):
+        if isinstance(src_map, Mapping):
+            for k, v in src_map.items():
+                veto_map.setdefault(str(k), v)
 
     veto_missing_mode = str(thresholds["platform_extras"].get("veto_missing", "untested"))
     veto_keys: List[str] = list(thresholds["veto_keys"])
     steam_stage_vetoes = set(STEAM_VETO_STAGE_APPLICABILITY.get(stage or "S2", ())) if is_steam else set()
+
+    known_veto_keys: set[str] = set(veto_keys) | set(STEAM_VETO_PREFIX_MAP.keys()) | set(STEAM_VETO_PREFIX_MAP.values())
+    known_veto_keys.add("wechat_similar_code")
+    for p_spec in (rules_dict.get("platforms") or {}).values():
+        if isinstance(p_spec, Mapping):
+            for vk in p_spec.get("veto_keys") or []:
+                known_veto_keys.add(str(vk))
+    unknown_veto_keys = sorted(k for k in veto_map.keys() if k not in known_veto_keys)
+    if unknown_veto_keys:
+        _add_check(
+            checks,
+            blocking_reasons,
+            "veto_unknown_keys",
+            "未知否决键检查",
+            "warning",
+            f"检测到未识别的否决键：{', '.join(unknown_veto_keys)}（请核对拼写或平台配置，当前仅警告不阻断）",
+            "veto",
+        )
 
     # Check if we should evaluate full evidence/veto checks
     run_full_evidence = strict_evidence or bool(veto_map) or (evidence is not None) or (resolved_steam_ev is not None)
@@ -2269,6 +2286,8 @@ def evaluate_gate(
         "checks": checks,
         "change_log": list(change_log),
     }
+    if unknown_veto_keys:
+        result["unknown_veto_keys"] = unknown_veto_keys
     if is_steam:
         result["external_action_notice"] = STEAM_EXTERNAL_ACTION_NOTICE
     if isinstance(effective_video, Mapping) or v_blocking_items:

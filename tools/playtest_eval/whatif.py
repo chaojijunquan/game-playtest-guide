@@ -40,6 +40,11 @@ EFFORT_FACTORS: Dict[str, float] = {
 
 _DELTA_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)")
 
+_D11A_SUBANCHOR_HINT = (
+    "提示：美术提分请在 expected_gain.dimensions 或 whatif.set 中直接填写子锚点 A1–A6（如 A3/A4/A5），"
+    "而非只填母维度 D11A"
+)
+
 
 def _as_float(value: Any) -> Optional[float]:
     if value is None or isinstance(value, bool):
@@ -389,6 +394,40 @@ def _apply_overrides(
         p_dims = p_copy.setdefault("dimensions", {})
         for dim, delta_spec in expected_dim_deltas.items():
             d_key = str(dim).strip()
+            if d_key in D11A_SUBANCHORS:
+                delta_val = _parse_expected_delta(delta_spec)
+                if delta_val is None:
+                    continue
+                touched.append(d_key)
+                d11a = dict(p_dims.get("D11A") or {}) if isinstance(p_dims.get("D11A"), Mapping) else {}
+                subs = dict(d11a.get("subanchors") or {}) if isinstance(d11a.get("subanchors"), Mapping) else {}
+                raw_sub = subs.get(d_key)
+                sub_entry = dict(raw_sub) if isinstance(raw_sub, Mapping) else {}
+                base_s = _as_float(sub_entry.get("raw_score"))
+                if base_s is None:
+                    base_s = _as_float(sub_entry.get("effective_score"))
+                if base_s is None:
+                    base_s = _as_float(sub_entry.get("score"))
+                if base_s is None and not isinstance(raw_sub, Mapping):
+                    base_s = _as_float(raw_sub)
+                if base_s is None:
+                    base_s = 0.0
+                new_raw = max(0.0, min(5.0, base_s + delta_val))
+                sub_entry["raw_score"] = new_raw
+                sub_entry["effective_score"] = new_raw
+                sub_entry["score"] = new_raw
+                subs[d_key] = sub_entry
+                d11a["subanchors"] = subs
+                p_dims["D11A"] = d11a
+                ev_d = _ensure_ev().setdefault("dimensions", {})
+                ev_d11a = ev_d.setdefault("D11A", {})
+                ev_subs = ev_d11a.setdefault("subanchors", {})
+                ev_subs[d_key] = {
+                    "score": new_raw,
+                    "reference": "whatif_override",
+                    "reason": "whatif 试算子锚点增量",
+                }
+                continue
             if d_key not in ALL_DIMS:
                 continue
             delta_val = _parse_expected_delta(delta_spec)
@@ -529,6 +568,15 @@ def _detect_cap_warnings(
             f"⚠️ {item_label} 重算后加权总分变化 +0（涉及：{', '.join(touched)}），"
             "请检查是否被 Bot 4.0 主观封顶、证据封顶、缺子指标封顶压住或指标键未命中评分逻辑"
         )
+
+    has_parent_d11a_only = (
+        isinstance(expected_dim_deltas, Mapping)
+        and "D11A" in expected_dim_deltas
+        and not any(sub in expected_dim_deltas for sub in D11A_SUBANCHORS)
+    )
+    has_d11a_zero_warning = any(("D11A" in w and "+0" in w) for w in warnings)
+    if (has_parent_d11a_only or has_d11a_zero_warning) and _D11A_SUBANCHOR_HINT not in warnings:
+        warnings.append(_D11A_SUBANCHOR_HINT)
     return warnings
 
 

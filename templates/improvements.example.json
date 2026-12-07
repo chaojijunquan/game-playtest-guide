@@ -25,6 +25,34 @@
         "then": "意图栏显示蓄力图标"
       },
       "priority_score": 0.125
+    },
+    {
+      "id": "I002",
+      "rank": 2,
+      "gate_blocking": false,
+      "findings": [
+        "F002"
+      ],
+      "route_bucket": "polish",
+      "bridge_skill": "game-ui-add",
+      "why": "D11A 子锚点 A3/A4/A5 低于 4.0，局内素材锐度、受击动效与 HUD 质感偏弱。",
+      "change": "关键角色与技能图标升级至 2x DPR，补全命中与待机环境动效，并将 HUD 卡片改为世界观定制边框。",
+      "expected_gain": {
+        "dimensions": {
+          "A3": 0.5,
+          "A4": 0.5,
+          "A5": 0.5
+        },
+        "confidence": "中"
+      },
+      "effort": "M",
+      "owner_tool": "coding-agent",
+      "acceptance": {
+        "given": "1080p 与 2x DPR 实机战斗场景",
+        "when": "连续触发普通攻击、受击与弹窗切换",
+        "then": "无低清锯齿与静态大白板，A3/A4/A5 复评均提升 0.5 分档"
+      },
+      "priority_score": 0.0135
     }
   ]
 }
