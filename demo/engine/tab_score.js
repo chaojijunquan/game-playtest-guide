@@ -319,7 +319,8 @@
     V.genre = UI.seg({ label: "品类档案（决定核心维）", options: GENRES, value: "action", testId: "score-genre",
       onChange: function (v) { mutate(function (p) { p.genre = v; if (Array.isArray(p.not_applicable)) p.not_applicable = p.not_applicable.filter(function (x) { return coreDims(v).indexOf(x) < 0; }); }); } });
     V.calNote = el("p", { class: "card-sub" }, "");
-    host.appendChild(UI.card({ title: "校准与档案", body: [V.cal, V.calNote, V.genre] }));
+    V.balanceNote = el("p", { class: "card-sub", "data-test": "score-balance-targets" }, "");
+    host.appendChild(UI.card({ title: "校准与档案", body: [V.cal, V.calNote, V.genre, V.balanceNote] }));
 
     V.rows = {};
     var body = [];
@@ -409,6 +410,19 @@
     V.calNote.textContent = calibrated ? "已校准：D3 / D10 / D11A / D11B 可到 5 分。" : "未校准：D3 / D10 / D11A / D11B 最高 4.0（AI 主观分封顶）。";
     var genre = p.genre || "action";
     V.genre.setValue(genre);
+    if (V.balanceNote) {
+      var bt = R.genres && R.genres[genre] && R.genres[genre].balance_audit_targets;
+      if (bt && bt.applicable === false) {
+        V.balanceNote.textContent = "v1.6 数值曲线审计（B1–B6）：非战斗品类自动标不适用（零误伤）。";
+      } else if (bt && Array.isArray(bt.fodder_htk_band) && Array.isArray(bt.mistakes_to_die_band)) {
+        V.balanceNote.textContent = "v1.6 数值曲线（B1–B6）：小怪 " + bt.fodder_htk_band[0] + "–" + bt.fodder_htk_band[1]
+          + " 击 · 容错 " + bt.mistakes_to_die_band[0] + "–" + bt.mistakes_to_die_band[1]
+          + " 次 · 陡墙 ≤" + Math.round((bt.wave_hazard_spike_max || 0.45) * 100) + "% · 顿帧 ≤"
+          + (bt.hitstop_ms_per_s_p95_max || 300) + "ms/s。";
+      } else {
+        V.balanceNote.textContent = "";
+      }
+    }
     var core = coreDims(p.genre || null);
     var na = Array.isArray(p.not_applicable) ? p.not_applicable : [];
     Object.keys(V.rows).forEach(function (d) {

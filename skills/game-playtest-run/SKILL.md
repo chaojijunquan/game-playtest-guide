@@ -19,7 +19,7 @@ description: >-
    - 逐帧取证：`python scripts/playtest_eval_cli.py video-probe rec.mp4 --out-dir probe_out --genre action [--width 320] [--runs runs.jsonl]`（产出 `video-probe.json`、`timeline.csv`、`events.json`、`events.md`、`sheet_*.png`）
 4. 读 `references/personas-sampling-and-qa-guardrails.md`。按 L0/L1/L2 与画像采样，用 Wilson 序贯停样和内存守卫。禁止为了变绿去改脏工作树。
 5. 读 `references/findings-ledger-and-blind-play.md`。P0/P1/P2/B/L 都要能重放。盲玩只记观察。
-6. 模板在 `templates/`。三引擎只读探针的字节副本在 `examples/godot`、`examples/phaser`、`examples/unity`。
+6. 模板在 `templates/`。三引擎只读探针的字节副本在 `examples/godot`、`examples/phaser`、`examples/unity`，均支持 v1.6 战斗数值只读埋点（`record_enemy_kill` / `record_wave_summary` / `record_hitfeel_event`）并自动写入 `combat_telemetry`。
 7. 把局文件放在本轮输出目录，再运行 `python scripts/playtest_eval_cli.py validate <runs.jsonl>`。低帧局应被排除，只读快照失败则整份校验失败。
 
 ## 交回

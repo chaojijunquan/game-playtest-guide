@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from .art_gate import evaluate_art_gate
+from . import balance_audit
+from .balance_audit import audit_balance, render_balance_audit_svg
 from .calibration import analyze_calibration, write_calibration_csv
 from .cli import build_parser, main as cli_main
 from .config_loader import deep_merge, load_config, load_json_or_yaml, load_rules
@@ -97,6 +99,8 @@ __all__ = [
     "SUBJECTIVE_DIMS",
     "WEIGHTS_SCHEME_A",
     "analyze_calibration",
+    "audit_balance",
+    "balance_audit",
     "build_parser",
     "cli_main",
     "combine_statuses",
@@ -123,6 +127,7 @@ __all__ = [
     "parse_set_expr",
     "percentile",
     "probe_target",
+    "render_balance_audit_svg",
     "render_metrics_svg",
     "render_task_card",
     "round_half_up",

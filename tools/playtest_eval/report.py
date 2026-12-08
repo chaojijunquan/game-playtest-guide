@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from .balance_audit import B_DIM_ORDER, audit_balance
 from .schema import (
     ALL_DIMS,
     BOT_ONLY_CEILING,
@@ -625,6 +626,40 @@ def generate_report(
             lines.extend(["### 整改桥接建议", ""])
             for bh in v_bridges:
                 lines.append(f"- {bh}")
+            lines.append("")
+
+    resolved_bal: Optional[Mapping[str, Any]] = None
+    if isinstance(merged_d.get("balance_audit"), Mapping):
+        resolved_bal = merged_d["balance_audit"]
+    elif isinstance(primary_d.get("balance_audit"), Mapping):
+        resolved_bal = primary_d["balance_audit"]
+    elif isinstance(msum.get("balance_telemetry"), Mapping) and msum["balance_telemetry"].get("available"):
+        resolved_bal = audit_balance(
+            metrics_d,
+            genre=str(merged_d.get("genre") or primary_d.get("genre") or brief_d.get("genre") or "action"),
+        )
+    if isinstance(resolved_bal, Mapping) and resolved_bal.get("applicable") and resolved_bal.get("status") == "evaluated":
+        lines.extend(["", "## 附：数值与难度曲线实测取证（B1–B6）", ""])
+        lines.append(
+            f"- 品类：`{resolved_bal.get('genre')}` | 六维综合分：**{_fmt_num(resolved_bal.get('composite_score'))} / 5.00** | "
+            f"检出病灶数：**{len(resolved_bal.get('pathologies') or [])}**"
+        )
+        lines.extend(["", "| 维度 | 名称 | 融合主维 | 得分 | 说明 |", "|---|---|---|---:|---|"])
+        b_dims = resolved_bal.get("dimensions") if isinstance(resolved_bal.get("dimensions"), Mapping) else {}
+        for bk in B_DIM_ORDER:
+            be = b_dims.get(bk) if isinstance(b_dims.get(bk), Mapping) else {}
+            lines.append(
+                f"| {bk} | {be.get('name', '')} | {be.get('scheme_a_dim', '')} | {_fmt_num(be.get('score'))} | {be.get('note', '—')} |"
+            )
+        b_paths = resolved_bal.get("pathologies") or []
+        if b_paths:
+            lines.extend(["", "### 数值曲线病灶与整改桥接", ""])
+            for bp in b_paths:
+                if isinstance(bp, Mapping):
+                    lines.append(
+                        f"- **[{bp.get('severity')}] `{bp.get('code')}`**（{bp.get('dimension')} / {bp.get('b_dim')}）："
+                        f"{bp.get('prescription')}（桥接：`{bp.get('bridge')}`）"
+                    )
             lines.append("")
 
     lines.extend(

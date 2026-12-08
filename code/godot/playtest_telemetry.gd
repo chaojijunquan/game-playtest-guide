@@ -22,6 +22,9 @@ var _errors := 0
 var _audio := false
 var _parser_states = null
 var _renderer_states = null
+var _enemy_kills: Array = []
+var _wave_summaries: Array = []
+var _hitfeel_events: Array = []
 
 
 func setup(options: Dictionary) -> void:
@@ -39,6 +42,9 @@ func begin_run(run_id: String) -> void:
 	_errors = 0
 	_parser_states = null
 	_renderer_states = null
+	_enemy_kills = []
+	_wave_summaries = []
+	_hitfeel_events = []
 
 
 func record_frame_ms(ms: float) -> void:
@@ -60,6 +66,38 @@ func record_first_event(event_name: String, time_s: float, scene_id: String, cat
 func record_error(message: String) -> void:
 	_errors += 1
 	warnings.append(message)
+
+
+func record_enemy_kill(enemy_tier: String, hits_to_kill: float, ttk_s: float, weakpoint: bool = false, upgrade_tier: int = 0) -> void:
+	_enemy_kills.append({
+		"tier": enemy_tier,
+		"hits_to_kill": hits_to_kill,
+		"ttk_s": ttk_s,
+		"weakpoint": weakpoint,
+		"upgrade_tier": upgrade_tier,
+	})
+
+
+func record_wave_summary(wave_index: int, cleared: bool, damage_taken: float, kill_count: int, duration_s: float, relief_s: float = 0.0, intensity: float = 0.0) -> void:
+	var item := {
+		"wave": wave_index,
+		"cleared": cleared,
+		"damage_taken": damage_taken,
+		"kill_count": kill_count,
+		"duration_s": duration_s,
+		"relief_s": relief_s,
+	}
+	if intensity > 0.0:
+		item["intensity"] = intensity
+	_wave_summaries.append(item)
+
+
+func record_hitfeel_event(hit_tier: String, hitstop_ms: float, time_s: float = 0.0) -> void:
+	_hitfeel_events.append({
+		"tier": hit_tier,
+		"hitstop_ms": hitstop_ms,
+		"time_s": time_s,
+	})
 
 
 func observe(snapshot: Dictionary) -> void:
@@ -158,5 +196,11 @@ func end_run(outcome: String) -> String:
 		},
 		"invariants": {"parser_matches_renderer": _parser_matches_renderer()},
 	}
+	if not _enemy_kills.is_empty() or not _wave_summaries.is_empty() or not _hitfeel_events.is_empty():
+		row["combat_telemetry"] = {
+			"enemy_kills": _enemy_kills,
+			"wave_summaries": _wave_summaries,
+			"hitfeel_events": _hitfeel_events,
+		}
 	mode = "result"
 	return JSON.stringify(row)

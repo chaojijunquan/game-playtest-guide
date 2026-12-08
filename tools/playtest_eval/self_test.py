@@ -1690,9 +1690,9 @@ def _exercise_video_v11_pipeline(tmp: Path) -> None:
 
     parser = build_parser()
     sub_actions = [a for a in parser._actions if getattr(a, "choices", None) and isinstance(a.choices, dict)]
-    if not sub_actions or len(sub_actions[0].choices) != 18:
+    if not sub_actions or len(sub_actions[0].choices) != 19:
         raise AssertionError(
-            "v1.2 CLI must expose 18 subcommands (17 + advise), got "
+            "v1.6 CLI must expose 19 subcommands (18 + balance-audit), got "
             + str(len(sub_actions[0].choices) if sub_actions else 0)
         )
 
@@ -1787,6 +1787,64 @@ def _exercise_video_v11_pipeline(tmp: Path) -> None:
         raise AssertionError("v1.1 report --video missing M1-M6 / E1-E8 section")
 
 
+def _exercise_balance_v16_pipeline(tmp: Path) -> None:
+    """Exercise v1.6 balance-audit CLI, SVG emission, narrative N/A, and D5/D6/D9/D3 fusion."""
+    bal_runs = tmp / "v16_balance_runs.jsonl"
+    rows = []
+    for idx in range(1, 5):
+        rows.append(
+            {
+                "run_id": f"st-v16-{idx}",
+                "persona": "mid" if idx <= 2 else "serious",
+                "won": idx >= 2,
+                "duration_s": 120.0,
+                "fps_avg": 60.0,
+                "error_count": 0,
+                "has_audio": True,
+                "render_game_to_text": {"readonly": True},
+                "invariants": {"ok": True},
+                "combat_telemetry": {
+                    "enemy_kills": [
+                        {"tier": "fodder", "hits_to_kill": 4, "ttk_s": 1.6, "weakpoint": False},
+                        {"tier": "fodder", "hits_to_kill": 2, "ttk_s": 0.9, "weakpoint": True},
+                        {"tier": "elite", "hits_to_kill": 12, "ttk_s": 8.0, "weakpoint": False},
+                    ],
+                    "weakpoint_hit_rate": 0.45 if idx <= 2 else 0.80,
+                    "mistakes_to_die": 4,
+                    "instant_melt_death": False,
+                    "wave_summaries": [
+                        {"wave": 1, "cleared": True, "damage_taken": 12.0, "kill_count": 8, "duration_s": 22.0, "relief_s": 4.0, "intensity": 1.0},
+                        {"wave": 2, "cleared": idx >= 2, "damage_taken": 28.0, "kill_count": 12, "duration_s": 25.0, "relief_s": 4.5, "intensity": 2.0},
+                    ],
+                    "tempo_contrast_ratio": 2.0,
+                    "hitfeel_events": [
+                        {"tier": "light", "hitstop_ms": 20.0, "time_s": 1.0},
+                        {"tier": "medium", "hitstop_ms": 45.0, "time_s": 2.5},
+                        {"tier": "heavy", "hitstop_ms": 80.0, "time_s": 4.0},
+                        {"tier": "finisher", "hitstop_ms": 110.0, "time_s": 6.0},
+                    ],
+                },
+            }
+        )
+    bal_runs.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+    out_json = tmp / "v16_balance_audit.json"
+    out_svg = tmp / "v16_balance_audit.svg"
+    out_na = tmp / "v16_balance_na.json"
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc1 = main(["balance-audit", str(bal_runs), "--genre", "action", "--svg", str(out_svg), "--out", str(out_json)])
+        rc2 = main(["balance-audit", str(bal_runs), "--genre", "narrative", "--out", str(out_na)])
+    if rc1 != 0 or rc2 != 0 or not out_json.is_file() or not out_svg.is_file():
+        raise AssertionError(f"v1.6 balance-audit CLI failed: rc={(rc1, rc2)}")
+    doc1 = json.loads(out_json.read_text(encoding="utf-8"))
+    doc_na = json.loads(out_na.read_text(encoding="utf-8"))
+    if not doc1.get("applicable") or doc1.get("composite_score", 0) < 4.0:
+        raise AssertionError(f"v1.6 healthy balance-audit unexpected: {doc1.get('composite_score')}")
+    if doc_na.get("applicable") is not False or doc_na.get("status") != "not_applicable":
+        raise AssertionError(f"v1.6 narrative balance-audit should be not_applicable: {doc_na.get('status')}")
+    if "<svg" not in out_svg.read_text(encoding="utf-8"):
+        raise AssertionError("v1.6 balance-audit SVG invalid")
+
+
 def run_self_test(repo_root: Optional[Path] = None) -> int:
     """Return 0 when every red line passes. Called with no args by cli --self-test."""
     try:
@@ -1808,6 +1866,7 @@ def run_self_test(repo_root: Optional[Path] = None) -> int:
             _exercise_commands(tmp_path)
             _exercise_r01_adversarial_regressions(tmp_path, rules)
             _exercise_video_v11_pipeline(tmp_path)
+            _exercise_balance_v16_pipeline(tmp_path)
         print("SELF-TEST OK")
         for line in lines:
             print(line)

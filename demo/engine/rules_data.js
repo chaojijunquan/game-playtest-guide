@@ -214,6 +214,46 @@ window.PLAYTEST_RULES = {
   },
   "genres": {
     "action": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          35.0,
+          180.0
+        ],
+        "elite_htk_band": [
+          6,
+          18
+        ],
+        "elite_ttk_s_band": [
+          4.0,
+          18.0
+        ],
+        "fodder_htk_band": [
+          2,
+          5
+        ],
+        "fodder_ttk_s_band": [
+          0.8,
+          4.0
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          2.5,
+          10.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          7
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.6,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.25
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -238,6 +278,46 @@ window.PLAYTEST_RULES = {
       }
     },
     "card-rpg": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          40.0,
+          240.0
+        ],
+        "elite_htk_band": [
+          5,
+          14
+        ],
+        "elite_ttk_s_band": [
+          8.0,
+          40.0
+        ],
+        "fodder_htk_band": [
+          2,
+          5
+        ],
+        "fodder_ttk_s_band": [
+          2.0,
+          20.0
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          2.0,
+          15.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          8
+        ],
+        "sponge_elite_ttk_s": 45.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.4,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.25
+      },
       "core_dims": [
         "D1",
         "D5",
@@ -268,6 +348,10 @@ window.PLAYTEST_RULES = {
       }
     },
     "management": {
+      "balance_audit_targets": {
+        "applicable": false,
+        "reason": "非战斗经营模拟品类默认不适用战斗 HTK/TTK 与打击感四档数值审计"
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -286,6 +370,10 @@ window.PLAYTEST_RULES = {
       }
     },
     "narrative": {
+      "balance_audit_targets": {
+        "applicable": false,
+        "reason": "剧情叙事/视觉小说品类默认不适用战斗 HTK/TTK 与打击感四档数值审计"
+      },
       "core_dims": [
         "D1",
         "D6",
@@ -319,6 +407,46 @@ window.PLAYTEST_RULES = {
       "zh": "剧情叙事 / 视觉小说 / 冒险互动"
     },
     "platformer": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          30.0,
+          150.0
+        ],
+        "elite_htk_band": [
+          5,
+          15
+        ],
+        "elite_ttk_s_band": [
+          3.5,
+          16.0
+        ],
+        "fodder_htk_band": [
+          1,
+          4
+        ],
+        "fodder_ttk_s_band": [
+          0.5,
+          3.5
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          2.0,
+          10.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          6
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.5,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.25
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -344,6 +472,10 @@ window.PLAYTEST_RULES = {
       "zh": "平台跳跃 / 银河城"
     },
     "puzzle": {
+      "balance_audit_targets": {
+        "applicable": false,
+        "reason": "非战斗解谜品类默认不适用战斗 HTK/TTK 与打击感四档数值审计"
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -363,6 +495,46 @@ window.PLAYTEST_RULES = {
       }
     },
     "pvp-party": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          25.0,
+          120.0
+        ],
+        "elite_htk_band": [
+          6,
+          16
+        ],
+        "elite_ttk_s_band": [
+          4.0,
+          16.0
+        ],
+        "fodder_htk_band": [
+          3,
+          6
+        ],
+        "fodder_ttk_s_band": [
+          1.0,
+          5.0
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          2.0,
+          8.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          7
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.5,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.2
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -387,6 +559,46 @@ window.PLAYTEST_RULES = {
       "zh": "多人竞技 / 合作派对"
     },
     "shooter": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          35.0,
+          160.0
+        ],
+        "elite_htk_band": [
+          6,
+          18
+        ],
+        "elite_ttk_s_band": [
+          4.0,
+          16.0
+        ],
+        "fodder_htk_band": [
+          2,
+          5
+        ],
+        "fodder_ttk_s_band": [
+          0.6,
+          3.5
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          2.5,
+          10.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          7
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.6,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.3
+      },
       "core_dims": [
         "D1",
         "D2",
@@ -412,6 +624,46 @@ window.PLAYTEST_RULES = {
       "zh": "射击 / 战术对抗"
     },
     "survival-crafting": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          45.0,
+          210.0
+        ],
+        "elite_htk_band": [
+          7,
+          20
+        ],
+        "elite_ttk_s_band": [
+          6.0,
+          24.0
+        ],
+        "fodder_htk_band": [
+          3,
+          6
+        ],
+        "fodder_ttk_s_band": [
+          1.5,
+          6.0
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.08,
+        "inter_wave_relief_s_band": [
+          3.0,
+          15.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          8
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.5,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.25
+      },
       "core_dims": [
         "D1",
         "D6",
@@ -434,6 +686,46 @@ window.PLAYTEST_RULES = {
       "zh": "生存建造 / 沙盒探索"
     },
     "tower-defense": {
+      "balance_audit_targets": {
+        "applicable": true,
+        "boss_ttk_s_band": [
+          25.0,
+          140.0
+        ],
+        "elite_htk_band": [
+          6,
+          20
+        ],
+        "elite_ttk_s_band": [
+          5.0,
+          24.0
+        ],
+        "fodder_htk_band": [
+          2,
+          6
+        ],
+        "fodder_ttk_s_band": [
+          1.0,
+          6.0
+        ],
+        "hitfeel_min_tiers": 3,
+        "hitstop_ms_per_s_p95_max": 300.0,
+        "instant_melt_max": 0.1,
+        "inter_wave_relief_s_band": [
+          3.0,
+          12.0
+        ],
+        "mistakes_to_die_band": [
+          3,
+          10
+        ],
+        "sponge_elite_ttk_s": 30.0,
+        "sponge_htk_threshold": 10,
+        "tempo_contrast_min": 1.5,
+        "upgrade_htk_improvement_min": 0.15,
+        "wave_hazard_spike_max": 0.45,
+        "weakpoint_htk_reduction_min": 0.25
+      },
       "core_dims": [
         "D1",
         "D5",

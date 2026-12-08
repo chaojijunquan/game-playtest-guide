@@ -13,6 +13,7 @@ import sys
 from typing import Any, Dict, List, Optional, Sequence
 
 from .art_gate import evaluate_art_gate
+from .balance_audit import audit_balance, render_balance_audit_svg
 from .calibration import analyze_calibration, write_calibration_csv
 from .config_loader import load_config, load_json_or_yaml, load_rules
 from .gate import evaluate_gate
@@ -404,6 +405,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_vs.add_argument("--reference", default=None, help="Optional custom evidence reference tag.")
     p_vs.add_argument("--calibrated", action="store_true", help="Mark scorecard as human-calibrated.")
     p_vs.add_argument("--require-pass", action="store_true", help="Exit code 2 if blocking video redlines exist.")
+
+    # 18. balance-audit (v1.6)
+    p_ba = sub.add_parser(
+        "balance-audit",
+        help="Audit B1-B6 combat balance & sawtooth difficulty curve from runs.jsonl or metrics.json.",
+    )
+    p_ba.add_argument("input_path", help="Runs JSONL/JSON or precomputed metrics.json file.")
+    p_ba.add_argument("out", nargs="?", default=None, help="Output balance-audit JSON path (stdout if omitted).")
+    p_ba.add_argument("--out", dest="out_opt", default=None, help="Output balance-audit JSON path (named alias).")
+    p_ba.add_argument("--config", default=None, help="Config YAML/JSON file.")
+    p_ba.add_argument("--genre", default=None, help=f"Genre profile ({'/'.join(VALID_GENRES)} or alias).")
+    p_ba.add_argument("--svg", default=None, help="Optional output SVG chart path.")
 
     return parser
 
@@ -814,6 +827,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         _write_json(res, out_path)
         if args.require_pass and not res.get("passed", True):
             return 2
+        return 0
+
+    if cmd == "balance-audit":
+        cfg = _load_optional_doc(args.config, is_config=True)
+        res = audit_balance(args.input_path, config=cfg, genre=args.genre)
+        if args.svg:
+            _write_text(render_balance_audit_svg(res), args.svg)
+        _write_json(res, args.out_opt or args.out)
         return 0
 
     parser.print_help()

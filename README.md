@@ -5,7 +5,7 @@
 **Game Playtest Guide** · 方案 A 加权 D1–D12 × 七档平台门槛 × 三层可玩性梯次 × 真人校准：把「好不好玩、能不能上架」变成可复算的证据链
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ef29d?style=flat-square)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2018%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
+[![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2019%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-4%20%C2%B7%20brief%2Frun%2Feval%2Fgate-f3c969?style=flat-square)](skills)
 [![Rules](https://img.shields.io/badge/%E8%A7%84%E5%88%99-v1.2%20%C2%B7%20%E6%96%B9%E6%A1%88%20A-8f5cf7?style=flat-square)](data/playtest-rules.v1.2.json)
 [![Playtest Lab](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E4%BA%A4%E4%BA%92%E5%AE%9E%E9%AA%8C%E5%AE%A4-%E9%9B%B6%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-5ce1e6?style=flat-square)](demo/playtest-lab.html)
@@ -32,6 +32,7 @@
 - **v1.2+ 改进方案与五仓交接**：评测不只给分数。`advise` 读本轮分数、发现台账、视频分卡和平台配置，先给出「可玩度（D1/D2/D4/D12）vs 好玩度（D3/D5/D6/D7/D8/D9/D10）」双轴定性诊断，再起草按 What-If 优先分排序的改进清单与 `design_prescription_handoff` 交接命令（传入 `--video` 时自动附带 `--playtest-video video-score.json --playtest-brief brief.json`）：必须先修、提分最快的项、逐维「问题与证据 → 怎么改 → 验收」、保持项和下一轮验证。主观维被 Bot 封顶时只建议真人校准并照实写 +0，未测维只建议补测。详见[指南第 8 章](游戏试玩评测指南.md#第-8-章--改进清单what-if-提分沙盘最短到门槛路径与跨仓桥接)。
 - **v1.4 实战精进**：`D5` 增加小败局样本贝叶斯收缩（仅在 `scored_runs >= 10`、`0 < deaths < 10` 且总胜率 ≥ 25% 时平滑，少跑或全灭零放宽）与四画像技巧梯度双子项；`D7` 识别实遇敌种（`enemy_archetypes_seen`）与局内升级/事件遥测，无额外遥测时保留原有 4.5 缺项封顶；`playtest_driver.mjs` 新增 `--record-audio auto|off` 自动探测 `window.__PLAYTEST_AUDIO_STREAM__` 按毫秒偏移混流同步声轨并补齐 `shift` / `1–9` / 常用动作键。
 - **v1.5 全品类覆盖与短局分档**：与 `game-design-guide` v1.2 100% 同名对齐 **10 大统一主干品类**（`action` / `platformer` / `shooter` / `card-rpg` / `tower-defense` / `management` / `survival-crafting` / `puzzle` / `narrative` / `pvp-party` + 60+ 别名自动归一），打通主评 `D4` 替代指标、`narrative` 默认 `D3`/`D8` 不适用自动重归一、10 品类视频防误杀/打击感模式、10 品类 `advise` 改法库与交互实验室页签；同时为 `D9` 补齐快节奏短局（15–75 秒）败局/胜局比例分档，既有 4 类与 14 套黄金 Fixture 保持 100% 数值兼容。
+- **v1.6 多维度数值与难度曲线实测取证引擎（B1–B6）**：`metrics` 自动从 `combat_telemetry` 聚合分层 HTK/TTK、弱点离散断点、容错失误次数、锯齿波次淘汰陡增、快慢节奏喘息与打击感四档耦合；新增零依赖子命令 `balance-audit` 输出 **B1–B6 六维分、六类病灶（`sponge_enemy` / `trivial_oneshot` / `dead_weakpoint` / `difficulty_cliff` / `monotonic_exhaustion` / `hitfeel_desync`）与纯 SVG 曲线图**，对 `narrative` 等非战斗品类自动标 `not_applicable`；`score` 自动融合至 `D3/D5/D6/D9`，`advise` 直连 `game-design-balance (balance-curve)` 与 `game-hit-feel-add` 处方，Godot / Phaser / Unity 三引擎只读探针同步补齐埋点；旧版无战斗遥测 `runs.jsonl` 与 14 套黄金 Fixture 保持 100% 零数值漂移。详见[指南第 15 章](游戏试玩评测指南.md#第-15-章--v16-多维度数值与难度曲线实测取证b1b6)。
 
 ---
 
@@ -312,7 +313,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 
 ## 零依赖 CLI 速查
 
-`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 18 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
+`tools/playtest_eval_cli.py` 是单文件自包含 CLI（Python 3.9+，**只用标准库**，零第三方依赖；浏览器真跑是可选的 `tools/web_runner/`，不是打分前置条件）。全部 19 个子命令均从仓库根目录运行 `python -B tools/playtest_eval_cli.py <子命令>`：
 
 | 子命令 | 作用 |
 | --- | --- |
@@ -334,6 +335,7 @@ curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-playtest-guide/m
 | `record` | v1.1 跨平台桌面/窗口录屏（Win `gdigrab` / macOS `avfoundation` / Linux `x11grab`），默认 H.264 `.mp4`，`--dry-run` 只预览命令 |
 | `video-probe` | v1.1 单遍 O(1) 内存逐帧取证：通用动态指标 + 打击感候选 + `timeline.csv` / `events.md` / 带帧号 Contact Sheet 拼图 |
 | `video-score` | v1.1 生成 M1–M6 通用动态分卡与 E1–E8 打击感分卡、红线草稿及方案 A `evidence_patch` |
+| `balance-audit` | v1.6 数值与难度曲线六维审计（B1–B6）、六类病灶诊断与纯标准库 `--svg` 曲线图 |
 
 `score` / `gate` / `report` 均新增可选 `--video <video-score.json>` 回填参数：传入时为 D11A·A4 / D3 / D4 / D12 注入可追溯的视频实测证据（未真人校准仍受主观维 4.0 封顶），不传时与 v1.0 行为及全部 G1–G6 金样例完全一致。
 
@@ -365,6 +367,9 @@ python -B tools/playtest_eval_cli.py record --out rec.mp4 --duration 30 --genre 
 python -B tools/playtest_eval_cli.py video-probe rec.mp4 --genre action --out-dir output/video-r1
 python -B tools/playtest_eval_cli.py video-score output/video-r1/video-probe.json --genre action
 python -B tools/playtest_eval_cli.py score metrics.json primary.json --video output/video-r1/video-score.json
+
+# v1.6 数值与难度曲线实测取证：B1–B6 六维分 + 六类病灶 + 纯 SVG 曲线
+python -B tools/playtest_eval_cli.py balance-audit runs.jsonl --config configs/genre-action.yaml --svg out/balance.svg --out out/balance-audit.json
 
 # v1.2 改进方案：起草排序好的改进清单 → 施工卡 → 报告第 8 节
 python -B tools/playtest_eval_cli.py advise metrics.json merged.json advice/ \

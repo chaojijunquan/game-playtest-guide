@@ -22,6 +22,9 @@ public class PlaytestTelemetry : MonoBehaviour
     readonly List<float> frames = new List<float>();
     readonly List<string> events = new List<string>();
     readonly List<string> warnings = new List<string>();
+    readonly List<string> enemyKills = new List<string>();
+    readonly List<string> waveSummaries = new List<string>();
+    readonly List<string> hitfeelEvents = new List<string>();
     string runId = "";
     string playerJson = "{\"x\":0,\"y\":0,\"hp\":null}";
     string entitiesJson = "[]";
@@ -44,6 +47,9 @@ public class PlaytestTelemetry : MonoBehaviour
         mode = "playing";
         frames.Clear();
         events.Clear();
+        enemyKills.Clear();
+        waveSummaries.Clear();
+        hitfeelEvents.Clear();
         errors = 0;
         parserStates = null;
         rendererStates = null;
@@ -76,6 +82,46 @@ public class PlaytestTelemetry : MonoBehaviour
     {
         errors += 1;
         warnings.Add(message ?? "error");
+    }
+
+    // Schema-aligned with record_enemy_kill / record_wave_summary / record_hitfeel_event
+    public void RecordEnemyKill(string enemyTier, float hitsToKill, float ttkS, bool weakpoint = false, int upgradeTier = 0)
+    {
+        enemyKills.Add(string.Format(
+            CultureInfo.InvariantCulture,
+            "{{\"tier\":{0},\"hits_to_kill\":{1},\"ttk_s\":{2},\"weakpoint\":{3},\"upgrade_tier\":{4}}}",
+            Json(enemyTier ?? "fodder"),
+            hitsToKill.ToString("0.###", CultureInfo.InvariantCulture),
+            ttkS.ToString("0.###", CultureInfo.InvariantCulture),
+            weakpoint ? "true" : "false",
+            upgradeTier.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public void RecordWaveSummary(int waveIndex, bool cleared, float damageTaken, int killCount, float durationS, float reliefS = 0f, float intensity = 0f)
+    {
+        var extra = intensity > 0f
+            ? ",\"intensity\":" + intensity.ToString("0.###", CultureInfo.InvariantCulture)
+            : "";
+        waveSummaries.Add(string.Format(
+            CultureInfo.InvariantCulture,
+            "{{\"wave\":{0},\"cleared\":{1},\"damage_taken\":{2},\"kill_count\":{3},\"duration_s\":{4},\"relief_s\":{5}{6}}}",
+            waveIndex.ToString(CultureInfo.InvariantCulture),
+            cleared ? "true" : "false",
+            damageTaken.ToString("0.###", CultureInfo.InvariantCulture),
+            killCount.ToString(CultureInfo.InvariantCulture),
+            durationS.ToString("0.###", CultureInfo.InvariantCulture),
+            reliefS.ToString("0.###", CultureInfo.InvariantCulture),
+            extra));
+    }
+
+    public void RecordHitfeelEvent(string hitTier, float hitstopMs, float timeS = 0f)
+    {
+        hitfeelEvents.Add(string.Format(
+            CultureInfo.InvariantCulture,
+            "{{\"tier\":{0},\"hitstop_ms\":{1},\"time_s\":{2}}}",
+            Json(hitTier ?? "light"),
+            hitstopMs.ToString("0.###", CultureInfo.InvariantCulture),
+            timeS.ToString("0.###", CultureInfo.InvariantCulture)));
     }
 
     public void Observe(string nextMode, string nextScene, int nextScore, string nextPlayerJson, string nextEntitiesJson)
@@ -140,6 +186,18 @@ public class PlaytestTelemetry : MonoBehaviour
         builder.Append("]");
         AppendRaw(builder, "render_game_to_text", "{\"readonly\":true,\"summary\":" + Json(RenderGameToText()) + "}");
         AppendRaw(builder, "invariants", "{\"parser_matches_renderer\":" + ParserMatchesJson() + "}");
+        if (enemyKills.Count > 0 || waveSummaries.Count > 0 || hitfeelEvents.Count > 0)
+        {
+            var ct = new StringBuilder();
+            ct.Append("{\"enemy_kills\":[");
+            for (var i = 0; i < enemyKills.Count; i++) { if (i > 0) ct.Append(','); ct.Append(enemyKills[i]); }
+            ct.Append("],\"wave_summaries\":[");
+            for (var i = 0; i < waveSummaries.Count; i++) { if (i > 0) ct.Append(','); ct.Append(waveSummaries[i]); }
+            ct.Append("],\"hitfeel_events\":[");
+            for (var i = 0; i < hitfeelEvents.Count; i++) { if (i > 0) ct.Append(','); ct.Append(hitfeelEvents[i]); }
+            ct.Append("]}");
+            AppendRaw(builder, "combat_telemetry", ct.ToString());
+        }
         builder.Append('}');
         mode = "result";
         return builder.ToString();

@@ -55,6 +55,9 @@ export class PlaytestTelemetry {
     this._audio = false;
     this._parserStates = null;
     this._rendererStates = null;
+    this._enemyKills = [];
+    this._waveSummaries = [];
+    this._hitfeelEvents = [];
   }
 
   beginRun(runId) {
@@ -65,6 +68,9 @@ export class PlaytestTelemetry {
     this._errors = 0;
     this._parserStates = null;
     this._rendererStates = null;
+    this._enemyKills = [];
+    this._waveSummaries = [];
+    this._hitfeelEvents = [];
     return this._runId;
   }
 
@@ -88,6 +94,54 @@ export class PlaytestTelemetry {
   recordError(message) {
     this._errors += 1;
     this.warnings.push(String(message ?? "error"));
+  }
+
+  recordEnemyKill(enemyTier, hitsToKill, ttkS, weakpoint = false, upgradeTier = 0) {
+    const rec = {
+      tier: String(enemyTier ?? "fodder"),
+      hits_to_kill: num(hitsToKill),
+      ttk_s: num(ttkS),
+      weakpoint: Boolean(weakpoint),
+      upgrade_tier: num(upgradeTier) ?? 0,
+    };
+    this._enemyKills.push(rec);
+    return rec;
+  }
+
+  record_enemy_kill(enemyTier, hitsToKill, ttkS, weakpoint = false, upgradeTier = 0) {
+    return this.recordEnemyKill(enemyTier, hitsToKill, ttkS, weakpoint, upgradeTier);
+  }
+
+  recordWaveSummary(waveIndex, cleared, damageTaken, killCount, durationS, reliefS = 0, intensity = null) {
+    const rec = {
+      wave: num(waveIndex) ?? this._waveSummaries.length + 1,
+      cleared: Boolean(cleared),
+      damage_taken: num(damageTaken) ?? 0,
+      kill_count: num(killCount) ?? 0,
+      duration_s: num(durationS) ?? 0,
+      relief_s: num(reliefS) ?? 0,
+    };
+    if (num(intensity) !== null && num(intensity) > 0) rec.intensity = num(intensity);
+    this._waveSummaries.push(rec);
+    return rec;
+  }
+
+  record_wave_summary(waveIndex, cleared, damageTaken, killCount, durationS, reliefS = 0, intensity = null) {
+    return this.recordWaveSummary(waveIndex, cleared, damageTaken, killCount, durationS, reliefS, intensity);
+  }
+
+  recordHitfeelEvent(hitTier, hitstopMs, timeS = 0) {
+    const rec = {
+      tier: String(hitTier ?? "light"),
+      hitstop_ms: num(hitstopMs) ?? 0,
+      time_s: num(timeS) ?? 0,
+    };
+    this._hitfeelEvents.push(rec);
+    return rec;
+  }
+
+  record_hitfeel_event(hitTier, hitstopMs, timeS = 0) {
+    return this.recordHitfeelEvent(hitTier, hitstopMs, timeS);
   }
 
   observe(snapshot) {
@@ -169,6 +223,13 @@ export class PlaytestTelemetry {
       },
       invariants: { parser_matches_renderer: this._parserMatchesRenderer() },
     };
+    if (this._enemyKills.length || this._waveSummaries.length || this._hitfeelEvents.length) {
+      row.combat_telemetry = {
+        enemy_kills: this._enemyKills,
+        wave_summaries: this._waveSummaries,
+        hitfeel_events: this._hitfeelEvents,
+      };
+    }
     this.mode = won ? "result" : "result";
     return JSON.stringify(row);
   }

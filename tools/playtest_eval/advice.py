@@ -22,6 +22,7 @@ from __future__ import annotations
 import copy
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .balance_audit import audit_balance
 from .config_loader import load_rules
 from .gate import _resolve_profile_and_stage, _resolve_thresholds
 from .schema import (
@@ -416,6 +417,43 @@ def _active_findings(findings: Any) -> List[Mapping[str, Any]]:
     return out
 
 
+def _balance_hints(
+    metrics: Optional[Mapping[str, Any]],
+    scores: Mapping[str, Any],
+    cfg: Mapping[str, Any],
+    genre: str,
+) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, Any]]]:
+    """Extract v1.6 balance-curve pathology prescriptions grouped by Scheme A dim (D3/D5/D6/D9)."""
+    audit_doc: Optional[Mapping[str, Any]] = None
+    if isinstance(metrics, Mapping):
+        summary = metrics.get("summary") if isinstance(metrics.get("summary"), Mapping) else {}
+        bt = summary.get("balance_telemetry") if isinstance(summary, Mapping) else None
+        if isinstance(bt, Mapping) and bt.get("available"):
+            audit_doc = audit_balance(metrics, config=cfg, genre=genre)
+    if audit_doc is None and isinstance(scores, Mapping) and isinstance(scores.get("balance_audit"), Mapping):
+        audit_doc = scores["balance_audit"]
+    if not isinstance(audit_doc, Mapping) or not audit_doc.get("applicable", True):
+        return {}, []
+    raw_paths = [p for p in (audit_doc.get("pathologies") or []) if isinstance(p, Mapping)]
+    grouped: Dict[str, Dict[str, Any]] = {}
+    for p in raw_paths:
+        dim = str(p.get("dimension") or "").strip()
+        if dim not in ("D3", "D5", "D6", "D9"):
+            continue
+        code = str(p.get("code") or "")
+        presc = str(p.get("prescription") or "").strip()
+        ev = str(p.get("evidence") or "").strip()
+        bridge = str(p.get("bridge") or ("game-hit-feel-add" if dim == "D3" else "game-design-balance (balance-curve)"))
+        bucket = grouped.setdefault(dim, {"changes": [], "bridge": bridge, "codes": [], "evidences": []})
+        if code and code not in bucket["codes"]:
+            bucket["codes"].append(code)
+        if presc:
+            bucket["changes"].append(f"[数值诊断 {code}] {presc}" + (f"（实测：{ev}）" if ev else ""))
+        if ev:
+            bucket["evidences"].append(f"{code}: {ev}")
+    return grouped, [dict(p) for p in raw_paths]
+
+
 def build_advice(
     metrics: Optional[Mapping[str, Any]],
     scores: Mapping[str, Any],
@@ -437,6 +475,7 @@ def build_advice(
     g = normalize_genre(str(genre or scores.get("genre") or cfg.get("genre") or "action"))
     dims_doc = scores.get("dimensions") if isinstance(scores.get("dimensions"), Mapping) else {}
     vhints = _video_hints(video)
+    bhints, balance_pathologies = _balance_hints(metrics, scores, cfg, g)
 
     active = _active_findings(findings)
     by_dim: Dict[str, List[Mapping[str, Any]]] = {}
@@ -579,8 +618,40 @@ def build_advice(
             elif not (dim in SUBJECTIVE_DIMS and _is_bot_capped(entry)) and eff < KEEP_MIN:
                 polish.append({"dim": dim, "name": name, "score": eff, "action": (_actions(dim, g) or [""])[0]})
             continue
-        lines = _actions(dim, g) + vhints.get(dim, [])[:3]
-        items.append(_new_item(dim, basis, target, line, level, name, lines, reason))
+        b_dim_info = bhints.get(dim)
+        b_changes = list(b_dim_info.get("changes") or []) if isinstance(b_dim_info, Mapping) else []
+        lines = b_changes + _actions(dim, g) + vhints.get(dim, [])[:3]
+        new_it = _new_item(dim, basis, target, line, level, name, lines, reason)
+        if isinstance(b_dim_info, Mapping) and b_dim_info.get("bridge"):
+            new_it["bridge_skill"] = str(b_dim_info["bridge"])
+        items.append(new_it)
+
+    # Balance-telemetry pathologies on dimensions that were not already emitted above
+    for b_dim, b_info in bhints.items():
+        if any(b_dim in (it.get("dimensions_targeted") or []) for it in items):
+            continue
+        b_changes = list(b_info.get("changes") or [])
+        if not b_changes:
+            continue
+        entry = dims_doc.get(b_dim) if isinstance(dims_doc.get(b_dim), Mapping) else {}
+        cur_sc = _num(entry.get("effective_score"))
+        if cur_sc is None:
+            cur_sc = 3.5
+        b_line = _platform_line(b_dim, lines_t)
+        b_target = max(quality_bar, b_line or 0.0)
+        b_name = DIM_PLAYBOOK.get(b_dim, {}).get("name", b_dim)
+        b_it = _new_item(
+            b_dim,
+            min(cur_sc, 3.5),
+            b_target,
+            b_line,
+            str(entry.get("evidence_level") or "E3"),
+            b_name,
+            b_changes + _actions(b_dim, g)[:1],
+            "；".join(b_info.get("evidences") or []),
+        )
+        b_it["bridge_skill"] = str(b_info.get("bridge") or b_it["bridge_skill"])
+        items.append(b_it)
 
     # Video-only dims that were not already below the bar still deserve sharpened actions
     for dim, hints in vhints.items():
@@ -699,7 +770,7 @@ def build_advice(
         active_findings=active,
         has_video=isinstance(video, Mapping),
     )
-    return {
+    out_advice: Dict[str, Any] = {
         "source": ADVICE_SOURCE,
         "genre": g,
         "quality_bar": quality_bar,
@@ -719,6 +790,9 @@ def build_advice(
         "untested": untested,
         "honest_note": "自动草稿：按本轮分数、发现与视频分卡生成。派活前必须由评测者补上局号、帧号或截图，并改写成本游戏的具体做法；主观好不好玩仍以真人校准为准。",
     }
+    if balance_pathologies:
+        out_advice["balance_pathologies"] = balance_pathologies
+    return out_advice
 
 
 def _build_playability_vs_fun(

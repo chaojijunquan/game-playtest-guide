@@ -394,6 +394,510 @@ def _compare_wilson(
     return "indeterminate"
 
 
+def _norm_enemy_tier(raw: Any) -> str:
+    tok = str(raw or "").strip().lower()
+    if tok in ("boss", "final_boss", "raid_boss"):
+        return "boss"
+    if tok in ("elite", "miniboss", "mini_boss", "heavy", "champion", "lieutenant"):
+        return "elite"
+    return "fodder"
+
+
+def _norm_hitfeel_tier(raw: Any) -> Optional[str]:
+    tok = str(raw or "").strip().lower()
+    if tok in ("light", "small", "weak", "tap", "轻", "小"):
+        return "light"
+    if tok in ("medium", "mid", "normal", "med", "中"):
+        return "medium"
+    if tok in ("heavy", "strong", "hard", "big", "重", "大"):
+        return "heavy"
+    if tok in ("finisher", "kill", "final", "execute", "crit_kill", "fatal", "终结"):
+        return "finisher"
+    return None
+
+
+def _extend_floats(target: List[float], raw: Any) -> None:
+    if isinstance(raw, (list, tuple)):
+        for item in raw:
+            fv = _as_float(item)
+            if fv is not None:
+                target.append(fv)
+    else:
+        fv = _as_float(raw)
+        if fv is not None:
+            target.append(fv)
+
+
+def _extract_balance_telemetry(scored_runs: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Aggregate v1.6 combat & difficulty-curve telemetry across scored runs.
+
+    Returns `{available: False, ...}` when no run carries combat/balance telemetry,
+    guaranteeing 100% backward compatibility with legacy runs.jsonl inputs.
+    """
+    fodder_htks: List[float] = []
+    fodder_non_wp_htks: List[float] = []
+    fodder_ttks: List[float] = []
+    weakpoint_htks: List[float] = []
+    elite_htks: List[float] = []
+    elite_ttks: List[float] = []
+    boss_ttks: List[float] = []
+    boss_phases: List[int] = []
+    boss_staggers: List[float] = []
+
+    sponge_hits = 0
+    sponge_total = 0
+    oneshot_hits = 0
+    oneshot_total = 0
+
+    wp_rates_all: List[float] = []
+    wp_rates_skilled: List[float] = []
+    wp_rates_novice: List[float] = []
+
+    mistakes_to_die_vals: List[float] = []
+    instant_melt_deaths = 0
+    melt_death_denom = 0
+
+    wave_buckets: Dict[int, Dict[str, Any]] = {}
+    wave_runs_count = 0
+    tempo_contrast_vals: List[float] = []
+    relief_vals: List[float] = []
+    upgrade_imp_vals: List[float] = []
+    pre_upgrade_htks: List[float] = []
+    post_upgrade_htks: List[float] = []
+
+    hitfeel_counts: Dict[str, int] = {"light": 0, "medium": 0, "heavy": 0, "finisher": 0}
+    hitstop_per_s_samples: List[float] = []
+
+    runs_with_telemetry = 0
+
+    for run in scored_runs:
+        ct_raw = run.get("combat_telemetry")
+        ct: Mapping[str, Any] = ct_raw if isinstance(ct_raw, Mapping) else {}
+        tel_raw = run.get("telemetry")
+        tel: Mapping[str, Any] = tel_raw if isinstance(tel_raw, Mapping) else {}
+        sources: Tuple[Mapping[str, Any], ...] = (ct, run, tel)
+
+        persona_low = str(run.get("persona") or "").strip().lower()
+        is_skilled = persona_low in SKILLED_PERSONAS
+        is_novice = persona_low in NOVICE_PERSONAS
+        run_had_data = False
+
+        def _first_present(keys: Sequence[str]) -> Any:
+            for src in sources:
+                for k in keys:
+                    if k in src and src[k] is not None:
+                        return src[k]
+            return None
+
+        # 1. Enemy kill records
+        kills_raw = _first_present(("enemy_kills", "kills"))
+        run_wp_hits = 0
+        run_total_hits = 0
+        if isinstance(kills_raw, list) and kills_raw:
+            run_had_data = True
+            for rec in kills_raw:
+                if not isinstance(rec, Mapping):
+                    continue
+                tier = _norm_enemy_tier(rec.get("tier") or rec.get("enemy_tier") or rec.get("role") or rec.get("kind"))
+                htk = _as_float(rec.get("hits_to_kill") if "hits_to_kill" in rec else rec.get("htk"))
+                ttk = _as_float(rec.get("ttk_s") if "ttk_s" in rec else rec.get("time_to_kill_s"))
+                is_wp = bool(
+                    rec.get("weakpoint")
+                    or rec.get("weakpoint_hit")
+                    or rec.get("is_weakpoint")
+                    or rec.get("crit")
+                )
+                wp_h = _as_float(rec.get("weakpoint_hits"))
+                tot_h = _as_float(rec.get("total_hits"))
+                if wp_h is not None and tot_h is not None and tot_h > 0:
+                    run_wp_hits += int(wp_h)
+                    run_total_hits += int(tot_h)
+                elif htk is not None and htk > 0:
+                    run_total_hits += 1
+                    if is_wp:
+                        run_wp_hits += 1
+
+                upg_tier = _as_float(rec.get("upgrade_tier") if "upgrade_tier" in rec else rec.get("player_level"))
+                post_upg = bool(rec.get("post_upgrade")) or (upg_tier is not None and upg_tier >= 1.0)
+                pre_upg = (upg_tier is not None and upg_tier <= 0.0) or (rec.get("post_upgrade") is False)
+
+                if tier == "fodder":
+                    if ttk is not None and ttk >= 0:
+                        fodder_ttks.append(ttk)
+                    if htk is not None and htk > 0:
+                        if is_wp:
+                            weakpoint_htks.append(htk)
+                        else:
+                            fodder_htks.append(htk)
+                            fodder_non_wp_htks.append(htk)
+                            oneshot_total += 1
+                            if htk <= 1.0 + 1e-9:
+                                oneshot_hits += 1
+                            if pre_upg:
+                                pre_upgrade_htks.append(htk)
+                            elif post_upg:
+                                post_upgrade_htks.append(htk)
+                        sponge_total += 1
+                        if htk > 10.0:
+                            sponge_hits += 1
+                elif tier == "elite":
+                    if htk is not None and htk > 0:
+                        elite_htks.append(htk)
+                    if ttk is not None and ttk >= 0:
+                        elite_ttks.append(ttk)
+                        sponge_total += 1
+                        if ttk > 30.0:
+                            sponge_hits += 1
+                    elif htk is not None and htk > 0:
+                        sponge_total += 1
+                        if htk > 35.0:
+                            sponge_hits += 1
+                elif tier == "boss":
+                    if ttk is not None and ttk >= 0:
+                        boss_ttks.append(ttk)
+
+        # Direct pre-aggregated kill / HTK / TTK fields
+        for keys, target in (
+            (("fodder_htk", "fodder_htk_samples", "fodder_htk_p50"), fodder_htks),
+            (("fodder_ttk_s", "fodder_ttk_samples", "fodder_ttk_p50_s"), fodder_ttks),
+            (("weakpoint_htk", "weakpoint_htk_samples", "weakpoint_htk_p50"), weakpoint_htks),
+            (("elite_htk", "elite_htk_samples", "elite_htk_p50"), elite_htks),
+            (("elite_ttk_s", "elite_ttk_samples", "elite_ttk_p50_s"), elite_ttks),
+            (("boss_ttk_s", "boss_ttk_samples", "boss_ttk_p50_s"), boss_ttks),
+            (("boss_stagger_windows", "boss_stagger_windows_p50"), boss_staggers),
+        ):
+            before = len(target)
+            raw_v = _first_present(keys)
+            if raw_v is not None:
+                _extend_floats(target, raw_v)
+                if len(target) > before:
+                    run_had_data = True
+
+        # Check sponge / oneshot from direct fodder_htk if no kill list was provided
+        if not kills_raw:
+            direct_fodder = _first_present(("fodder_htk", "fodder_htk_samples", "fodder_htk_p50"))
+            if direct_fodder is not None:
+                tmp_f: List[float] = []
+                _extend_floats(tmp_f, direct_fodder)
+                for fv in tmp_f:
+                    sponge_total += 1
+                    if fv > 10.0:
+                        sponge_hits += 1
+                    oneshot_total += 1
+                    if fv <= 1.0 + 1e-9:
+                        oneshot_hits += 1
+            direct_elite_ttk = _first_present(("elite_ttk_s", "elite_ttk_samples", "elite_ttk_p50_s"))
+            if direct_elite_ttk is not None:
+                tmp_e: List[float] = []
+                _extend_floats(tmp_e, direct_elite_ttk)
+                for ev in tmp_e:
+                    sponge_total += 1
+                    if ev > 30.0:
+                        sponge_hits += 1
+
+        bp_raw = _first_present(("boss_phases_seen", "boss_phases_seen_max"))
+        bp_f = _as_float(bp_raw)
+        if bp_f is not None:
+            boss_phases.append(int(bp_f))
+            run_had_data = True
+
+        # 2. Weakpoint hit rate
+        wp_rate_v = _as_float(_first_present(("weakpoint_hit_rate",)))
+        if wp_rate_v is None:
+            wph_d = _as_float(_first_present(("weakpoint_hits",)))
+            th_d = _as_float(_first_present(("total_hits",)))
+            if wph_d is not None and th_d is not None and th_d > 0:
+                wp_rate_v = max(0.0, min(1.0, wph_d / th_d))
+            elif run_total_hits > 0 and weakpoint_htks:
+                wp_rate_v = max(0.0, min(1.0, run_wp_hits / run_total_hits))
+        if wp_rate_v is not None:
+            run_had_data = True
+            wp_rates_all.append(wp_rate_v)
+            if is_skilled:
+                wp_rates_skilled.append(wp_rate_v)
+            if is_novice:
+                wp_rates_novice.append(wp_rate_v)
+
+        # 3. Survivability / Mistakes to die / Instant melt
+        mtd_raw = _first_present(("mistakes_to_die", "hits_to_die"))
+        if mtd_raw is not None:
+            before = len(mistakes_to_die_vals)
+            _extend_floats(mistakes_to_die_vals, mtd_raw)
+            if len(mistakes_to_die_vals) > before:
+                run_had_data = True
+
+        imd_raw = _first_present(("instant_melt_death", "instant_melt_deaths", "deaths_instant_melt"))
+        won = _extract_outcome_won(run)
+        run_died = (won is False) or bool(run.get("death_cause")) or bool(run.get("died"))
+        if isinstance(imd_raw, bool):
+            run_had_data = True
+            if run_died or imd_raw:
+                melt_death_denom += 1
+                if imd_raw:
+                    instant_melt_deaths += 1
+        elif isinstance(imd_raw, (int, float)):
+            run_had_data = True
+            run_d = max(1, int(run.get("deaths") or 1)) if run_died else max(0, int(imd_raw))
+            melt_death_denom += run_d
+            instant_melt_deaths += max(0, int(imd_raw))
+        elif mtd_raw is not None and run_died:
+            melt_death_denom += 1
+            mtd_f = _as_float(mtd_raw)
+            if mtd_f is not None and mtd_f <= 1.0 + 1e-9:
+                instant_melt_deaths += 1
+
+        # 4. Wave survival curve & tempo / relief
+        waves_raw = _first_present(("wave_summaries", "waves"))
+        run_intensities: List[float] = []
+        if isinstance(waves_raw, list) and waves_raw:
+            run_had_data = True
+            wave_runs_count += 1
+            for idx_w, wrec in enumerate(waves_raw, start=1):
+                if not isinstance(wrec, Mapping):
+                    continue
+                w_num_f = _as_float(wrec.get("wave") if "wave" in wrec else wrec.get("wave_index"))
+                w_num = int(w_num_f) if w_num_f is not None else idx_w
+                reached = wrec.get("reached", True) is not False
+                cleared = bool(wrec.get("cleared") if "cleared" in wrec else (wrec.get("passed") or wrec.get("won")))
+                dmg = _as_float(wrec.get("damage_taken") if "damage_taken" in wrec else wrec.get("player_damage_taken"))
+                kc = _as_float(wrec.get("kill_count") if "kill_count" in wrec else wrec.get("kills"))
+                wdur = _as_float(wrec.get("duration_s"))
+                kr = _as_float(wrec.get("kills_per_s") if "kills_per_s" in wrec else wrec.get("kill_rate"))
+                if kr is None and kc is not None and wdur is not None and wdur > 0:
+                    kr = kc / wdur
+                rel_s = _as_float(
+                    wrec.get("relief_s")
+                    if "relief_s" in wrec
+                    else (wrec.get("inter_wave_relief_s") if "inter_wave_relief_s" in wrec else wrec.get("rest_s"))
+                )
+                if rel_s is not None and rel_s >= 0:
+                    relief_vals.append(rel_s)
+                inten = _as_float(
+                    wrec.get("intensity")
+                    if "intensity" in wrec
+                    else (wrec.get("pressure") if "pressure" in wrec else wrec.get("dps_pressure"))
+                )
+                if inten is not None and inten > 0:
+                    run_intensities.append(inten)
+
+                b = wave_buckets.setdefault(
+                    w_num,
+                    {"reached": 0, "cleared": 0, "damages": [], "kill_rates": []},
+                )
+                if reached:
+                    b["reached"] += 1
+                    if cleared:
+                        b["cleared"] += 1
+                if dmg is not None:
+                    b["damages"].append(dmg)
+                if kr is not None:
+                    b["kill_rates"].append(kr)
+
+        tc_raw = _first_present(("tempo_contrast_ratio",))
+        tc_f = _as_float(tc_raw)
+        if tc_f is not None and tc_f > 0:
+            tempo_contrast_vals.append(tc_f)
+            run_had_data = True
+        elif len(run_intensities) >= 2 and min(run_intensities) > 0:
+            tempo_contrast_vals.append(max(run_intensities) / min(run_intensities))
+
+        rel_direct = _first_present(("inter_wave_relief_s", "inter_wave_relief_p50_s"))
+        if rel_direct is not None:
+            before = len(relief_vals)
+            _extend_floats(relief_vals, rel_direct)
+            if len(relief_vals) > before:
+                run_had_data = True
+
+        upg_imp_raw = _first_present(("upgrade_htk_improvement_rate",))
+        upg_imp_f = _as_float(upg_imp_raw)
+        if upg_imp_f is not None:
+            upgrade_imp_vals.append(upg_imp_f)
+            run_had_data = True
+        pre_u = _as_float(_first_present(("pre_upgrade_htk",)))
+        post_u = _as_float(_first_present(("post_upgrade_htk",)))
+        if pre_u is not None and pre_u > 0 and post_u is not None and post_u > 0:
+            pre_upgrade_htks.append(pre_u)
+            post_upgrade_htks.append(post_u)
+            run_had_data = True
+
+        # 5. Hit-feel tier coupling & hitstop_ms_per_s
+        hf_events = _first_present(("hitfeel_events", "hitfeel"))
+        if isinstance(hf_events, list) and hf_events:
+            run_had_data = True
+            timed_stops: List[Tuple[float, float]] = []
+            untimed_stops: List[float] = []
+            for ev in hf_events:
+                if not isinstance(ev, Mapping):
+                    continue
+                t_norm = _norm_hitfeel_tier(ev.get("tier") or ev.get("hit_tier"))
+                if t_norm is not None:
+                    hitfeel_counts[t_norm] += 1
+                hs_ms = _as_float(ev.get("hitstop_ms"))
+                if hs_ms is None:
+                    hs_fr = _as_float(ev.get("hitstop_frames"))
+                    if hs_fr is not None:
+                        hs_ms = hs_fr * (1000.0 / 60.0)
+                hs_ps = _as_float(ev.get("hitstop_ms_per_s"))
+                if hs_ps is not None:
+                    hitstop_per_s_samples.append(hs_ps)
+                elif hs_ms is not None and hs_ms >= 0:
+                    ev_t = _as_float(ev.get("time_s") if "time_s" in ev else ev.get("t"))
+                    if ev_t is not None:
+                        timed_stops.append((ev_t, hs_ms))
+                    else:
+                        untimed_stops.append(hs_ms)
+            if timed_stops:
+                timed_stops.sort(key=lambda pair: pair[0])
+                for i_s, (t0, _) in enumerate(timed_stops):
+                    win_sum = 0.0
+                    for t1, ms1 in timed_stops[i_s:]:
+                        if t1 - t0 < 1.0 - 1e-9:
+                            win_sum += ms1
+                        else:
+                            break
+                    hitstop_per_s_samples.append(win_sum)
+            elif untimed_stops:
+                hitstop_per_s_samples.extend(untimed_stops)
+
+        hf_counts_direct = _first_present(("hitfeel_tier_counts",))
+        if isinstance(hf_counts_direct, Mapping) and hf_counts_direct:
+            run_had_data = True
+            for k_t, v_t in hf_counts_direct.items():
+                t_norm = _norm_hitfeel_tier(k_t)
+                fv = _as_float(v_t)
+                if t_norm is not None and fv is not None and fv > 0:
+                    hitfeel_counts[t_norm] += int(fv)
+
+        hs_p95_direct = _first_present(("hitstop_ms_per_s_p95", "hitstop_ms_per_s_samples"))
+        if hs_p95_direct is not None:
+            before = len(hitstop_per_s_samples)
+            _extend_floats(hitstop_per_s_samples, hs_p95_direct)
+            if len(hitstop_per_s_samples) > before:
+                run_had_data = True
+
+        if run_had_data:
+            runs_with_telemetry += 1
+
+    if runs_with_telemetry == 0:
+        return {
+            "available": False,
+            "runs_with_telemetry": 0,
+            "fodder_htk_p50": None,
+            "fodder_htk_p90": None,
+            "fodder_ttk_p50_s": None,
+            "weakpoint_htk_p50": None,
+            "weakpoint_hit_rate": None,
+            "skilled_weakpoint_hit_rate": None,
+            "novice_weakpoint_hit_rate": None,
+            "weakpoint_htk_reduction_ratio": None,
+            "elite_htk_p50": None,
+            "elite_ttk_p50_s": None,
+            "boss_ttk_p50_s": None,
+            "boss_phases_seen_max": None,
+            "boss_stagger_windows_p50": None,
+            "sponge_encounter_ratio": None,
+            "trivial_oneshot_ratio": None,
+            "mistakes_to_die_p50": None,
+            "instant_melt_death_ratio": None,
+            "wave_survival_curve": [],
+            "wave_hazard_spike_max": None,
+            "tempo_contrast_ratio": None,
+            "inter_wave_relief_p50_s": None,
+            "upgrade_htk_improvement_rate": None,
+            "hitfeel_tier_counts": {},
+            "hitfeel_tier_separation": None,
+            "hitstop_ms_per_s_p95": None,
+        }
+
+    fodder_htk_p50 = percentile(fodder_htks, 50.0)
+    fodder_htk_p90 = percentile(fodder_htks, 90.0)
+    weakpoint_htk_p50 = percentile(weakpoint_htks, 50.0)
+    wp_reduction: Optional[float] = None
+    if fodder_htk_p50 is not None and fodder_htk_p50 > 0 and weakpoint_htk_p50 is not None:
+        wp_reduction = 1.0 - (weakpoint_htk_p50 / fodder_htk_p50)
+
+    # Wave curve & hazard spike
+    wave_curve: List[Dict[str, Any]] = []
+    wave_spike_max: Optional[float] = None
+    prev_fail_rate: Optional[float] = None
+    for w_idx in sorted(wave_buckets.keys()):
+        b = wave_buckets[w_idx]
+        reached_c = int(b["reached"])
+        cleared_c = int(b["cleared"])
+        reach_rate = (reached_c / wave_runs_count) if wave_runs_count > 0 else 0.0
+        clear_rate = (cleared_c / reached_c) if reached_c > 0 else 0.0
+        fail_rate = 1.0 - clear_rate
+        avg_dmg = (sum(b["damages"]) / len(b["damages"])) if b["damages"] else None
+        avg_kr = (sum(b["kill_rates"]) / len(b["kill_rates"])) if b["kill_rates"] else None
+        spike = fail_rate if prev_fail_rate is None else max(0.0, fail_rate - prev_fail_rate)
+        if wave_spike_max is None or spike > wave_spike_max:
+            wave_spike_max = spike
+        prev_fail_rate = fail_rate
+        wave_curve.append(
+            {
+                "wave": w_idx,
+                "reached_count": reached_c,
+                "cleared_count": cleared_c,
+                "reach_rate": round_half_up(reach_rate, 4),
+                "clear_rate": round_half_up(clear_rate, 4),
+                "fail_rate": round_half_up(fail_rate, 4),
+                "hazard_spike": round_half_up(spike, 4),
+                "avg_damage_taken": round_half_up(avg_dmg, 2) if avg_dmg is not None else None,
+                "avg_kill_rate": round_half_up(avg_kr, 3) if avg_kr is not None else None,
+            }
+        )
+
+    # Upgrade HTK improvement rate
+    upg_rate: Optional[float] = None
+    if upgrade_imp_vals:
+        upg_rate = percentile(upgrade_imp_vals, 50.0)
+    elif pre_upgrade_htks and post_upgrade_htks:
+        pre_p50 = percentile(pre_upgrade_htks, 50.0)
+        post_p50 = percentile(post_upgrade_htks, 50.0)
+        if pre_p50 is not None and pre_p50 > 0 and post_p50 is not None:
+            upg_rate = 1.0 - (post_p50 / pre_p50)
+
+    total_hf_events = sum(hitfeel_counts.values())
+    hf_sep: Optional[bool] = (
+        sum(1 for cnt in hitfeel_counts.values() if cnt > 0) >= 3
+        if total_hf_events > 0
+        else None
+    )
+
+    def _mean_opt(vals: Sequence[float]) -> Optional[float]:
+        return (sum(vals) / len(vals)) if vals else None
+
+    return {
+        "available": True,
+        "runs_with_telemetry": runs_with_telemetry,
+        "fodder_htk_p50": fodder_htk_p50,
+        "fodder_htk_p90": fodder_htk_p90,
+        "fodder_ttk_p50_s": percentile(fodder_ttks, 50.0),
+        "weakpoint_htk_p50": weakpoint_htk_p50,
+        "weakpoint_hit_rate": _mean_opt(wp_rates_all),
+        "skilled_weakpoint_hit_rate": _mean_opt(wp_rates_skilled),
+        "novice_weakpoint_hit_rate": _mean_opt(wp_rates_novice),
+        "weakpoint_htk_reduction_ratio": wp_reduction,
+        "elite_htk_p50": percentile(elite_htks, 50.0),
+        "elite_ttk_p50_s": percentile(elite_ttks, 50.0),
+        "boss_ttk_p50_s": percentile(boss_ttks, 50.0),
+        "boss_phases_seen_max": max(boss_phases) if boss_phases else None,
+        "boss_stagger_windows_p50": percentile(boss_staggers, 50.0),
+        "sponge_encounter_ratio": (sponge_hits / sponge_total) if sponge_total > 0 else None,
+        "trivial_oneshot_ratio": (oneshot_hits / oneshot_total) if oneshot_total > 0 else None,
+        "mistakes_to_die_p50": percentile(mistakes_to_die_vals, 50.0),
+        "instant_melt_death_ratio": (instant_melt_deaths / melt_death_denom) if melt_death_denom > 0 else None,
+        "wave_survival_curve": wave_curve,
+        "wave_hazard_spike_max": wave_spike_max,
+        "tempo_contrast_ratio": percentile(tempo_contrast_vals, 50.0),
+        "inter_wave_relief_p50_s": percentile(relief_vals, 50.0),
+        "upgrade_htk_improvement_rate": upg_rate,
+        "hitfeel_tier_counts": dict(hitfeel_counts) if total_hf_events > 0 else {},
+        "hitfeel_tier_separation": hf_sep,
+        "hitstop_ms_per_s_p95": percentile(hitstop_per_s_samples, 95.0),
+    }
+
+
 def compute_metrics(
     runs: RunsInput,
     config: Optional[Mapping[str, Any]] = None,
@@ -689,6 +1193,7 @@ def compute_metrics(
         if normal_load_runs_count > 0
         else None
     )
+    balance_telemetry = _extract_balance_telemetry(scored_runs)
 
     summary: Dict[str, Any] = {
         "total_runs": validation["total_runs"],
@@ -741,6 +1246,7 @@ def compute_metrics(
         "errors_under_normal_load": global_normal_load_errors,
         "zero_error_runs": global_zero_error_runs,
         "zero_error_rate": zero_error_rate,
+        "balance_telemetry": balance_telemetry,
     }
 
     comparison: Optional[Dict[str, Any]] = None

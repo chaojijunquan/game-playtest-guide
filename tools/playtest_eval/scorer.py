@@ -18,6 +18,7 @@ import copy
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .balance_audit import audit_balance
 from .schema import (
     ALL_DIMS,
     BOT_ONLY_CEILING,
@@ -1512,6 +1513,19 @@ def score_evaluation(
     errors_under_normal_load = _infer_errors_under_normal_load(metrics, ev)
     anc_dims = anc.get("dimensions") if isinstance(anc.get("dimensions"), Mapping) else {}
 
+    bt_raw = summary.get("balance_telemetry") if isinstance(summary, Mapping) else None
+    bal_audit: Optional[Dict[str, Any]] = None
+    if isinstance(bt_raw, Mapping) and bt_raw.get("available"):
+        cand_audit = audit_balance(metrics or {"summary": summary}, config=cfg, genre=genre, rules=rules)
+        if cand_audit.get("applicable") and cand_audit.get("status") == "evaluated":
+            bal_audit = cand_audit
+    bal_dims = bal_audit.get("dimensions", {}) if isinstance(bal_audit, Mapping) else {}
+    bal_path_codes = {
+        str(p.get("code"))
+        for p in (bal_audit.get("pathologies") or [])
+        if isinstance(p, Mapping) and p.get("code")
+    } if isinstance(bal_audit, Mapping) else set()
+
     not_applicable: List[str] = []
     if isinstance(gate_cfg.get("not_applicable"), Sequence) and not isinstance(gate_cfg.get("not_applicable"), str):
         not_applicable.extend(str(d) for d in gate_cfg["not_applicable"])
@@ -1668,6 +1682,24 @@ def score_evaluation(
         if d3_from_video and v_d3 is not None
         else ("无实测证据，记未测" if ev_s is None else "")
     )
+    if bal_audit is not None:
+        b6_entry = bal_dims.get("B6") if isinstance(bal_dims.get("B6"), Mapping) else {}
+        b6_metrics = b6_entry.get("metrics") if isinstance(b6_entry.get("metrics"), Mapping) else {}
+        hf_sep = b6_metrics.get("hitfeel_tier_separation")
+        hs_p95 = _as_float(b6_metrics.get("hitstop_ms_per_s_p95"))
+        if hf_sep is not None or hs_p95 is not None:
+            d3_warn_parts: List[str] = []
+            if hs_p95 is not None and hs_p95 > 300.0:
+                d3_warn_parts.append(f"每秒累计顿帧 P95={hs_p95:.0f}ms > 300ms（顿帧发闷）")
+            if hf_sep is False:
+                d3_warn_parts.append("轻/中/重/终结打击感同档无区分")
+            if d3_warn_parts:
+                warn_txt = "数值×打击感耦合警示：" + "，".join(d3_warn_parts) + "（封顶 3.5）"
+                if d3_eff is not None and d3_eff > 3.5:
+                    d3_eff = 3.5
+                if warn_txt not in d3_caps:
+                    d3_caps.append(warn_txt)
+                d3_note_final = f"{d3_note_final}；{warn_txt}".strip("；")
     dim_results["D3"] = {
         "raw_score": ev_s,
         "effective_score": d3_eff,
@@ -1828,12 +1860,36 @@ def score_evaluation(
                 + f"skilled={skilled_wr:.0%}, {grad_desc}）={s_grad:.1f}分"
             )
 
-    if s_dc is not None and s_grad is not None:
-        d5_auto = round_to_half(0.5 * s_dc + 0.5 * s_grad)
-    elif s_dc is not None:
-        d5_auto = s_dc
-    elif s_grad is not None:
-        d5_auto = s_grad
+    s_balance_curve: Optional[float] = None
+    d5_bal_cap: Optional[float] = None
+    if bal_audit is not None:
+        bc_scores = [
+            _as_float((bal_dims.get(k) or {}).get("score"))
+            for k in ("B1", "B3", "B4")
+        ]
+        bc_valid = [x for x in bc_scores if x is not None]
+        if bc_valid:
+            s_balance_curve = round_to_half(sum(bc_valid) / len(bc_valid))
+            bal_tags: List[str] = []
+            if "sponge_enemy" in bal_path_codes:
+                bal_tags.append("小怪海绵(HTK>10/精英TTK>30s)")
+                d5_bal_cap = min(d5_bal_cap, 3.0) if d5_bal_cap is not None else 3.0
+            if "trivial_oneshot" in bal_path_codes:
+                bal_tags.append("假一击必杀(普通HTK=1)")
+                d5_bal_cap = min(d5_bal_cap, 3.0) if d5_bal_cap is not None else 3.0
+            if "difficulty_cliff" in bal_path_codes:
+                bal_tags.append("单波断崖陡墙(>70%)")
+                d5_bal_cap = min(d5_bal_cap, 3.0) if d5_bal_cap is not None else 3.0
+            tag_suffix = f"（检出：{'、'.join(bal_tags)}）" if bal_tags else ""
+            d5_notes.append(f"数值曲线（B1/B3/B4）={s_balance_curve:.1f}分{tag_suffix}")
+
+    d5_parts = [x for x in (s_dc, s_grad, s_balance_curve) if x is not None]
+    if len(d5_parts) >= 2:
+        d5_auto = round_to_half(sum(d5_parts) / len(d5_parts))
+    elif len(d5_parts) == 1:
+        d5_auto = d5_parts[0]
+    if d5_auto is not None and d5_bal_cap is not None and d5_auto > d5_bal_cap:
+        d5_auto = d5_bal_cap
 
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D5")
     d5_raw = ev_s if ev_s is not None else d5_auto
@@ -1841,6 +1897,8 @@ def score_evaluation(
     d5_eff, d5_caps, d5_insuff = _apply_dimension_caps(
         "D5", d5_raw, d5_ev, calibrated, rater=ev_r, rules=rules
     )
+    if ev_s is None and d5_bal_cap is not None:
+        d5_caps.append(f"数值曲线病灶触发 D5 封顶 {d5_bal_cap:.1f}")
     dim_results["D5"] = {
         "raw_score": d5_raw,
         "effective_score": d5_eff,
@@ -1853,16 +1911,34 @@ def score_evaluation(
 
     # --- D6: Decision Depth ---
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D6")
-    d6_ev = _get_ev_level("D6", "E2" if ev_s is not None else "E0")
+    d6_auto: Optional[float] = None
+    d6_auto_note = ""
+    d6_dead_wp = False
+    if ev_s is None and bal_audit is not None:
+        b2_entry = bal_dims.get("B2") if isinstance(bal_dims.get("B2"), Mapping) else {}
+        b2_sc = _as_float(b2_entry.get("score"))
+        if b2_sc is not None:
+            d6_auto = b2_sc
+            d6_auto_note = f"弱点与技巧断点实测（B2={b2_sc:.1f}分：{b2_entry.get('note') or ''}）"
+            if "dead_weakpoint" in bal_path_codes:
+                d6_dead_wp = True
+                d6_auto = min(d6_auto, 2.5)
+                d6_auto_note += "；弱点无离散收益（HTK缩减≤5%），封顶 2.5"
+    d6_raw = ev_s if ev_s is not None else d6_auto
+    d6_ev = _get_ev_level("D6", "E2" if ev_s is not None else ("E3" if d6_auto is not None else "E0"))
     d6_eff, d6_caps, d6_insuff = _apply_dimension_caps(
-        "D6", ev_s, d6_ev, calibrated, rater=ev_r, rules=rules
+        "D6", d6_raw, d6_ev, calibrated, rater=ev_r, rules=rules
     )
+    if d6_dead_wp:
+        if d6_eff is not None and d6_eff > 2.5:
+            d6_eff = 2.5
+        d6_caps.append("弱点无离散收益（HTK 缩减 ≤5%），D6 封顶 2.5")
     dim_results["D6"] = {
-        "raw_score": ev_s,
+        "raw_score": d6_raw,
         "effective_score": d6_eff,
         "evidence_level": d6_ev,
         "cap_reasons": d6_caps,
-        "deduction_note": ev_note or ("未测" if ev_s is None else ""),
+        "deduction_note": ev_note or (d6_auto_note if d6_auto is not None else ("未测" if d6_raw is None else "")),
         "sample_insufficient": d6_insuff,
         "not_applicable": "D6" in not_applicable,
     }
@@ -1970,12 +2046,36 @@ def score_evaluation(
         else:
             d9_auto = _score_band_higher_better(loss_p25, {"5": 90, "4": 60, "3": 35, "2": 15})
             d9_notes.append(f"败局时长 P25={loss_p25:.1f}s（{d9_auto:.0f}分档）")
+    d9_tempo_cap: Optional[float] = None
+    if bal_audit is not None:
+        b5_entry = bal_dims.get("B5") if isinstance(bal_dims.get("B5"), Mapping) else {}
+        b5_m = b5_entry.get("metrics") if isinstance(b5_entry.get("metrics"), Mapping) else {}
+        b5_sc = _as_float(b5_entry.get("score"))
+        has_tempo_fields = (
+            _as_float(b5_m.get("tempo_contrast_ratio")) is not None
+            or _as_float(b5_m.get("inter_wave_relief_p50_s")) is not None
+        )
+        if has_tempo_fields and b5_sc is not None:
+            if d9_auto is not None:
+                d9_auto = round_to_half((d9_auto + b5_sc) / 2.0)
+            else:
+                d9_auto = b5_sc
+                d9_missing = True
+            if "monotonic_exhaustion" in bal_path_codes:
+                d9_tempo_cap = 3.5
+                if d9_auto > d9_tempo_cap:
+                    d9_auto = d9_tempo_cap
+                d9_notes.append(f"快慢节奏健康度（B5={b5_sc:.1f}分：全程平推无喘息，扣分并封顶 3.5）")
+            else:
+                d9_notes.append(f"快慢节奏健康度（B5={b5_sc:.1f}分：{b5_entry.get('note') or ''}）")
     ev_s, ev_r, ev_note, _ = _override_from_ev_dims("D9")
     d9_raw = ev_s if ev_s is not None else d9_auto
     d9_ev = _get_ev_level("D9", "E3" if d9_auto is not None else "E0")
     d9_eff, d9_caps, d9_insuff = _apply_dimension_caps(
         "D9", d9_raw, d9_ev, calibrated, missing_submetric=d9_missing and ev_s is None, rater=ev_r, rules=rules
     )
+    if ev_s is None and d9_tempo_cap is not None:
+        d9_caps.append(f"全程平推无喘息（monotonic_exhaustion），D9 封顶 {d9_tempo_cap:.1f}")
     dim_results["D9"] = {
         "raw_score": d9_raw,
         "effective_score": d9_eff,
@@ -2188,6 +2288,8 @@ def score_evaluation(
         "group_scores": weighted["groups"],
         "legacy_equal_avg": weighted["legacy_equal_avg"],
     }
+    if bal_audit is not None:
+        out_doc["balance_audit"] = bal_audit
     if isinstance(video_eval, Mapping):
         out_doc["video_eval"] = {
             "schema_version": video_eval.get("schema_version", "1.1"),
