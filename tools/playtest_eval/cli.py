@@ -114,7 +114,7 @@ def _run_self_test() -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="playtest_eval",
-        description="Game Playtest Evaluation Toolkit v2.1 (Scheme A Art-First, zero dependencies).",
+        description="Game Playtest Evaluation Toolkit v1.6 (Scheme A Art-First, 10 genres, B1-B6 balance-audit, zero dependencies).",
     )
     parser.add_argument(
         "--self-test",

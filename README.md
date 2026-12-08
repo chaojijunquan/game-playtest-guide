@@ -1,13 +1,13 @@
 <div align="center">
 
-# 游戏试玩评测指南（v1.2）
+# 游戏试玩评测指南（v1.6）
 
-**Game Playtest Guide** · 方案 A 加权 D1–D12 × 七档平台门槛 × 三层可玩性梯次 × 真人校准：把「好不好玩、能不能上架」变成可复算的证据链
+**Game Playtest Guide** · 方案 A 加权 D1–D12 × 10 大全品类 × B1–B6 数值与难度曲线 × 七档平台门槛 × 真人校准：把「好不好玩、能不能上架」变成可复算的证据链
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ef29d?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python%203.9%2B-CLI%20%C2%B7%2019%20%E5%AD%90%E5%91%BD%E4%BB%A4%20%E9%9B%B6%E4%BE%9D%E8%B5%96-3776ab?style=flat-square)](tools/playtest_eval_cli.py)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-4%20%C2%B7%20brief%2Frun%2Feval%2Fgate-f3c969?style=flat-square)](skills)
-[![Rules](https://img.shields.io/badge/%E8%A7%84%E5%88%99-v1.2%20%C2%B7%20%E6%96%B9%E6%A1%88%20A-8f5cf7?style=flat-square)](data/playtest-rules.v1.2.json)
+[![Version](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v1.6%20%C2%B7%2010%E5%93%81%E7%B1%BB%20%2B%20B1%E2%80%93B6%20%C2%B7%20%E6%96%B9%E6%A1%88%20A-8f5cf7?style=flat-square)](data/playtest-rules.v1.2.json)
 [![Playtest Lab](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E4%BA%A4%E4%BA%92%E5%AE%9E%E9%AA%8C%E5%AE%A4-%E9%9B%B6%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-5ce1e6?style=flat-square)](demo/playtest-lab.html)
 
 [**▶ 在线试玩**](https://chaojijunquan.github.io/game-playtest-guide/) · [源码](demo/playtest-lab.html) · [完整图文指南](游戏试玩评测指南.md) · [Agent Skills 一键安装](#agent-skills-与一键安装) · [CLI 速查](#零依赖-cli-速查)
@@ -22,7 +22,7 @@
 
 ---
 
-一份给独立游戏开发者与 AI 编程助手的**游戏试玩、评测、评分与放行工程实战手册**（v1.2 规则 · 方案 A）：
+一份给独立游戏开发者与 AI 编程助手的**游戏试玩、评测、评分与放行工程实战手册**（指南 v1.6 · 方案 A 规则基座 v1.2）：
 
 - **权威范围**：专职游戏试玩、评测、评分、取证与真人校准。十三维方案 A 评分（美术 38 / 玩法 30 / 体验技术 32）、D11A 六子锚点、七档平台门槛、Steam S0/S1/S2 与 ST1–ST12 检查单、发现台账与轮次回归，全部以 [`data/playtest-rules.v1.2.json`](data/playtest-rules.v1.2.json) 为单一真源，表格由生成器回填，杜绝手抄漂移。
 - **真实输入工具链**：只发真实键鼠 / 手柄 / 触屏输入，定步时钟仅限确定性回归单测，配合只读探针 `render_game_to_text()` 与 `window.__PLAYTEST_TELEMETRY__` 采集快照与遥测，并提供 Godot 4 / Phaser / Unity 三引擎只读适配器（[`code/`](code/)）。

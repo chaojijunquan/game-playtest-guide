@@ -1,6 +1,6 @@
 {
   "name": "game-playtest-guide-web-runner",
-  "version": "1.2.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Optional browser runner for game-playtest-guide: real-input Playwright sampling and MP4/MPEG recording. The Python CLI never needs it.",
   "license": "MIT",

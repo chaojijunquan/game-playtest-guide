@@ -747,7 +747,7 @@ def run_shell_theme(browser: Browser, theme: str) -> ShellReport:
         rep.check(meta["cli"].startswith("python -B tools/playtest_eval_cli.py gate "), f"cli command {meta['cli']!r}")
         rep.check("art-first-steam-release.yaml" in meta["cli"], "cli command ignores the selected platform")
         rep.check(meta["brand"] == "游戏试玩评测实验室", f"brand {meta['brand']!r}")
-        rep.check(meta["rule"] == "规则 v1.2 · 方案 A", f"rules badge {meta['rule']!r}")
+        rep.check(meta["rule"] == "指南 v1.6 · 规则 v1.2 方案 A", f"rules badge {meta['rule']!r}")
         expected_links = [
             "https://chaojijunquan.github.io/game-hit-feel-guide/", "https://chaojijunquan.github.io/game-ui-guide/",
             "https://chaojijunquan.github.io/game-dev-guide/", "playtest-lab.html",

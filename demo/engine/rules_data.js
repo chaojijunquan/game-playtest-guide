@@ -788,6 +788,7 @@ window.PLAYTEST_RULES = {
       "weight": 32
     }
   },
+  "guide_version": "1.6",
   "hit_feel_eval": {
     "caps": {
       "ai_scorecard_max": 4.5,

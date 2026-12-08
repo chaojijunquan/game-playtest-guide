@@ -1,5 +1,6 @@
 {
   "rules_version": "1.2",
+  "guide_version": "1.6",
   "scoring_version": "v2.1-scheme-a",
   "snapshot_date": "2026-11-30",
   "scheme_a_weights": {
